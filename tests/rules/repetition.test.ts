@@ -33,6 +33,12 @@ type _RepT = ExpectTrue<
   IsFourfoldRepetition<PosA, readonly [PosA, PosB, PosA, PosA]>
 >;
 
-// Union / never ガード
+// Union / never ガード（局面 Union・履歴タプル Union の両方を拒否）
 type _RepUnion = ExpectFalse<HasPositionInHistory<PosA | PosB, readonly [PosA]>>;
+type _RepUnionHist = ExpectFalse<
+  HasPositionInHistory<PosA, readonly [PosA] | readonly [PosB]>
+>;
+type _RepCountUnionHist = Expect<
+  Equal<CountPositionInHistory<PosA, readonly [PosA] | readonly [PosB]>, never>
+>;
 type _RepNever = ExpectFalse<HasPositionInHistory<never, readonly [PosA]>>;

@@ -162,3 +162,55 @@ type _ExtraHand = Expect<
     NormalizeHand<{ S: 1 }>
   >
 >;
+
+// 6. Critical #1 回帰: variations: true かつタイトな maxNodes では部分欠落させず node-limit を返す
+type _VarTightNodes = Expect<
+  Equal<
+    SolvePosition<MateIn5Pos, { variations: true; maxNodes: 3 }>,
+    { status: "node-limit" }
+  >
+>;
+
+// 7. fillDefenderHand: true で上限超過・後手攻め・実際に玉方へ合駒補完されるケース
+type OverflowFillPos = CreatePosition<
+  { "5a": "wK"; "1b": "bR"; "2b": "b+R" },
+  { b: { R: 1 } },
+  "b"
+>;
+type _FillOverflow = Expect<
+  Equal<
+    SolvePosition<OverflowFillPos, { fillDefenderHand: true }>,
+    { status: "invalid-position"; reason: "piece-limit-exceeded" }
+  >
+>;
+type WhiteFillMate1 = CreatePosition<
+  { "5i": "bK"; "4g": "wB" },
+  { w: { G: 1 } },
+  "w"
+>;
+type _FillWhiteSolved = Expect<
+  Equal<
+    SolvePosition<WhiteFillMate1, { fillDefenderHand: true }>["status"],
+    "solved"
+  >
+>;
+
+// 8. SearchOptions の Phase 4 オプション異常系検証
+type _OptBadRules = Expect<
+  Equal<
+    SolvePosition<Mate1Basic, { rules: "tsume" | "all-defenses" }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+type _OptBadFill = Expect<
+  Equal<
+    SolvePosition<Mate1Basic, { fillDefenderHand: boolean }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+type _OptNeverFill = Expect<
+  Equal<
+    SolvePosition<Mate1Basic, { fillDefenderHand: never }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;

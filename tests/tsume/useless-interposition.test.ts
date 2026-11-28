@@ -153,3 +153,24 @@ type _NotUselessRayIntercept = ExpectFalse<
     { kind: "drop"; piece: "S"; to: "5e" }
   >
 >;
+
+// 7. 公開 FilterUselessInterpositions のタプル Union・占有マス・Union 要素ガード
+type _FilterUnionTuple = Expect<
+  Equal<
+    FilterUselessInterpositions<
+      ClassicUselessPos,
+      | readonly [{ kind: "drop"; piece: "P"; to: "5b" }]
+      | readonly [{ kind: "drop"; piece: "S"; to: "5b" }]
+    >,
+    never
+  >
+>;
+type _FilterOccupiedKept = Expect<
+  Equal<
+    FilterUselessInterpositions<
+      ClassicUselessPos,
+      readonly [{ kind: "drop"; piece: "P"; to: "5a" }]
+    >,
+    [{ kind: "drop"; piece: "P"; to: "5a" }]
+  >
+>;
