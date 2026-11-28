@@ -1,7 +1,8 @@
 import type { EmptyHand, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
 import type { Solve } from "../../src/search/solve";
-import type { Equal, Expect } from "../helpers";
+import type { SolveResult } from "../../src/search/types";
+import type { Equal, Expect, ExpectTrue } from "../helpers";
 
 // 1. docs/plan.md Section 4.1 の代表1手詰 SFEN を Solve で直接解く
 type AnsMate1 = Solve<"4k4/9/5B3/9/9/9/9/9/9 b G 1">;
@@ -171,4 +172,112 @@ type _Solve_BadOption = Expect<
     Solve<"4k4/9/5B3/9/9/9/9/9/9 b G 1", { maxDepth: -1 }>,
     { status: "invalid-position"; reason: "invalid-position" }
   >
+>;
+
+// 8. 追加網羅テスト: fillDefenderHand の undefined / Position デフォルト・variations.solutions・後手攻め・既王手・SolveResult 代入性
+type _Solve_SFEN_UndefinedFill = Expect<
+  Equal<
+    Solve<InterposeSFEN, { maxDepth: 1; fillDefenderHand: undefined }>,
+    { status: "depth-limit" }
+  >
+>;
+type InterposePos = CreatePosition<
+  {
+    "4a": "wL";
+    "5a": "wK";
+    "6a": "wL";
+    "4b": "wP";
+    "6b": "wP";
+    "4e": "bR";
+  },
+  {},
+  "b"
+>;
+type _Solve_Pos_DefaultNoFill = Expect<
+  Equal<
+    Solve<InterposePos, { maxDepth: 1 }> extends {
+      status: "solved";
+      solution: infer S;
+    }
+      ? S
+      : never,
+    ["4e5e"]
+  >
+>;
+type _Solve_Pos_UndefinedNoFill = Expect<
+  Equal<
+    Solve<InterposePos, { maxDepth: 1; fillDefenderHand: undefined }> extends {
+      status: "solved";
+      solution: infer S;
+    }
+      ? S
+      : never,
+    ["4e5e"]
+  >
+>;
+type _Solve_Pos_ExplicitFill = Expect<
+  Equal<
+    Solve<InterposePos, { maxDepth: 1; fillDefenderHand: true }>,
+    { status: "depth-limit" }
+  >
+>;
+type _Solve_ExtraMulti_Solutions = Expect<
+  Equal<
+    AnsExtraMulti extends { solutions: infer S } ? S : never,
+    [
+      {
+        firstMove: "G*5b";
+        mateIn: 1;
+        line: ["G*5b"];
+        remainingAttackerHand: NormalizeHand<{ R: 1; P: 1 }>;
+        hasExtraPieces: true;
+      },
+      {
+        firstMove: "R*5b";
+        mateIn: 1;
+        line: ["R*5b"];
+        remainingAttackerHand: NormalizeHand<{ G: 1; P: 1 }>;
+        hasExtraPieces: true;
+      },
+    ]
+  >
+>;
+type _Solve_WhiteAttackSFEN = Expect<
+  Equal<
+    Solve<"9/9/9/9/9/9/5b3/9/4K4 w g 1">,
+    {
+      status: "solved";
+      mateIn: 1;
+      solution: ["G*5h"];
+      firstMoves: ["G*5h"];
+      remainingAttackerHand: EmptyHand;
+      hasExtraPieces: false;
+      hasMultipleSolutions: false;
+    }
+  >
+>;
+type _Solve_AlreadyInCheckSFEN = Expect<
+  Equal<
+    Solve<"4k4/4G4/9/9/9/9/9/9/9 b - 1">,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+type _Solve_WideString = Expect<
+  Equal<
+    Solve<string>,
+    { status: "invalid-position"; reason: "invalid-sfen-format" }
+  >
+>;
+type _Solve_TemplateSFEN = Expect<
+  Equal<
+    Solve<`${string} b G 1`> extends { status: infer S } ? S : never,
+    "invalid-position"
+  >
+>;
+type _Solve_Assignable1 = ExpectTrue<AnsMate1 extends SolveResult ? true : false>;
+type _Solve_Assignable2 = ExpectTrue<
+  AnsMate5Var extends SolveResult ? true : false
+>;
+type _Solve_Assignable3 = ExpectTrue<
+  Solve<"not-a-valid-sfen"> extends SolveResult ? true : false
 >;

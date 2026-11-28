@@ -169,3 +169,47 @@ type _Apply_BadUSI = Expect<Equal<ApplyMoves<Start3Pos, ["invalid"]>, never>>;
 type _Apply_WideArray = Expect<
   Equal<ApplyMoves<Start3Pos, readonly string[]>, never>
 >;
+
+// 6. 回帰テスト: Major 1（同一マス移動拒否）・Major 2（オプショナル要素タプル拒否）・余剰キー・途中失敗
+type _Parse_SameSq = Expect<Equal<ParseUSIMove<"7g7g">, never>>;
+type _Parse_SameSqProm = Expect<Equal<ParseUSIMove<"7g7g+">, never>>;
+type _USI_SameSq = Expect<
+  Equal<
+    MoveToUSI<{ kind: "move"; from: "7g"; to: "7g"; promote: false }>,
+    never
+  >
+>;
+type _USI_ExtraKey = Expect<
+  Equal<
+    MoveToUSI<{
+      kind: "move";
+      from: "7g";
+      to: "7f";
+      promote: false;
+      extra: 1;
+    }>,
+    never
+  >
+>;
+// オプショナル要素付きタプルは strict 下で型制約により拒否され、可変長休止タプルも never を返す
+// @ts-expect-error オプショナル要素付きタプルは readonly Move[] 制約を満たさない
+type _USI_OptionalTuple1 = MovesToUSI<[{ kind: "drop"; piece: "G"; to: "5b" }?]>;
+type _USI_RestTuple = Expect<
+  Equal<
+    MovesToUSI<readonly [{ kind: "drop"; piece: "G"; to: "5b" }, ...Move[]]>,
+    never
+  >
+>;
+// @ts-expect-error オプショナル要素付きタプルは readonly (Move | string)[] 制約を満たさない
+type _Apply_OptionalTuple1 = ApplyMoves<Start3Pos, ["S*2d"?]>;
+type _Apply_RestTuple = Expect<
+  Equal<ApplyMoves<Start3Pos, readonly ["S*2d", ...string[]]>, never>
+>;
+type _Apply_MidStepFail = Expect<
+  Equal<ApplyMoves<Start3Pos, ["S*2d", "9i9h"]>, never>
+>;
+type _Apply_NeverMoves = Expect<Equal<ApplyMoves<Start3Pos, never>, never>>;
+type _Apply_UnionMoves = Expect<
+  Equal<ApplyMoves<Start3Pos, ["S*2d"] | ["S*2d", "1c1d"]>, never>
+>;
+type _Parse_Template = Expect<Equal<ParseUSIMove<`7g${string}`>, never>>;

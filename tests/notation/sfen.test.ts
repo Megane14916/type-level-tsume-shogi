@@ -301,3 +301,49 @@ type _Err_EmptyHandCheck = Expect<
     EmptyHand
   >
 >;
+
+// 5. 追加境界・回帰テスト（連続空白・空盤面・枚数付き重複持ち駒・テンプレートリテラル型）
+type _Err_Fmt_DoubleSpace = Expect<
+  Equal<
+    ParseSFEN<"4k4/9/5B3/9/9/9/9/9/9  b G 1">,
+    { status: "invalid-position"; reason: "invalid-sfen-format" }
+  >
+>;
+type _SFEN_EmptyBoard = Expect<
+  Equal<
+    ParseSFEN<"9/9/9/9/9/9/9/9/9 b - 1">,
+    CreatePosition<{}, {}, "b">
+  >
+>;
+type _Err_Hand_CountedDuplicate = Expect<
+  Equal<
+    ParseSFEN<"4k4/9/9/9/9/9/9/9/9 b 2P3P 1">,
+    { status: "invalid-position"; reason: "invalid-sfen-hand" }
+  >
+>;
+type _Err_TemplateBoard = Expect<
+  Equal<
+    ParseSFEN<`${string} b - 1`> extends { status: infer S } ? S : never,
+    "invalid-position"
+  >
+>;
+type _Err_TemplateMove = Expect<
+  Equal<
+    ParseSFEN<`4k4/9/5B3/9/9/9/9/9/9 b - ${number}`> extends {
+      status: infer S;
+    }
+      ? S
+      : never,
+    "invalid-position"
+  >
+>;
+type _Err_TemplateHand = Expect<
+  Equal<
+    ParseSFEN<`4k4/9/5B3/9/9/9/9/9/9 b G${string} 1`> extends {
+      status: infer S;
+    }
+      ? S
+      : never,
+    "invalid-position"
+  >
+>;

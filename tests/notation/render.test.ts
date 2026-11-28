@@ -75,3 +75,46 @@ type _Render_WideHandCount = Expect<
 type _RenderAfter_BadMove = Expect<
   Equal<RenderAfterMoves<Mate1SFEN, ["P*5b"]>, never>
 >;
+
+// 5. 全28駒種（先後×生駒8・成駒6）の表示ラベル網羅テスト
+type AllPiecesSFEN =
+  "PLNSGBRK1/+P+L+N+S+B+R3/plnsgbrk1/+p+l+n+s+b+r3/9/9/9/9/9 b - 1";
+type ExpectedAllPieces =
+  `    9 8 7 6 5 4 3 2 1\n一  歩 香 桂 銀 金 角 飛 玉 ・\n二  と 杏 圭 全 馬 龍 ・ ・ ・\n三  v歩 v香 v桂 v銀 v金 v角 v飛 v玉 ・\n四  vと v杏 v圭 v全 v馬 v龍 ・ ・ ・\n五  ・ ・ ・ ・ ・ ・ ・ ・ ・\n六  ・ ・ ・ ・ ・ ・ ・ ・ ・\n七  ・ ・ ・ ・ ・ ・ ・ ・ ・\n八  ・ ・ ・ ・ ・ ・ ・ ・ ・\n九  ・ ・ ・ ・ ・ ・ ・ ・ ・\n\n持ち駒：なし\n手番：先手`;
+type _Render_All28Pieces = Expect<
+  Equal<Render<AllPiecesSFEN>, ExpectedAllPieces>
+>;
+
+// 6. 先手持ち駒空＋後手持ち駒ありの表示
+type WhiteOnlyHandPos = CreatePosition<
+  { "5a": "wK" },
+  { w: { S: 1; P: 2 } },
+  "b"
+>;
+type ExpectedWhiteOnlyHand =
+  `    9 8 7 6 5 4 3 2 1\n一  ・ ・ ・ ・ v玉 ・ ・ ・ ・\n二  ・ ・ ・ ・ ・ ・ ・ ・ ・\n三  ・ ・ ・ ・ ・ ・ ・ ・ ・\n四  ・ ・ ・ ・ ・ ・ ・ ・ ・\n五  ・ ・ ・ ・ ・ ・ ・ ・ ・\n六  ・ ・ ・ ・ ・ ・ ・ ・ ・\n七  ・ ・ ・ ・ ・ ・ ・ ・ ・\n八  ・ ・ ・ ・ ・ ・ ・ ・ ・\n九  ・ ・ ・ ・ ・ ・ ・ ・ ・\n\n先手持駒：なし\n後手持駒：銀 歩2\n手番：先手`;
+type _Render_WhiteOnlyHand = Expect<
+  Equal<Render<WhiteOnlyHandPos>, ExpectedWhiteOnlyHand>
+>;
+
+// 7. RenderAfterMoves の空手順・不正入力・オプショナル要素タプル拒否
+type _RenderAfter_Empty = Expect<
+  Equal<RenderAfterMoves<Mate1SFEN, []>, ExpectedMate1Render>
+>;
+type _RenderAfter_BadSFEN = Expect<
+  Equal<RenderAfterMoves<"invalid", []>, never>
+>;
+type _RenderAfter_InvalidPos = Expect<
+  Equal<
+    RenderAfterMoves<
+      { board: { "5a": "wK"; "4c"?: "bB" }; hands: EmptyHands; turn: "b" },
+      []
+    >,
+    never
+  >
+>;
+// @ts-expect-error オプショナル要素付きタプルは readonly (Move | string)[] 制約を満たさない
+type _RenderAfter_OptionalTuple = RenderAfterMoves<Mate1SFEN, ["G*5b"?]>;
+type _RenderAfter_RestTuple = Expect<
+  Equal<RenderAfterMoves<Mate1SFEN, readonly ["G*5b", ...string[]]>, never>
+>;

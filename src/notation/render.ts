@@ -1,7 +1,7 @@
 import type { Rank } from "../core/coordinate";
 import type { IsUnion } from "../core/types";
 import type { Board } from "../position/board";
-import type { Hand, TotalHandCount } from "../position/hand";
+import type { Hand } from "../position/hand";
 import type { HandKind, Piece, Side } from "../position/piece";
 import type { Move, NormalizePosition, Position } from "../position/position";
 import type { ParseSFENResult } from "./sfen";
@@ -160,10 +160,9 @@ type RenderHandTokens<H extends Hand> = JoinTokens<
 type RenderTurn<S extends Side> = [S] extends ["b"] ? "先手" : "後手";
 
 type FormatHandsSection<
-  WTotal extends number,
   BText extends string,
   WText extends string,
-> = [WTotal] extends [0]
+> = [WText] extends ["なし"]
   ? `持ち駒：${BText}`
   : `先手持駒：${BText}\n後手持駒：${WText}`;
 
@@ -176,7 +175,6 @@ type FormatPositionString<
 type RenderPositionCore<P extends Position> = FormatPositionString<
   RenderBoard<P["board"]>,
   FormatHandsSection<
-    TotalHandCount<P["hands"]["w"]>,
     RenderHandTokens<P["hands"]["b"]>,
     RenderHandTokens<P["hands"]["w"]>
   >,

@@ -1,12 +1,7 @@
 import type { File, Rank } from "../core/coordinate";
 import type { IsUnion } from "../core/types";
 import type { Board, EmptyBoard } from "../position/board";
-import type {
-  AddToHand,
-  EmptyHand,
-  Hand,
-  NormalizeHand,
-} from "../position/hand";
+import type { AddToHand, EmptyHand, Hand } from "../position/hand";
 import type { FillDefenderHand } from "../position/inventory";
 import type { HandKind, Opponent, Piece, Side } from "../position/piece";
 import type { Position } from "../position/position";
@@ -274,13 +269,21 @@ type ParseBoardRanks<
       : ParseRank<Str, R> extends infer RankBoard extends Board
         ? [RankBoard] extends [never]
           ? never
-          : MergeBoards<Acc, RankBoard>
+          : [keyof RankBoard] extends [never]
+            ? Acc
+            : MergeBoards<Acc, RankBoard>
         : never
     : Str extends `${infer RankStr}/${infer RestStr}`
       ? ParseRank<RankStr, R> extends infer RankBoard extends Board
         ? [RankBoard] extends [never]
           ? never
-          : ParseBoardRanks<RestStr, RestRanks, MergeBoards<Acc, RankBoard>>
+          : ParseBoardRanks<
+              RestStr,
+              RestRanks,
+              [keyof RankBoard] extends [never]
+                ? Acc
+                : MergeBoards<Acc, RankBoard>
+            >
         : never
       : never
   : never;
@@ -324,7 +327,7 @@ type ParseHandsTokens<
   WHand extends Hand = EmptyHand,
   Seen extends string = never,
 > = Str extends ""
-  ? { b: NormalizeHand<BHand>; w: NormalizeHand<WHand> }
+  ? { b: BHand; w: WHand }
   : ExtractDigits<Str> extends readonly [
         infer NumStr extends string,
         infer AfterNum extends string,
