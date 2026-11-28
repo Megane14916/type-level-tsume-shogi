@@ -103,3 +103,28 @@ export type {
   HasLegalMoves,
   IsLegalMove,
 } from "./rules/legal";
+
+export type {
+  GenerateAttackMoves,
+  GenerateAttackMovesTuple,
+} from "./tsume/attack-moves";
+export type {
+  GenerateDefenseMoves,
+  GenerateDefenseMovesTuple,
+} from "./tsume/defense-moves";
+export type { IsCheckmate } from "./tsume/mate";
+
+export type {
+  ConsumeNode,
+  CreateBudget,
+  IsBudgetExhausted,
+  NodeBudget,
+  ZeroBudget,
+} from "./search/budget";
+export type {
+  SearchOptions,
+  SearchStatus,
+  SolvePositionResult,
+  UnknownReason,
+} from "./search/types";
+export type { IsValidSearchOptions, SolvePosition } from "./search/solve";
