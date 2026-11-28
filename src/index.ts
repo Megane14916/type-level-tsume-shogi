@@ -67,3 +67,22 @@ export type {
   PieceLimits,
 } from "./position/inventory";
 export type * from "./position/validate";
+
+export type * from "./rules/movement";
+export type * from "./rules/promotion";
+export type {
+  AttackersOfSquare,
+  AttackersOfSquareOnBoard,
+  IsSquareAttacked,
+  IsSquareAttackedOnBoard,
+} from "./rules/attack";
+export type {
+  CheckingSquares,
+  CheckingSquaresOnBoard,
+  IsDoubleCheck,
+  IsInCheck,
+  IsInCheckOnBoard,
+} from "./rules/check";
+export type * from "./rules/apply";
+export type * from "./rules/drop";
+export type * from "./rules/legal";
