@@ -1,12 +1,18 @@
-import type { Equal } from "./types";
+import type { Equal, IsUnion } from "./types";
 
 type IsTupleLengthValid<N extends number> = [N] extends [never]
   ? false
   : number extends N
     ? false
-    : `${N}` extends `-${string}` | `${string}.${string}`
+    : IsUnion<N> extends true
       ? false
-      : true;
+      : `${N}` extends
+            | `-${string}`
+            | `${string}.${string}`
+            | `${string}e${string}`
+            | `${string}E${string}`
+        ? false
+        : true;
 
 type BuildTuple<
   N extends number,
@@ -30,9 +36,11 @@ export type Length<T extends readonly unknown[]> = T["length"];
 /**
  * タプルが空であるかを判定する。
  */
-export type IsEmpty<T extends readonly unknown[]> = T extends readonly []
-  ? true
-  : false;
+export type IsEmpty<T extends readonly unknown[]> = [T] extends [never]
+  ? false
+  : [T] extends [readonly []]
+    ? true
+    : false;
 
 /**
  * タプルの先頭要素を取得する。空の場合は never。
@@ -125,7 +133,7 @@ type DropImpl<
   N extends number,
   Count extends readonly unknown[] = [],
 > = Count["length"] extends N
-  ? T
+  ? [...T]
   : T extends readonly [unknown, ...infer Rest]
     ? DropImpl<Rest, N, [...Count, unknown]>
     : [];
@@ -143,7 +151,7 @@ type SplitAtImpl<
   N extends number,
   Left extends readonly unknown[] = [],
 > = Left["length"] extends N
-  ? [Left, T]
+  ? [Left, [...T]]
   : T extends readonly [infer H, ...infer Rest]
     ? SplitAtImpl<Rest, N, [...Left, H]>
     : [Left, []];

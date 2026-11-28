@@ -137,10 +137,13 @@ export type DemotePiece<P extends Piece> =
     : never;
 
 /**
- * 捕獲した駒を持ち駒種へ変換する（玉は never）。
+ * 捕獲した駒を持ち駒種へ変換する（玉は除外され never になる）。
+ * Union に対しても一貫して分配する。
  */
-export type ToHandKind<P extends Piece> =
-  DemoteKind<PieceKindOf<P>> extends infer Base extends HandKind ? Base : never;
+export type ToHandKind<P extends Piece> = Exclude<
+  DemoteKind<PieceKindOf<P>>,
+  "K"
+>;
 
 /**
  * 所有者と駒種から駒を生成する。

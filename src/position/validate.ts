@@ -1,7 +1,7 @@
 import type { Gte, Inc, IsNonNegativeInteger, Lte } from "../core/arithmetic";
 import type { All, Any } from "../core/boolean";
 import type { File, Files, Rank, Ranks, Square } from "../core/coordinate";
-import type { IsUnion } from "../core/types";
+import type { Equal, IsUnion } from "../core/types";
 import type { Board, GetPiece } from "./board";
 import type { Hand } from "./hand";
 import type { CountBaseKindOnBoard, IsInventoryWithinLimits } from "./inventory";
@@ -17,6 +17,7 @@ export type ValidationMode = "tsume" | "standard";
 
 /**
  * 局面検証オプション。
+ * デフォルトは mode = "tsume", defender = "w"（FillDefenderHand と統一）。
  */
 export type ValidateOptions = {
   mode?: ValidationMode;
@@ -58,50 +59,46 @@ export type HasValidTurn<T extends Side> = [T] extends [never]
     ? false
     : true;
 
-type IsConcreteNonNegativeInt<N extends number> =
-  IsNonNegativeInteger<N> extends true
-    ? IsUnion<N> extends true
-      ? false
-      : true
+/**
+ * 持ち駒のすべての駒種枚数が具体的な単一の非負整数リテラルであるかを判定する。
+ */
+export type HasValidHand<H extends Hand> = [H] extends [never]
+  ? false
+  : All<
+      [
+        IsNonNegativeInteger<H["P"]>,
+        IsNonNegativeInteger<H["L"]>,
+        IsNonNegativeInteger<H["N"]>,
+        IsNonNegativeInteger<H["S"]>,
+        IsNonNegativeInteger<H["G"]>,
+        IsNonNegativeInteger<H["B"]>,
+        IsNonNegativeInteger<H["R"]>,
+      ]
+    >;
+
+/**
+ * 盤面上のすべてのキー・値が具体的な単一の Square / Piece（または明示的な undefined のみ）であるかを判定する。
+ * - never 値や省略可能駒プロパティ（Piece | undefined）、Union 駒は拒否する。
+ */
+export type HasValidBoardValues<B extends Board> = [B] extends [never]
+  ? false
+  : [
+        {
+          [K in keyof B]: K extends Square
+            ? [B[K]] extends [never]
+              ? "invalid"
+              : [B[K]] extends [undefined]
+                ? never
+                : [B[K]] extends [Piece]
+                  ? IsUnion<B[K]> extends true
+                    ? "invalid"
+                    : never
+                  : "invalid"
+            : "invalid";
+        }[keyof B],
+      ] extends [never]
+    ? true
     : false;
-
-/**
- * 持ち駒のすべての駒種枚数が具体的な非負整数リテラルであるかを判定する。
- */
-export type HasValidHand<H extends Hand> = All<
-  [
-    IsConcreteNonNegativeInt<H["P"]>,
-    IsConcreteNonNegativeInt<H["L"]>,
-    IsConcreteNonNegativeInt<H["N"]>,
-    IsConcreteNonNegativeInt<H["S"]>,
-    IsConcreteNonNegativeInt<H["G"]>,
-    IsConcreteNonNegativeInt<H["B"]>,
-    IsConcreteNonNegativeInt<H["R"]>,
-  ]
->;
-
-/**
- * 盤面上のすべてのキー・値が具体的な単一の Square / Piece であるかを判定する。
- */
-export type HasValidBoardValues<B extends Board> = [
-  {
-    [K in keyof B]: K extends Square
-      ? [B[K]] extends [undefined]
-        ? never
-        : Exclude<B[K], undefined> extends infer P
-          ? [P] extends [never]
-            ? "invalid"
-            : [P] extends [Piece]
-              ? IsUnion<P> extends true
-                ? "invalid"
-                : never
-              : "invalid"
-          : "invalid"
-      : "invalid";
-  }[keyof B],
-] extends [never]
-  ? true
-  : false;
 
 type IsImmobileAt<P extends Piece, R extends Rank> = P extends "bP" | "bL"
   ? R extends "a"
@@ -124,21 +121,23 @@ type IsImmobileAt<P extends Piece, R extends Rank> = P extends "bP" | "bL"
 /**
  * 盤上に行き所のない駒（先手の1段目歩香・1-2段目桂、後手の9段目歩香・8-9段目桂）が存在するかを判定する。
  */
-export type HasImmobilePieces<B extends Board> = [
-  {
-    [K in keyof B]: K extends `${File}${infer R extends Rank}`
-      ? Exclude<B[K], undefined> extends infer P extends Piece
-        ? [P] extends [never]
-          ? never
-          : IsImmobileAt<P, R> extends true
-            ? K
-            : never
-        : never
-      : never;
-  }[keyof B],
-] extends [never]
+export type HasImmobilePieces<B extends Board> = [B] extends [never]
   ? false
-  : true;
+  : [
+        {
+          [K in keyof B]: K extends `${File}${infer R extends Rank}`
+            ? [B[K]] extends [never]
+              ? never
+              : [B[K]] extends [Piece]
+                ? IsImmobileAt<B[K], R> extends true
+                  ? K
+                  : never
+                : never
+            : never;
+        }[keyof B],
+      ] extends [never]
+    ? false
+    : true;
 
 type CountUnpromotedPawnsInFile<
   B extends Board,
@@ -150,7 +149,7 @@ type CountUnpromotedPawnsInFile<
   infer R extends Rank,
   ...infer Rest extends readonly Rank[],
 ]
-  ? [GetPiece<B, `${F}${R}`>] extends [`${S}P`]
+  ? Equal<GetPiece<B, `${F}${R}`>, `${S}P`> extends true
     ? CountUnpromotedPawnsInFile<B, S, F, Rest, Inc<Acc>>
     : CountUnpromotedPawnsInFile<B, S, F, Rest, Acc>
   : Acc;
@@ -162,7 +161,13 @@ export type HasDoublePawnOnFile<
   B extends Board,
   S extends Side,
   F extends File,
-> = Gte<CountUnpromotedPawnsInFile<B, S, F>, 2>;
+> = [B] extends [never]
+  ? false
+  : [S] extends [never]
+    ? false
+    : [F] extends [never]
+      ? false
+      : Gte<CountUnpromotedPawnsInFile<B, S, F>, 2>;
 
 type HasDoublePawnAcrossFiles<
   B extends Board,
@@ -180,14 +185,22 @@ type HasDoublePawnAcrossFiles<
 /**
  * 指定手番（または双方）に二歩が存在するかを判定する。
  */
-export type HasDoublePawn<
-  B extends Board,
-  S extends Side = Side,
-> = [S] extends ["b"]
-  ? HasDoublePawnAcrossFiles<B, "b">
-  : [S] extends ["w"]
-    ? HasDoublePawnAcrossFiles<B, "w">
-    : Any<[HasDoublePawnAcrossFiles<B, "b">, HasDoublePawnAcrossFiles<B, "w">]>;
+export type HasDoublePawn<B extends Board, S extends Side = Side> = [
+  B,
+] extends [never]
+  ? false
+  : [S] extends [never]
+    ? false
+    : [S] extends ["b"]
+      ? HasDoublePawnAcrossFiles<B, "b">
+      : [S] extends ["w"]
+        ? HasDoublePawnAcrossFiles<B, "w">
+        : Any<
+            [
+              HasDoublePawnAcrossFiles<B, "b">,
+              HasDoublePawnAcrossFiles<B, "w">,
+            ]
+          >;
 
 type ResolveMode<Options extends ValidateOptions> = Options extends {
   mode: infer M extends ValidationMode;
@@ -229,27 +242,31 @@ type CheckKings<
 export type ValidatePosition<
   P extends Position,
   Options extends ValidateOptions = {},
-> = HasValidTurn<P["turn"]> extends false
-  ? { valid: false; reason: "invalid-turn" }
-  : HasValidBoardValues<P["board"]> extends false
-    ? { valid: false; reason: "invalid-board" }
-    : All<[HasValidHand<P["hands"]["b"]>, HasValidHand<P["hands"]["w"]>]> extends false
-      ? { valid: false; reason: "invalid-hand" }
-      : CheckKings<
-            P["board"],
-            ResolveMode<Options>,
-            ResolveDefender<Options>
-          > extends infer KingStatus
-        ? KingStatus extends "too-many-kings" | "missing-king"
-          ? { valid: false; reason: KingStatus }
-          : IsInventoryWithinLimits<P> extends false
-            ? { valid: false; reason: "piece-limit-exceeded" }
-            : HasImmobilePieces<P["board"]> extends true
-              ? { valid: false; reason: "immobile-piece" }
-              : HasDoublePawn<P["board"]> extends true
-                ? { valid: false; reason: "double-pawn" }
-                : { valid: true; position: NormalizePosition<P> }
-        : { valid: false; reason: "invalid-board" };
+> = [P] extends [never]
+  ? { valid: false; reason: "invalid-board" }
+  : HasValidTurn<P["turn"]> extends false
+    ? { valid: false; reason: "invalid-turn" }
+    : HasValidBoardValues<P["board"]> extends false
+      ? { valid: false; reason: "invalid-board" }
+      : All<
+            [HasValidHand<P["hands"]["b"]>, HasValidHand<P["hands"]["w"]>]
+          > extends false
+        ? { valid: false; reason: "invalid-hand" }
+        : CheckKings<
+              P["board"],
+              ResolveMode<Options>,
+              ResolveDefender<Options>
+            > extends infer KingStatus
+          ? KingStatus extends "too-many-kings" | "missing-king"
+            ? { valid: false; reason: KingStatus }
+            : IsInventoryWithinLimits<P> extends false
+              ? { valid: false; reason: "piece-limit-exceeded" }
+              : HasImmobilePieces<P["board"]> extends true
+                ? { valid: false; reason: "immobile-piece" }
+                : HasDoublePawn<P["board"]> extends true
+                  ? { valid: false; reason: "double-pawn" }
+                  : { valid: true; position: NormalizePosition<P> }
+          : { valid: false; reason: "invalid-board" };
 
 /**
  * 局面が構造的に妥当であるかを真偽値で判定する。

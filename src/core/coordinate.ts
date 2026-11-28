@@ -281,13 +281,12 @@ export type OffsetSquare<
   : never;
 
 /**
- * 座標を指定方向に 1 マス進める。盤外なら never。
+ * 座標を指定方向に 1 マス進める。盤外なら never。方向の Union に対しては安全に分配する。
  */
-export type StepSquare<S extends Square, D extends Direction> = OffsetSquare<
-  S,
-  D[0],
-  D[1]
->;
+export type StepSquare<S extends Square, D extends Direction> =
+  D extends readonly [infer DF extends CoordDelta, infer DR extends CoordDelta]
+    ? OffsetSquare<S, DF, DR>
+    : never;
 
 /**
  * 座標を (DF, DR) 移動させた先が盤内であるかを判定する。
@@ -336,24 +335,32 @@ export type ManhattanDistance<From extends Square, To extends Square> = Add<
   AbsDelta<RankDiff<From, To>>
 >;
 
+type DirectionBetweenSingle<From extends Square, To extends Square> = [
+  From,
+] extends [To]
+  ? never
+  : FileDiff<From, To> extends infer DF extends CoordDelta
+    ? RankDiff<From, To> extends infer DR extends CoordDelta
+      ? [DF] extends [0]
+        ? readonly [0, SignDelta<DR>]
+        : [DR] extends [0]
+          ? readonly [SignDelta<DF>, 0]
+          : AbsDelta<DF> extends AbsDelta<DR>
+            ? readonly [SignDelta<DF>, SignDelta<DR>]
+            : never
+      : never
+    : never;
+
 /**
  * From から To への単位方向ベクトル（縦・横・斜めの同一直線上にある場合のみ）。
- * 同一マスまたは一直線上にない場合は never。
+ * 同一マス・一直線上にない場合・never の場合は never。Union は個別に分配する。
  */
 export type DirectionBetween<From extends Square, To extends Square> =
-  From extends To
-    ? never
-    : FileDiff<From, To> extends infer DF extends CoordDelta
-      ? RankDiff<From, To> extends infer DR extends CoordDelta
-        ? [DF] extends [0]
-          ? readonly [0, SignDelta<DR>]
-          : [DR] extends [0]
-            ? readonly [SignDelta<DF>, 0]
-            : AbsDelta<DF> extends AbsDelta<DR>
-              ? readonly [SignDelta<DF>, SignDelta<DR>]
-              : never
-        : never
-      : never;
+  From extends Square
+    ? To extends Square
+      ? DirectionBetweenSingle<From, To>
+      : never
+    : never;
 
 type SquaresBetweenImpl<
   Curr extends Square,
@@ -370,11 +377,15 @@ type SquaresBetweenImpl<
 
 /**
  * From と To の厳密に間にあるマスのタプルを取得する（From・To 自身は含まない）。
- * 隣接している場合は []、同一直線上にないか同一マスの場合は never。
+ * 隣接している場合は []、同一直線上にないか同一マス・never の場合は never。
  */
 export type SquaresBetween<From extends Square, To extends Square> =
-  DirectionBetween<From, To> extends infer Dir extends Direction
-    ? [Dir] extends [never]
-      ? never
-      : SquaresBetweenImpl<From, To, Dir>
+  From extends Square
+    ? To extends Square
+      ? DirectionBetweenSingle<From, To> extends infer Dir extends Direction
+        ? [Dir] extends [never]
+          ? never
+          : SquaresBetweenImpl<From, To, Dir>
+        : never
+      : never
     : never;

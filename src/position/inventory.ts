@@ -1,6 +1,7 @@
 import type { Add, Inc, Lte, Sub } from "../core/arithmetic";
 import type { All } from "../core/boolean";
 import type { File, Files, Rank, Ranks } from "../core/coordinate";
+import type { IsUnion } from "../core/types";
 import type { Board } from "./board";
 import type { Hand } from "./hand";
 import type {
@@ -48,15 +49,15 @@ type CountKindInRank<
   ...infer Rest extends readonly File[],
 ]
   ? `${F}${R}` extends keyof B
-    ? Exclude<B[`${F}${R}`], undefined> extends infer P extends Piece
-      ? [P] extends [never]
-        ? CountKindInRank<B, R, K, S, Rest, Acc>
-        : [PieceSide<P>] extends [S]
-          ? [DemoteKind<PieceKindOf<P>>] extends [K]
+    ? [B[`${F}${R}`]] extends [never]
+      ? CountKindInRank<B, R, K, S, Rest, Acc>
+      : [B[`${F}${R}`]] extends [Piece]
+        ? [PieceSide<B[`${F}${R}`]>] extends [S]
+          ? [DemoteKind<PieceKindOf<B[`${F}${R}`]>>] extends [K]
             ? CountKindInRank<B, R, K, S, Rest, Inc<Acc>>
             : CountKindInRank<B, R, K, S, Rest, Acc>
           : CountKindInRank<B, R, K, S, Rest, Acc>
-      : CountKindInRank<B, R, K, S, Rest, Acc>
+        : CountKindInRank<B, R, K, S, Rest, Acc>
     : CountKindInRank<B, R, K, S, Rest, Acc>
   : Acc;
 
@@ -83,32 +84,44 @@ export type CountBaseKindOnBoard<
   B extends Board,
   K extends BaseKind,
   S extends Side = Side,
-> = CountKindAcrossRanks<B, K, S>;
+> = [B] extends [never]
+  ? never
+  : [K] extends [never]
+    ? never
+    : [S] extends [never]
+      ? never
+      : CountKindAcrossRanks<B, K, S>;
 
 /**
  * 盤上のすべての基本駒種の枚数を集計する。
  */
-export type CountBoardInventory<B extends Board> = {
-  [K in BaseKind]: CountBaseKindOnBoard<B, K>;
-};
+export type CountBoardInventory<B extends Board> = [B] extends [never]
+  ? never
+  : {
+      [K in BaseKind]: CountBaseKindOnBoard<B, K>;
+    };
 
 /**
  * 局面全体（盤上＋双方の持ち駒）における各基本駒種の総枚数を集計する。
  */
-export type CountPositionInventory<P extends Position> = {
-  [K in BaseKind]: K extends HandKind
-    ? Add<
-        Add<CountBaseKindOnBoard<P["board"], K>, P["hands"]["b"][K]>,
-        P["hands"]["w"][K]
-      >
-    : CountBaseKindOnBoard<P["board"], K>;
-};
+export type CountPositionInventory<P extends Position> = [P] extends [never]
+  ? never
+  : {
+      [K in BaseKind]: K extends HandKind
+        ? Add<
+            Add<CountBaseKindOnBoard<P["board"], K>, P["hands"]["b"][K]>,
+            P["hands"]["w"][K]
+          >
+        : CountBaseKindOnBoard<P["board"], K>;
+    };
 
 /**
  * 局面全体の駒枚数が本将棋の総枚数上限（および玉は各手番最大1枚）以内かを判定する。
+ * 不正な持ち駒や never を含む場合は false を返す。
  */
-export type IsInventoryWithinLimits<P extends Position> =
-  CountPositionInventory<P> extends infer Inv extends Inventory
+export type IsInventoryWithinLimits<P extends Position> = [P] extends [never]
+  ? false
+  : CountPositionInventory<P> extends infer Inv extends Inventory
     ? All<
         [
           Lte<Inv["P"], PieceLimits["P"]>,
@@ -122,7 +135,13 @@ export type IsInventoryWithinLimits<P extends Position> =
           Lte<CountBaseKindOnBoard<P["board"], "K", "b">, 1>,
           Lte<CountBaseKindOnBoard<P["board"], "K", "w">, 1>,
         ]
-      >
+      > extends infer Result
+      ? [Result] extends [never]
+        ? false
+        : [Result] extends [true]
+          ? true
+          : false
+      : false
     : false;
 
 type RemainingHandRaw<B extends Board, AttackerHand extends Hand> = {
@@ -142,40 +161,53 @@ type HasNeverValue<T extends Record<HandKind, number>> = [
 
 /**
  * 詰将棋用に、盤上の駒と攻め方の持ち駒を差し引いた残りの駒を計算する。
- * いずれかの駒種が上限を超過している場合は never。
+ * いずれかの駒種が上限を超過している場合、または不正な入力の場合は never。
  */
 export type ComputeRemainingHand<
   B extends Board,
   AttackerHand extends Hand,
-> = RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
-  HandKind,
-  number
->
-  ? HasNeverValue<Raw> extends true
+> = [B] extends [never]
+  ? never
+  : [AttackerHand] extends [never]
     ? never
-    : {
-        P: Raw["P"];
-        L: Raw["L"];
-        N: Raw["N"];
-        S: Raw["S"];
-        G: Raw["G"];
-        B: Raw["B"];
-        R: Raw["R"];
-      }
-  : never;
+    : RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
+          HandKind,
+          number
+        >
+      ? HasNeverValue<Raw> extends true
+        ? never
+        : {
+              P: Raw["P"];
+              L: Raw["L"];
+              N: Raw["N"];
+              S: Raw["S"];
+              G: Raw["G"];
+              B: Raw["B"];
+              R: Raw["R"];
+            } extends infer R
+          ? { [K in keyof R]: R[K] }
+          : never
+      : never;
 
 /**
- * 詰将棋用に玉方（デフォルトは手番の相手側）の持ち駒を残り駒で補完する。
- * 駒枚数が上限を超過している場合は never。
+ * 詰将棋用に玉方の持ち駒を残り駒で補完する。
+ * ValidatePosition と統一し、デフォルトの玉方は後手 ("w")。先手を玉方とする場合は Defender = "b" を明示指定する。
+ * 駒枚数が上限を超過している場合や不正な入力の場合は never。
  */
 export type FillDefenderHand<
   P extends Position,
-  Defender extends Side = Opponent<P["turn"]>,
-> = ComputeRemainingHand<
-  P["board"],
-  P["hands"][Opponent<Defender>]
-> extends infer Remaining extends Hand
-  ? [Remaining] extends [never]
+  Defender extends Side = "w",
+> = [P] extends [never]
+  ? never
+  : [Defender] extends [never]
     ? never
-    : NormalizePosition<UpdateHand<P, Defender, Remaining>>
-  : never;
+    : IsUnion<Defender> extends true
+      ? never
+      : ComputeRemainingHand<
+            P["board"],
+            P["hands"][Opponent<Defender>]
+          > extends infer Remaining extends Hand
+        ? [Remaining] extends [never]
+          ? never
+          : NormalizePosition<UpdateHand<P, Defender, Remaining>>
+        : never;

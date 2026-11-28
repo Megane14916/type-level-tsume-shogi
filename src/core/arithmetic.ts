@@ -1,4 +1,5 @@
 import type { TupleOf } from "./tuple";
+import type { IsUnion } from "./types";
 
 /**
  * 将棋の駒数（最大40）および通常の探索深さをカバーする高速インクリメント対応表。
@@ -95,15 +96,22 @@ type DecTable = {
 };
 
 /**
- * 具体的な非負整数リテラル型であるかを判定する。
+ * 具体的な単一の非負整数リテラル型であるかを判定する。
+ * Union・負数・小数・指数表記・広い number・never は false。
  */
 export type IsNonNegativeInteger<N extends number> = [N] extends [never]
   ? false
   : number extends N
     ? false
-    : `${N}` extends `-${string}` | `${string}.${string}`
+    : IsUnion<N> extends true
       ? false
-      : true;
+      : `${N}` extends
+            | `-${string}`
+            | `${string}.${string}`
+            | `${string}e${string}`
+            | `${string}E${string}`
+        ? false
+        : true;
 
 /**
  * 0 であるかを判定する。
@@ -197,9 +205,13 @@ export type Compare<A extends number, B extends number> =
         ? [B] extends [A]
           ? 0
           : never
-        : [Sub<A, B>] extends [never]
+        : [A] extends [0]
           ? -1
-          : 1
+          : [B] extends [0]
+            ? 1
+            : [Sub<A, B>] extends [never]
+              ? -1
+              : 1
       : never
     : never;
 
@@ -275,10 +287,7 @@ export type Max<A extends number, B extends number> =
         : B
     : never;
 
-/**
- * 非負整数タプルの総和を計算する（末尾再帰）。
- */
-export type Sum<
+type SumImpl<
   T extends readonly number[],
   Acc extends number = 0,
 > = T extends readonly [
@@ -288,6 +297,15 @@ export type Sum<
   ? Add<Acc, H> extends infer Next extends number
     ? [Next] extends [never]
       ? never
-      : Sum<Rest, Next>
+      : SumImpl<Rest, Next>
     : never
   : Acc;
+
+/**
+ * 非負整数タプルの総和を計算する（末尾再帰）。可変長配列や不正な要素を含む場合は never。
+ */
+export type Sum<T extends readonly number[]> = [T] extends [never]
+  ? never
+  : number extends T["length"]
+    ? never
+    : SumImpl<T>;

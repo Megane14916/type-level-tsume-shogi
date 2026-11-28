@@ -67,38 +67,64 @@ export type If<Cond extends boolean, Then, Else> = [Cond] extends [never]
       ? Else
       : Then | Else;
 
-/**
- * タプル内のすべての真偽値が true であるかを判定する（空タプルは true）。
- */
-export type All<
+type AllImpl<
   T extends readonly boolean[],
+  HasFalse extends boolean = false,
   HasBoolean extends boolean = false,
-> = T extends readonly [infer Head extends boolean, ...infer Tail extends readonly boolean[]]
+> = T extends readonly [
+  infer Head extends boolean,
+  ...infer Tail extends readonly boolean[],
+]
   ? [Head] extends [never]
     ? never
     : [Head] extends [false]
-      ? false
+      ? AllImpl<Tail, true, HasBoolean>
       : [Head] extends [true]
-        ? All<Tail, HasBoolean>
-        : All<Tail, true>
-  : HasBoolean extends true
-    ? boolean
-    : true;
+        ? AllImpl<Tail, HasFalse, HasBoolean>
+        : AllImpl<Tail, HasFalse, true>
+  : HasFalse extends true
+    ? false
+    : HasBoolean extends true
+      ? boolean
+      : true;
 
 /**
- * タプル内のいずれかの真偽値が true であるかを判定する（空タプルは false）。
+ * タプル内のすべての真偽値が true であるかを判定する（空タプルは true）。
+ * 要素に never を含む場合は要素順によらず never、可変長配列の場合は boolean を返す。
  */
-export type Any<
+export type All<T extends readonly boolean[]> = [T] extends [never]
+  ? never
+  : number extends T["length"]
+    ? boolean
+    : AllImpl<T>;
+
+type AnyImpl<
   T extends readonly boolean[],
+  HasTrue extends boolean = false,
   HasBoolean extends boolean = false,
-> = T extends readonly [infer Head extends boolean, ...infer Tail extends readonly boolean[]]
+> = T extends readonly [
+  infer Head extends boolean,
+  ...infer Tail extends readonly boolean[],
+]
   ? [Head] extends [never]
     ? never
     : [Head] extends [true]
-      ? true
+      ? AnyImpl<Tail, true, HasBoolean>
       : [Head] extends [false]
-        ? Any<Tail, HasBoolean>
-        : Any<Tail, true>
-  : HasBoolean extends true
+        ? AnyImpl<Tail, HasTrue, HasBoolean>
+        : AnyImpl<Tail, HasTrue, true>
+  : HasTrue extends true
+    ? true
+    : HasBoolean extends true
+      ? boolean
+      : false;
+
+/**
+ * タプル内のいずれかの真偽値が true であるかを判定する（空タプルは false）。
+ * 要素に never を含む場合は要素順によらず never、可変長配列の場合は boolean を返す。
+ */
+export type Any<T extends readonly boolean[]> = [T] extends [never]
+  ? never
+  : number extends T["length"]
     ? boolean
-    : false;
+    : AnyImpl<T>;
