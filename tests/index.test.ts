@@ -1,6 +1,7 @@
 import type {
   Add,
   ApplyMove,
+  ApplyMoves,
   ConsumeNode,
   CreateBudget,
   CreatePosition,
@@ -23,10 +24,18 @@ import type {
   IsUselessDropInterposition,
   IsValidPosition,
   MovePiece,
+  MovesToUSI,
+  MoveToUSI,
   OffsetSquare,
+  ParseSFEN,
+  ParseTsumeSFEN,
+  ParseUSIMove,
   PositionsEqual,
   PutPiece,
   RemovePieceFromHand,
+  Render,
+  RenderAfterMoves,
+  Solve,
   SolvePosition,
   StepSquare,
   SwitchTurn,
@@ -114,4 +123,50 @@ type _PubUseless = ExpectFalse<
 >;
 type _PubFilterUseless = Expect<
   Equal<FilterUselessInterpositions<AfterMateDrop, []>, []>
+>;
+
+// Phase 5 public barrel export smoke tests
+type _PubSFEN = Expect<
+  Equal<ParseSFEN<"4k4/9/5B3/9/9/9/9/9/9 b G 1">, Initial>
+>;
+type _PubTsumeSFEN = Expect<
+  Equal<
+    ParseTsumeSFEN<"4k4/9/5B3/9/9/9/9/9/9 b G 1">["hands"]["w"],
+    { P: 18; L: 4; N: 4; S: 4; G: 3; B: 1; R: 2 }
+  >
+>;
+type _PubMoveToUSI = Expect<
+  Equal<MoveToUSI<{ kind: "drop"; piece: "G"; to: "5b" }>, "G*5b">
+>;
+type _PubMovesToUSI = Expect<
+  Equal<MovesToUSI<[{ kind: "drop"; piece: "G"; to: "5b" }]>, ["G*5b"]>
+>;
+type _PubParseUSI = Expect<
+  Equal<ParseUSIMove<"G*5b">, { kind: "drop"; piece: "G"; to: "5b" }>
+>;
+type _PubApplyMoves = Expect<Equal<ApplyMoves<Initial, ["G*5b"]>, AfterMateDrop>>;
+type _PubRender = ExpectTrue<
+  Render<"4k4/9/5B3/9/9/9/9/9/9 b G 1"> extends `${string}持ち駒：金\n手番：先手`
+    ? true
+    : false
+>;
+type _PubRenderAfter = ExpectTrue<
+  RenderAfterMoves<
+    "4k4/9/5B3/9/9/9/9/9/9 b G 1",
+    ["G*5b"]
+  > extends `${string}持ち駒：なし\n手番：後手`
+    ? true
+    : false
+>;
+type _PubSolveSFEN = Expect<
+  Equal<
+    Solve<"4k4/9/5B3/9/9/9/9/9/9 b G 1"> extends {
+      status: "solved";
+      mateIn: 1;
+      solution: infer S;
+    }
+      ? S
+      : never,
+    ["G*5b"]
+  >
 >;

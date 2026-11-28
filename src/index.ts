@@ -139,6 +139,25 @@ export type {
   SearchStatus,
   SolutionEntry,
   SolvePositionResult,
+  SolveResult,
   UnknownReason,
+  USIDefenseVariation,
+  USISolutionEntry,
 } from "./search/types";
-export type { IsValidSearchOptions, SolvePosition } from "./search/solve";
+export type { IsValidSearchOptions, Solve, SolvePosition } from "./search/solve";
+
+export type {
+  ParseSFEN,
+  ParseSFENOutcome,
+  ParseSFENResult,
+  ParseTsumeSFEN,
+  SFENParseError,
+} from "./notation/sfen";
+export type {
+  ApplyMoves,
+  MovesToUSI,
+  MoveToUSI,
+  ParseUSIMove,
+  USIMove,
+} from "./notation/usi";
+export type { Render, RenderAfterMoves } from "./notation/render";

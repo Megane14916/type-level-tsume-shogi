@@ -1,6 +1,8 @@
 import type { Hand } from "../position/hand";
 import type { Move } from "../position/position";
 import type { ValidationError } from "../position/validate";
+import type { SFENParseError } from "../notation/sfen";
+import type { USIMove } from "../notation/usi";
 import type { NodeBudget } from "./budget";
 
 /**
@@ -112,4 +114,54 @@ export type SolvePositionResult =
   | {
       status: "invalid-position";
       reason: ValidationError;
+    };
+
+/**
+ * USI 形式による各初手の解答情報（公開 `Solve` API 用）。
+ */
+export type USISolutionEntry = {
+  firstMove: USIMove;
+  mateIn: number;
+  line: readonly USIMove[];
+  remainingAttackerHand: Hand;
+  hasExtraPieces: boolean;
+};
+
+/**
+ * USI 形式による代表初手に対する玉方応手ごとの変化手順（公開 `Solve` API 用）。
+ */
+export type USIDefenseVariation = {
+  reply: USIMove;
+  mateIn: number;
+  line: readonly USIMove[];
+  remainingAttackerHand: Hand;
+};
+
+/**
+ * 公開 `Solve` API（SFEN / Position 入力・USI 出力）の解答結果。
+ */
+export type SolveResult =
+  | {
+      status: "solved";
+      mateIn: number;
+      solution: readonly USIMove[];
+      firstMoves: readonly USIMove[];
+      remainingAttackerHand: Hand;
+      hasExtraPieces: boolean;
+      hasMultipleSolutions: boolean;
+      solutions?: readonly USISolutionEntry[];
+      variations?: readonly USIDefenseVariation[];
+    }
+  | {
+      status: "no-mate";
+    }
+  | {
+      status: "depth-limit";
+    }
+  | {
+      status: "node-limit";
+    }
+  | {
+      status: "invalid-position";
+      reason: SFENParseError;
     };
