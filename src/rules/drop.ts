@@ -20,9 +20,9 @@ import type { FindKingUnchecked, IsInCheckUnchecked } from "./check";
 import type { PieceDestinationsFrom } from "./movement";
 
 /**
- * 指定手番・指定持ち駒種で「行き所のない駒」になる段のマス集合（O(1) 除外用）。
+ * 単一手番・単一持ち駒種前提の「行き所のない駒」マス集合（内部用）。
  */
-export type ImmobileDropSquares<S extends Side, K extends HandKind> = [
+export type ImmobileDropSquaresUnchecked<S extends Side, K extends HandKind> = [
   S,
 ] extends ["b"]
   ? [K] extends ["P" | "L"]
@@ -35,6 +35,21 @@ export type ImmobileDropSquares<S extends Side, K extends HandKind> = [
     : [K] extends ["N"]
       ? `${File}${"h" | "i"}`
       : never;
+
+/**
+ * 指定手番・指定持ち駒種で「行き所のない駒」になる段のマス集合（O(1) 除外用）。
+ */
+export type ImmobileDropSquares<S extends Side, K extends HandKind> = [
+  S,
+] extends [never]
+  ? never
+  : [K] extends [never]
+    ? never
+    : IsUnion<S> extends true
+      ? never
+      : IsUnion<K> extends true
+        ? never
+        : ImmobileDropSquaresUnchecked<S, K>;
 
 /**
  * 指定マスへの指定駒種の打ち込みが「行き所のない駒」になるかを判定する。

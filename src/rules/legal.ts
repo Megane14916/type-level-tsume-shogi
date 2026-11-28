@@ -16,7 +16,7 @@ import type {
 } from "./check";
 import type {
   CanLegalDrop,
-  ImmobileDropSquares,
+  ImmobileDropSquaresUnchecked,
   IsDropPawnMateUnchecked,
   PawnCheckDropSquareUnchecked,
   UnpromotedPawnFilesUnchecked,
@@ -64,7 +64,7 @@ type BuildDropMovesForKindFast<
   Turn extends Side,
   K extends HandKind,
   EmptySqs extends Square,
-> = Exclude<EmptySqs, ImmobileDropSquares<Turn, K>> extends infer ValidSqs extends Square
+> = Exclude<EmptySqs, ImmobileDropSquaresUnchecked<Turn, K>> extends infer ValidSqs extends Square
   ? [K] extends ["P"]
     ? UnpromotedPawnFilesUnchecked<B, Turn> extends infer PawnFiles extends File
       ? ([PawnFiles] extends [never]
