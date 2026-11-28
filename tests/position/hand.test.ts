@@ -33,6 +33,10 @@ type _Set1 = Expect<
   >
 >;
 type _Set2 = Expect<Equal<SetHandCount<EmptyHand, "P", -1>, never>>;
+type _Set3 = Expect<Equal<SetHandCount<EmptyHand, never, 3>, never>>;
+type _Set4 = Expect<Equal<SetHandCount<EmptyHand, "P" | "G", 3>, never>>;
+type _NormNever = Expect<Equal<NormalizeHand<never>, never>>;
+type _NormIdem = Expect<Equal<NormalizeHand<GoldOneHand>, GoldOneHand>>;
 
 // AddToHand / RemoveFromHand
 type AfterAdd = AddToHand<GoldOneHand, "G">;

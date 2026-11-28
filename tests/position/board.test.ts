@@ -27,8 +27,10 @@ type _Get4 = Expect<Equal<GetPiece<EmptyBoard, "5a">, undefined>>;
 
 type _Emp1 = ExpectTrue<IsEmptySquare<SampleBoard, "5b">>;
 type _Emp2 = ExpectFalse<IsEmptySquare<SampleBoard, "5a">>;
+type _Emp3 = ExpectFalse<IsEmptySquare<SampleBoard, never>>;
 type _Occ1 = ExpectTrue<IsOccupiedSquare<SampleBoard, "4c">>;
 type _Occ2 = ExpectFalse<IsOccupiedSquare<SampleBoard, "9i">>;
+type _Occ3 = ExpectFalse<IsOccupiedSquare<SampleBoard, never>>;
 
 // NormalizeBoard (intersection flattening + undefined removal)
 type DirtyBoard = { "5a": "wK" } & { "4c": "bB"; "5b"?: undefined };
@@ -69,6 +71,14 @@ type _Mov5 = Expect<Equal<MovePiece<SampleBoard, "4c", "4c">, never>>; // same s
 type _Mov6 = Expect<
   Equal<MovePiece<{ "5b": "bG" }, "5b", "5a", true>, never>
 >; // gold cannot promote
+// never propagation guards
+type _Mov7 = Expect<Equal<MovePiece<SampleBoard, never, "5b">, never>>;
+type _Mov8 = Expect<Equal<MovePiece<SampleBoard, "4c", never>, never>>;
+type _Mov9 = Expect<Equal<MovePiece<SampleBoard, "4c", "3b", never>, never>>;
+type _Mov10 = Expect<Equal<MovePiece<never, "4c", "3b">, never>>;
+type _NormNever = Expect<Equal<NormalizeBoard<never>, never>>;
+type _PutNever = Expect<Equal<PutPiece<SampleBoard, never, "bG">, never>>;
+type _RemNever = Expect<Equal<RemovePiece<SampleBoard, never>, never>>;
 
 // FindKing / FindPieces / FindSideSquares / OccupiedSquares
 type _FK1 = Expect<Equal<FindKing<SampleBoard, "w">, "5a">>;

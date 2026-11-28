@@ -56,6 +56,10 @@ type _All3 = ExpectFalse<All<[true, false, true]>>;
 type _All4 = Expect<Equal<All<[true, boolean]>, boolean>>;
 type _All5 = ExpectFalse<All<[boolean, false]>>;
 type _All6 = Expect<Equal<All<[true, never]>, never>>;
+type _All7 = Expect<Equal<All<[false, never]>, never>>;
+type _All8 = Expect<Equal<All<[never, false]>, never>>;
+type _All9 = Expect<Equal<All<false[]>, boolean>>;
+type _All10 = Expect<Equal<All<never>, never>>;
 
 // Any
 type _Any1 = ExpectFalse<Any<[]>>;
@@ -64,3 +68,7 @@ type _Any3 = ExpectTrue<Any<[false, true, false]>>;
 type _Any4 = Expect<Equal<Any<[false, boolean]>, boolean>>;
 type _Any5 = ExpectTrue<Any<[boolean, true]>>;
 type _Any6 = Expect<Equal<Any<[false, never]>, never>>;
+type _Any7 = Expect<Equal<Any<[true, never]>, never>>;
+type _Any8 = Expect<Equal<Any<[never, true]>, never>>;
+type _Any9 = Expect<Equal<Any<true[]>, boolean>>;
+type _Any10 = Expect<Equal<Any<never>, never>>;

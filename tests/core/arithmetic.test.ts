@@ -24,6 +24,9 @@ type _Int3 = ExpectFalse<IsNonNegativeInteger<-1>>;
 type _Int4 = ExpectFalse<IsNonNegativeInteger<1.5>>;
 type _Int5 = ExpectFalse<IsNonNegativeInteger<number>>;
 type _Int6 = ExpectFalse<IsNonNegativeInteger<never>>;
+type _Int7 = ExpectFalse<IsNonNegativeInteger<-1 | 2>>;
+type _Int8 = ExpectFalse<IsNonNegativeInteger<1 | 2>>;
+type _Int9 = ExpectFalse<IsNonNegativeInteger<1e21>>;
 
 type _Zero1 = ExpectTrue<IsZero<0>>;
 type _Zero2 = ExpectFalse<IsZero<1>>;
@@ -55,6 +58,7 @@ type _Add3 = Expect<Equal<Add<5, 0>, 5>>;
 type _Add4 = Expect<Equal<Add<7, 11>, 18>>;
 type _Add5 = Expect<Equal<Add<25, 30>, 55>>;
 type _Add6 = Expect<Equal<Add<number, 1>, never>>;
+type _Add7 = Expect<Equal<Add<1 | 2, 3>, never>>;
 
 type _Sub1 = Expect<Equal<Sub<18, 0>, 18>>;
 type _Sub2 = Expect<Equal<Sub<18, 1>, 17>>;
@@ -62,12 +66,17 @@ type _Sub3 = Expect<Equal<Sub<18, 18>, 0>>;
 type _Sub4 = Expect<Equal<Sub<18, 5>, 13>>;
 type _Sub5 = Expect<Equal<Sub<3, 5>, never>>;
 type _Sub6 = Expect<Equal<Sub<0, 1>, never>>;
+type _Sub7 = Expect<Equal<Sub<5, 1 | 2>, never>>;
 
 // Compare / Lt / Lte / Gt / Gte
 type _Cmp1 = Expect<Equal<Compare<3, 5>, -1>>;
 type _Cmp2 = Expect<Equal<Compare<5, 5>, 0>>;
 type _Cmp3 = Expect<Equal<Compare<7, 5>, 1>>;
 type _Cmp4 = Expect<Equal<Compare<number, 5>, never>>;
+type _Cmp5 = Expect<Equal<Compare<0, 5>, -1>>;
+type _Cmp6 = Expect<Equal<Compare<5, 0>, 1>>;
+type _Cmp7 = Expect<Equal<Compare<1 | 2, 1>, never>>;
+type _Cmp8 = Expect<Equal<Compare<1, 1 | 2>, never>>;
 
 type _Lt1 = ExpectTrue<Lt<3, 5>>;
 type _Lt2 = ExpectFalse<Lt<5, 5>>;
@@ -98,3 +107,4 @@ type _Max3 = Expect<Equal<Max<4, 4>, 4>>;
 type _Sum1 = Expect<Equal<Sum<[]>, 0>>;
 type _Sum2 = Expect<Equal<Sum<[1, 2, 3, 4]>, 10>>;
 type _Sum3 = Expect<Equal<Sum<[18, 4, 4, 4, 4, 2, 2, 2]>, 40>>;
+type _Sum4 = Expect<Equal<Sum<number[]>, never>>;

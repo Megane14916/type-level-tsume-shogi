@@ -89,9 +89,29 @@ type _Filled2 = Expect<
   Equal<FilledTsume["hands"]["b"], NormalizeHand<{ G: 1 }>>
 >;
 
-// Overflow produces never
+// Overflow and invalid inputs produce never / false
 type OverflowPos = CreatePosition<
   { "5a": "wK"; "1a": "bB"; "2a": "b+B" },
   { b: { B: 1 } }
 >;
 type _FilledErr = Expect<Equal<FillDefenderHand<OverflowPos>, never>>;
+type _FilledUnion = Expect<Equal<FillDefenderHand<TsumeStart, "b" | "w">, never>>;
+type _FilledBlackDef = Expect<
+  Equal<
+    FillDefenderHand<
+      CreatePosition<{ "5i": "bK"; "4g": "wB" }, { w: { G: 1 } }, "w">,
+      "b"
+    >["hands"]["b"],
+    { P: 18; L: 4; N: 4; S: 4; G: 3; B: 1; R: 2 }
+  >
+>;
+type _InvalidHandLim = ExpectFalse<
+  IsInventoryWithinLimits<{
+    board: { "5a": "wK" };
+    hands: {
+      b: { P: number; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 };
+      w: NormalizeHand<{}>;
+    };
+    turn: "b";
+  }>
+>;

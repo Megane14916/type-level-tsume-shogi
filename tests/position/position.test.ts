@@ -98,6 +98,13 @@ type _AddH = Expect<
 >;
 type _RemErr = Expect<Equal<RemovePieceFromHand<TsumePos, "b", "R">, never>>;
 
+// never propagation guards (failing MovePiece / CaptureToHand must not reset board/hand)
+type _NeverBoard = Expect<Equal<UpdateBoard<TsumePos, never>, never>>;
+type _NeverHand = Expect<Equal<UpdateHand<TsumePos, "b", never>, never>>;
+type _NeverSide = Expect<Equal<UpdateHand<TsumePos, never, EmptyHand>, never>>;
+type _NeverTurn = Expect<Equal<SwitchTurn<never>, never>>;
+type _NeverNorm = Expect<Equal<NormalizePosition<never>, never>>;
+
 // NormalizePosition & PositionsEqual
 type UnnormalizedA = {
   board: { "5a": "wK" } & { "4c": "bB"; "1a"?: undefined };

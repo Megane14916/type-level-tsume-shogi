@@ -5,6 +5,7 @@ import type {
   DirDownLeft,
   DirLeft,
   DirUp,
+  DirUpLeft,
   DirUpRight,
   DirectionBetween,
   FileDiff,
@@ -96,6 +97,8 @@ type _Step2 = Expect<Equal<StepSquare<"5e", DirDown>, "5f">>;
 type _Step3 = Expect<Equal<StepSquare<"5e", DirLeft>, "6e">>;
 type _Step4 = Expect<Equal<StepSquare<"5e", DirUpRight>, "4d">>;
 type _Step5 = Expect<Equal<StepSquare<"1a", DirUp>, never>>;
+type _Step6 = Expect<Equal<StepSquare<"5e", DirUp | DirLeft>, "5d" | "6e">>;
+type _Step7 = Expect<Equal<StepSquare<"5e", never>, never>>;
 
 type _InB1 = ExpectTrue<IsOffsetInBounds<"5e", 4, 4>>;
 type _InB2 = ExpectFalse<IsOffsetInBounds<"5e", 5, 0>>;
@@ -130,9 +133,15 @@ type _Dir2 = Expect<Equal<DirectionBetween<"5e", "5i">, DirDown>>;
 type _Dir3 = Expect<Equal<DirectionBetween<"1a", "9i">, DirDownLeft>>;
 type _Dir4 = Expect<Equal<DirectionBetween<"5e", "6c">, never>>; // 桂馬位置は一直線でない
 type _Dir5 = Expect<Equal<DirectionBetween<"5e", "5e">, never>>;
+type _Dir6 = Expect<Equal<DirectionBetween<"5a", never>, never>>;
+type _Dir7 = Expect<Equal<DirectionBetween<"5e", "5a" | "5e">, DirUp>>;
+type _Dir8 = Expect<
+  Equal<DirectionBetween<"5e", "4d" | "6d">, DirUpRight | DirUpLeft>
+>;
 
 type _SqB1 = Expect<Equal<SquaresBetween<"5e", "5a">, ["5d", "5c", "5b"]>>;
 type _SqB2 = Expect<Equal<SquaresBetween<"5e", "5d">, []>>;
 type _SqB3 = Expect<Equal<SquaresBetween<"1a", "5e">, ["2b", "3c", "4d"]>>;
 type _SqB4 = Expect<Equal<SquaresBetween<"5e", "6c">, never>>;
 type _SqB5 = Expect<Equal<SquaresBetween<"5e", "5e">, never>>;
+type _SqB6 = Expect<Equal<SquaresBetween<"5a", never>, never>>;

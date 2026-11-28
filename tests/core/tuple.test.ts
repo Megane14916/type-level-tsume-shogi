@@ -26,12 +26,15 @@ type _Tof3 = Expect<Equal<Length<TupleOf<18>>, 18>>;
 type _Tof4 = Expect<Equal<TupleOf<-1>, never>>;
 type _Tof5 = Expect<Equal<TupleOf<1.5>, never>>;
 type _Tof6 = Expect<Equal<TupleOf<number>, never>>;
+type _Tof7 = Expect<Equal<TupleOf<1 | 2>, never>>;
+type _Tof8 = Expect<Equal<TupleOf<-1 | 2>, never>>;
 
 // Length & IsEmpty
 type _Len1 = Expect<Equal<Length<[]>, 0>>;
 type _Len2 = Expect<Equal<Length<[1, 2, 3]>, 3>>;
 type _Emp1 = ExpectTrue<IsEmpty<[]>>;
 type _Emp2 = ExpectFalse<IsEmpty<[1]>>;
+type _Emp3 = ExpectFalse<IsEmpty<never>>;
 
 // Head / Tail / Last / Init
 type _Head1 = Expect<Equal<Head<[1, 2, 3]>, 1>>;
@@ -66,10 +69,13 @@ type _Drop1 = Expect<Equal<Drop<[1, 2, 3, 4], 2>, [3, 4]>>;
 type _Drop2 = Expect<Equal<Drop<[1, 2], 5>, []>>;
 type _Drop3 = Expect<Equal<Drop<[1, 2], 0>, [1, 2]>>;
 type _Drop4 = Expect<Equal<Drop<[1, 2], number>, never>>;
+type _Drop5 = Expect<Equal<Drop<readonly [1, 2, 3], 0>, [1, 2, 3]>>;
+type _Drop6 = Expect<Equal<Drop<readonly [1, 2, 3], 1>, [2, 3]>>;
 
 type _Split1 = Expect<Equal<SplitAt<[1, 2, 3, 4], 2>, [[1, 2], [3, 4]]>>;
 type _Split2 = Expect<Equal<SplitAt<[1, 2, 3], 0>, [[], [1, 2, 3]]>>;
 type _Split3 = Expect<Equal<SplitAt<[1, 2, 3], 5>, [[1, 2, 3], []]>>;
+type _Split4 = Expect<Equal<SplitAt<readonly [1, 2, 3], 0>, [[], [1, 2, 3]]>>;
 
 // Includes / FilterOut
 type _Inc1 = ExpectTrue<Includes<[1, 2, 3], 2>>;

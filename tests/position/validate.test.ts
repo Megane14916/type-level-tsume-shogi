@@ -36,6 +36,9 @@ type _VH5 = ExpectFalse<
 type _VB1 = ExpectTrue<HasValidBoardValues<{ "5a": "wK"; "4c": "bB" }>>;
 type _VB2 = ExpectFalse<HasValidBoardValues<{ "5a": Piece }>>;
 type _VB3 = ExpectFalse<HasValidBoardValues<{ "5a": "bP" | "wP" }>>;
+type _VB4 = ExpectFalse<HasValidBoardValues<{ "5a"?: "wK" }>>;
+type _VB5 = ExpectFalse<HasValidBoardValues<{ "5a": "wK"; "1a": never }>>;
+type _VB6 = ExpectFalse<HasValidBoardValues<never>>;
 
 // HasImmobilePieces
 type _Imm1 = ExpectFalse<
@@ -77,6 +80,8 @@ type _DP5 = ExpectTrue<HasDoublePawn<{ "5a": "wK"; "3c": "wP"; "3f": "wP" }>>;
 type _DP6 = ExpectFalse<
   HasDoublePawn<{ "5a": "wK"; "3c": "wP"; "4c": "wP"; "3f": "bP" }>
 >;
+type _DP7 = ExpectFalse<HasDoublePawn<{ "5a": "wK"; "5d": "bP"; "5g": "bP" }, never>>;
+type _DP8 = ExpectFalse<HasDoublePawnOnFile<{}, "b", never>>;
 
 // ValidatePosition: valid tsume (single king) and dual king
 type ValidTsume = CreatePosition<{ "5a": "wK"; "4c": "bB" }, { b: { G: 1 } }>;
@@ -177,5 +182,63 @@ type _ErrBoard = Expect<
       turn: "b";
     }>,
     { valid: false; reason: "invalid-board" }
+  >
+>;
+// Optional piece keys and never values must be rejected (never bypassing double-pawn checks!)
+type _ErrOptionalBoard = Expect<
+  Equal<
+    ValidatePosition<{
+      board: { "5a"?: "wK"; "5d"?: "bP"; "5g"?: "bP" };
+      hands: { b: EmptyHand; w: EmptyHand };
+      turn: "b";
+    }>,
+    { valid: false; reason: "invalid-board" }
+  >
+>;
+type _ErrNeverBoardVal = Expect<
+  Equal<
+    ValidatePosition<{
+      board: { "5a": "wK"; "1a": never };
+      hands: { b: EmptyHand; w: EmptyHand };
+      turn: "b";
+    }>,
+    { valid: false; reason: "invalid-board" }
+  >
+>;
+
+// Additional mode / defender / boundary tests
+type _ValDefenderBlack = ExpectTrue<
+  IsValidPosition<CreatePosition<{ "5i": "bK" }, {}, "w">, { defender: "b" }>
+>;
+type _ErrDefenderBlackMissing = Expect<
+  Equal<
+    ValidatePosition<
+      CreatePosition<{ "5a": "wK" }, {}, "w">,
+      { defender: "b" }
+    >,
+    { valid: false; reason: "missing-king" }
+  >
+>;
+type _ErrStandardTwoSameKings = Expect<
+  Equal<
+    ValidatePosition<
+      CreatePosition<{ "5a": "wK"; "4a": "wK"; "5i": "bK" }>,
+      { mode: "standard" }
+    >,
+    { valid: false; reason: "too-many-kings" }
+  >
+>;
+// Exact pawn limit (18 valid, 19 invalid)
+type _ValExact18Pawns = ExpectTrue<
+  IsValidPosition<
+    CreatePosition<{ "5a": "wK"; "5e": "bP" }, { b: { P: 9 }; w: { P: 8 } }>
+  >
+>;
+type _Err19Pawns = Expect<
+  Equal<
+    ValidatePosition<
+      CreatePosition<{ "5a": "wK"; "5e": "bP" }, { b: { P: 10 }; w: { P: 8 } }>
+    >,
+    { valid: false; reason: "piece-limit-exceeded" }
   >
 >;

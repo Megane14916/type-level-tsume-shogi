@@ -75,6 +75,8 @@ type _TH2 = Expect<Equal<ToHandKind<"bP">, "P">>;
 type _TH3 = Expect<Equal<ToHandKind<"wG">, "G">>;
 type _TH4 = Expect<Equal<ToHandKind<"wK">, never>>;
 type _TH5 = Expect<Equal<ToHandKind<"bK">, never>>;
+type _TH6 = Expect<Equal<ToHandKind<"wK" | "wP">, "P">>;
+type _TH7 = Expect<Equal<ToHandKind<never>, never>>;
 
 // IsKing / IsSidePiece
 type _King1 = ExpectTrue<IsKing<"bK">>;
