@@ -1,0 +1,173 @@
+import type { Add, Inc, Lte, Sub } from "../core/arithmetic";
+import type { All } from "../core/boolean";
+import type { File, Files, Rank, Ranks } from "../core/coordinate";
+import type { Board } from "./board";
+import type { Hand } from "./hand";
+import type {
+  BaseKind,
+  DemoteKind,
+  HandKind,
+  Opponent,
+  Piece,
+  PieceKindOf,
+  PieceSide,
+  Side,
+} from "./piece";
+import type { NormalizePosition, Position, UpdateHand } from "./position";
+
+/**
+ * 本将棋における各基本駒種の総枚数上限。
+ */
+export type PieceLimits = {
+  P: 18;
+  L: 4;
+  N: 4;
+  S: 4;
+  G: 4;
+  B: 2;
+  R: 2;
+  K: 2;
+};
+
+/**
+ * 各基本駒種の枚数集計結果。
+ */
+export type Inventory = {
+  [K in BaseKind]: number;
+};
+
+type CountKindInRank<
+  B extends Board,
+  R extends Rank,
+  K extends BaseKind,
+  S extends Side,
+  Fs extends readonly File[] = Files,
+  Acc extends number = 0,
+> = Fs extends readonly [
+  infer F extends File,
+  ...infer Rest extends readonly File[],
+]
+  ? `${F}${R}` extends keyof B
+    ? Exclude<B[`${F}${R}`], undefined> extends infer P extends Piece
+      ? [P] extends [never]
+        ? CountKindInRank<B, R, K, S, Rest, Acc>
+        : [PieceSide<P>] extends [S]
+          ? [DemoteKind<PieceKindOf<P>>] extends [K]
+            ? CountKindInRank<B, R, K, S, Rest, Inc<Acc>>
+            : CountKindInRank<B, R, K, S, Rest, Acc>
+          : CountKindInRank<B, R, K, S, Rest, Acc>
+      : CountKindInRank<B, R, K, S, Rest, Acc>
+    : CountKindInRank<B, R, K, S, Rest, Acc>
+  : Acc;
+
+type CountKindAcrossRanks<
+  B extends Board,
+  K extends BaseKind,
+  S extends Side,
+  Rs extends readonly Rank[] = Ranks,
+  Acc extends number = 0,
+> = Rs extends readonly [
+  infer R extends Rank,
+  ...infer Rest extends readonly Rank[],
+]
+  ? CountKindInRank<B, R, K, S> extends infer RankCount extends number
+    ? CountKindAcrossRanks<B, K, S, Rest, Add<Acc, RankCount>>
+    : never
+  : Acc;
+
+/**
+ * 盤上にある指定基本駒種（成駒を含む）の枚数を数える。
+ * S を指定するとその所有者の駒のみを数える。
+ */
+export type CountBaseKindOnBoard<
+  B extends Board,
+  K extends BaseKind,
+  S extends Side = Side,
+> = CountKindAcrossRanks<B, K, S>;
+
+/**
+ * 盤上のすべての基本駒種の枚数を集計する。
+ */
+export type CountBoardInventory<B extends Board> = {
+  [K in BaseKind]: CountBaseKindOnBoard<B, K>;
+};
+
+/**
+ * 局面全体（盤上＋双方の持ち駒）における各基本駒種の総枚数を集計する。
+ */
+export type CountPositionInventory<P extends Position> = {
+  [K in BaseKind]: K extends HandKind
+    ? Add<
+        Add<CountBaseKindOnBoard<P["board"], K>, P["hands"]["b"][K]>,
+        P["hands"]["w"][K]
+      >
+    : CountBaseKindOnBoard<P["board"], K>;
+};
+
+/**
+ * 局面全体の駒枚数が本将棋の総枚数上限（および玉は各手番最大1枚）以内かを判定する。
+ */
+export type IsInventoryWithinLimits<P extends Position> =
+  CountPositionInventory<P> extends infer Inv extends Inventory
+    ? All<
+        [
+          Lte<Inv["P"], PieceLimits["P"]>,
+          Lte<Inv["L"], PieceLimits["L"]>,
+          Lte<Inv["N"], PieceLimits["N"]>,
+          Lte<Inv["S"], PieceLimits["S"]>,
+          Lte<Inv["G"], PieceLimits["G"]>,
+          Lte<Inv["B"], PieceLimits["B"]>,
+          Lte<Inv["R"], PieceLimits["R"]>,
+          Lte<Inv["K"], PieceLimits["K"]>,
+          Lte<CountBaseKindOnBoard<P["board"], "K", "b">, 1>,
+          Lte<CountBaseKindOnBoard<P["board"], "K", "w">, 1>,
+        ]
+      >
+    : false;
+
+type RemainingHandRaw<B extends Board, AttackerHand extends Hand> = {
+  [K in HandKind]: Sub<
+    PieceLimits[K],
+    Add<CountBaseKindOnBoard<B, K>, AttackerHand[K]>
+  >;
+};
+
+type HasNeverValue<T extends Record<HandKind, number>> = [
+  {
+    [K in HandKind]: [T[K]] extends [never] ? true : never;
+  }[HandKind],
+] extends [never]
+  ? false
+  : true;
+
+/**
+ * 詰将棋用に、盤上の駒と攻め方の持ち駒を差し引いた残りの駒を計算する。
+ * いずれかの駒種が上限を超過している場合は never。
+ */
+export type ComputeRemainingHand<
+  B extends Board,
+  AttackerHand extends Hand,
+> = RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
+  HandKind,
+  number
+>
+  ? HasNeverValue<Raw> extends true
+    ? never
+    : { [K in HandKind]: Raw[K] }
+  : never;
+
+/**
+ * 詰将棋用に玉方（デフォルトは手番の相手側）の持ち駒を残り駒で補完する。
+ * 駒枚数が上限を超過している場合は never。
+ */
+export type FillDefenderHand<
+  P extends Position,
+  Defender extends Side = Opponent<P["turn"]>,
+> = ComputeRemainingHand<
+  P["board"],
+  P["hands"][Opponent<Defender>]
+> extends infer Remaining extends Hand
+  ? [Remaining] extends [never]
+    ? never
+    : NormalizePosition<UpdateHand<P, Defender, Remaining>>
+  : never;
