@@ -103,6 +103,13 @@ export type {
   HasLegalMoves,
   IsLegalMove,
 } from "./rules/legal";
+export type {
+  CountPositionInHistory,
+  HasPositionInHistory,
+  IsFourfoldRepetition,
+  IsPerpetualCheckRepetition,
+  PositionHistory,
+} from "./rules/repetition";
 
 export type {
   GenerateAttackMoves,
@@ -113,6 +120,10 @@ export type {
   GenerateDefenseMovesTuple,
 } from "./tsume/defense-moves";
 export type { IsCheckmate } from "./tsume/mate";
+export type {
+  FilterUselessInterpositions,
+  IsUselessDropInterposition,
+} from "./tsume/useless-interposition";
 
 export type {
   ConsumeNode,
@@ -122,8 +133,11 @@ export type {
   ZeroBudget,
 } from "./search/budget";
 export type {
+  DefenseVariation,
   SearchOptions,
+  SearchRulesMode,
   SearchStatus,
+  SolutionEntry,
   SolvePositionResult,
   UnknownReason,
 } from "./search/types";

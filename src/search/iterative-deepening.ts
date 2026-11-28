@@ -1,31 +1,60 @@
-import type { Add, Lte } from "../core/arithmetic";
+import type { Add, Gte, IsPositive, Lte } from "../core/arithmetic";
+import type { TotalHandCount } from "../position/hand";
 import type { Position } from "../position/position";
-import type { RootMateSearchOutcome, RootSearchOutcome, SearchAtDepth } from "./and-or";
+import type {
+  RootMateSearchOutcome,
+  RootSearchOutcome,
+  SearchAtDepth,
+} from "./and-or";
 import type { NodeBudget } from "./budget";
-import type { SolvePositionResult } from "./types";
+import type { SearchRulesMode } from "./types";
+
+type FormatSolvedResult<
+  Res extends RootMateSearchOutcome,
+  IncludeVariations extends boolean,
+> = [IncludeVariations] extends [true]
+  ? {
+      status: "solved";
+      mateIn: Res["length"];
+      solution: Res["line"];
+      firstMoves: Res["firstMoves"];
+      remainingAttackerHand: Res["remainingAttackerHand"];
+      hasExtraPieces: IsPositive<TotalHandCount<Res["remainingAttackerHand"]>>;
+      hasMultipleSolutions: Gte<Res["firstMoves"]["length"], 2>;
+      solutions: Res["solutions"];
+      variations: Res["variations"];
+    }
+  : {
+      status: "solved";
+      mateIn: Res["length"];
+      solution: Res["line"];
+      firstMoves: Res["firstMoves"];
+      remainingAttackerHand: Res["remainingAttackerHand"];
+      hasExtraPieces: IsPositive<TotalHandCount<Res["remainingAttackerHand"]>>;
+      hasMultipleSolutions: Gte<Res["firstMoves"]["length"], 2>;
+    };
 
 /**
  * 1, 3, 5, ... と奇数手数を段階的に深くしながら同一の AND/OR 探索エンジンで探索する反復深化探索。
- * - `mate` 発見時: それ以前の奇数手数はすべて node-limit なしで完了しているため最短手数が保証される。
- * - `no-mate` 発見時: 探索木全体で不詰が証明されたため即座に終了する。
- * - `node-limit` 到達時: 未確定のまま即座に終了する（最短手数や不詰と誤認しない）。
- * - `CurrentDepth > MaxDepth`: 上限手数内で詰み未発見のため `depth-limit` を返す。
+ * `IncludeVariations = true` でも同一予算内の 1 パスで変化手順を収集し、二重探索・予算超過を防ぐ。
  */
 export type IterativeDeepening<
   Pos extends Position,
   MaxDepth extends number,
   Budget extends NodeBudget,
+  Rules extends SearchRulesMode = "tsume",
+  IncludeVariations extends boolean = false,
   CurrentDepth extends number = 1,
 > = Lte<CurrentDepth, MaxDepth> extends true
-  ? SearchAtDepth<Pos, CurrentDepth, Budget> extends infer Res extends RootSearchOutcome
+  ? SearchAtDepth<
+      Pos,
+      CurrentDepth,
+      Budget,
+      Rules,
+      IncludeVariations
+    > extends infer Res extends RootSearchOutcome
     ? Res extends RootMateSearchOutcome
-      ? {
-          status: "solved";
-          mateIn: Res["length"];
-          solution: Res["line"];
-          firstMoves: Res["firstMoves"];
-          remainingAttackerHand: Res["remainingAttackerHand"];
-        }
+      ? FormatSolvedResult<Res, IncludeVariations>
       : Res extends { kind: "no-mate" }
         ? { status: "no-mate" }
         : Res extends { kind: "unknown"; reason: "node-limit" }
@@ -39,6 +68,8 @@ export type IterativeDeepening<
                 Pos,
                 MaxDepth,
                 NextBudget,
+                Rules,
+                IncludeVariations,
                 Add<CurrentDepth, 2>
               >
             : { status: "depth-limit" }

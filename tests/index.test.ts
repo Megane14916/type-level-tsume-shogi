@@ -6,16 +6,21 @@ import type {
   CreatePosition,
   DirUp,
   FillDefenderHand,
+  FilterUselessInterpositions,
   GenerateAttackMoves,
   GenerateAttackMovesTuple,
   GenerateDefenseMoves,
   GenerateDefenseMovesTuple,
   GenerateLegalMoves,
   HasLegalMoves,
+  HasPositionInHistory,
   IsBudgetExhausted,
   IsCheckmate,
+  IsFourfoldRepetition,
   IsInCheck,
   IsLegalMove,
+  IsPerpetualCheckRepetition,
+  IsUselessDropInterposition,
   IsValidPosition,
   MovePiece,
   OffsetSquare,
@@ -91,4 +96,22 @@ type _PubBudget = ExpectTrue<
 >;
 type _PubSolve = Expect<
   Equal<SolvePosition<Initial>["status"], "solved">
+>;
+
+// Phase 4 public barrel export smoke tests
+type _PubRep1 = ExpectTrue<HasPositionInHistory<Initial, readonly [Initial]>>;
+type _PubRep2 = ExpectTrue<
+  IsPerpetualCheckRepetition<Initial, readonly [Initial]>
+>;
+type _PubRep3 = ExpectFalse<
+  IsFourfoldRepetition<Initial, readonly [Initial, Initial]>
+>;
+type _PubUseless = ExpectFalse<
+  IsUselessDropInterposition<
+    AfterMateDrop,
+    { kind: "move"; from: "5a"; to: "4a"; promote: false }
+  >
+>;
+type _PubFilterUseless = Expect<
+  Equal<FilterUselessInterpositions<AfterMateDrop, []>, []>
 >;

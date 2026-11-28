@@ -14,13 +14,21 @@ export type SearchStatus =
   | "invalid-position";
 
 /**
+ * 詰将棋探索ルールモード。
+ * - "tsume": 無駄合を除外した詰将棋標準探索（デフォルト）
+ * - "all-defenses": 無駄合を含めすべての合法応手を探索（比較検証用）
+ */
+export type SearchRulesMode = "tsume" | "all-defenses";
+
+/**
  * 探索オプション。
  */
 export type SearchOptions = {
   maxDepth?: number;
   maxNodes?: number;
   variations?: boolean;
-  rules?: "tsume" | "all-defenses";
+  rules?: SearchRulesMode;
+  fillDefenderHand?: boolean;
 };
 
 /**
@@ -57,6 +65,27 @@ export type SearchOutcome =
   | UnknownSearchOutcome;
 
 /**
+ * 最短詰みとなる各初手の解答情報（余詰・複数解答用）。
+ */
+export type SolutionEntry = {
+  firstMove: Move;
+  mateIn: number;
+  line: readonly Move[];
+  remainingAttackerHand: Hand;
+  hasExtraPieces: boolean;
+};
+
+/**
+ * 代表初手に対する玉方応手ごとの変化手順。
+ */
+export type DefenseVariation = {
+  reply: Move;
+  mateIn: number;
+  line: readonly Move[];
+  remainingAttackerHand: Hand;
+};
+
+/**
  * 公開ソルバー（構造化 Move 版）の解答結果。
  */
 export type SolvePositionResult =
@@ -66,6 +95,10 @@ export type SolvePositionResult =
       solution: readonly Move[];
       firstMoves: readonly Move[];
       remainingAttackerHand: Hand;
+      hasExtraPieces: boolean;
+      hasMultipleSolutions: boolean;
+      solutions?: readonly SolutionEntry[];
+      variations?: readonly DefenseVariation[];
     }
   | {
       status: "no-mate";
