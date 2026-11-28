@@ -434,9 +434,11 @@ type WalkEmptyRayFromKing<
     ? Acc
     : [Next] extends [Square]
       ? Next extends keyof B
-        ? [B[Next]] extends [undefined]
-          ? WalkEmptyRayFromKing<B, Next, Dir, [...Acc, Next]>
-          : Acc
+        ? [B[Next]] extends [never]
+          ? Acc
+          : [B[Next]] extends [undefined]
+            ? WalkEmptyRayFromKing<B, Next, Dir, [...Acc, Next]>
+            : Acc
         : WalkEmptyRayFromKing<B, Next, Dir, [...Acc, Next]>
       : Acc
   : Acc;
@@ -455,9 +457,11 @@ type CollectEmptyOffsetsFromKing<
       ? CollectEmptyOffsetsFromKing<B, KingSq, Rest, Acc>
       : [Sq] extends [Square]
         ? Sq extends keyof B
-          ? [B[Sq]] extends [undefined]
-            ? CollectEmptyOffsetsFromKing<B, KingSq, Rest, [...Acc, Sq]>
-            : CollectEmptyOffsetsFromKing<B, KingSq, Rest, Acc>
+          ? [B[Sq]] extends [never]
+            ? CollectEmptyOffsetsFromKing<B, KingSq, Rest, Acc>
+            : [B[Sq]] extends [undefined]
+              ? CollectEmptyOffsetsFromKing<B, KingSq, Rest, [...Acc, Sq]>
+              : CollectEmptyOffsetsFromKing<B, KingSq, Rest, Acc>
           : CollectEmptyOffsetsFromKing<B, KingSq, Rest, [...Acc, Sq]>
         : CollectEmptyOffsetsFromKing<B, KingSq, Rest, Acc>
     : CollectEmptyOffsetsFromKing<B, KingSq, Rest, Acc>

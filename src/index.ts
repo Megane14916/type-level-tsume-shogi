@@ -121,14 +121,10 @@ export type {
   NodeBudget,
   ZeroBudget,
 } from "./search/budget";
-export type * from "./search/types";
-export type { OrderAttackMoves, OrderDefenseMoves } from "./search/ordering";
 export type {
-  AttackNode,
-  DefendNode,
-  RootMateSearchOutcome,
-  RootSearchOutcome,
-  SearchAtDepth,
-} from "./search/and-or";
-export type { IterativeDeepening } from "./search/iterative-deepening";
-export type { SolvePosition } from "./search/solve";
+  SearchOptions,
+  SearchStatus,
+  SolvePositionResult,
+  UnknownReason,
+} from "./search/types";
+export type { IsValidSearchOptions, SolvePosition } from "./search/solve";

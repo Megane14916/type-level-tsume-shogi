@@ -70,13 +70,17 @@ type CollectKingEscapeMoves<
       ? CollectKingEscapeMoves<B, DefSide, KingSq, Rest, Acc>
       : [To] extends [Square]
         ? (To extends keyof B
-            ? [B[To]] extends [Piece]
-              ? [PieceSide<B[To]>] extends [DefSide]
-                ? false
-                : [PieceKindOf<B[To]>] extends ["K"]
+            ? [B[To]] extends [never]
+              ? false
+              : [B[To]] extends [Piece]
+                ? [PieceSide<B[To]>] extends [DefSide]
                   ? false
-                  : true
-              : true
+                  : [PieceKindOf<B[To]>] extends ["K"]
+                    ? false
+                    : true
+                : [B[To]] extends [undefined]
+                  ? true
+                  : false
             : true) extends true
           ? MovePiece<B, KingSq, To, false> extends infer NextBoard extends Board
             ? [NextBoard] extends [never]

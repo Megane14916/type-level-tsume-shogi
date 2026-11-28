@@ -1,4 +1,5 @@
 import type { IsNonNegativeInteger } from "../core/arithmetic";
+import type { IsUnion } from "../core/types";
 
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
@@ -16,7 +17,7 @@ type DecDigitMap = {
 
 /**
  * 大きな探索ノード上限（例: 10000）を TS2589 を起こさずに O(1) 償却でデクリメントするための
- * 逆順10進桁タプル表現（例: 120 → ["0", "2", "1"]、0 → []）。
+ * 正規化済み逆順10進桁タプル表現（例: 120 → ["0", "2", "1"]、0 → []）。
  */
 export type NodeBudget = readonly Digit[];
 
@@ -36,8 +37,8 @@ type StringToRevDigits<
   : Acc;
 
 /**
- * 非負整数リテラル型から `NodeBudget` を生成する。
- * 0 は `[]`、不正な数値は `never`。
+ * 非負整数リテラル型から正規化済み `NodeBudget` を生成する。
+ * 0 は `[]`、不正な数値（負数・小数・Union・広い `number`・`never`）は `never`。
  */
 export type CreateBudget<N extends number> =
   IsNonNegativeInteger<N> extends true
@@ -48,21 +49,24 @@ export type CreateBudget<N extends number> =
       : never
     : never;
 
-/**
- * 残ノード予算が 0（枯渇）であるかを O(1) で判定する。
- */
-export type IsBudgetExhausted<B extends NodeBudget> = [B] extends [never]
-  ? true
-  : B extends readonly []
-    ? true
-    : false;
-
 type TrimTrailingZeros<D extends readonly Digit[]> = D extends readonly [
   ...infer Init extends readonly Digit[],
   "0",
 ]
   ? TrimTrailingZeros<Init>
   : D;
+
+/**
+ * 残ノード予算が 0（枯渇）であるかを非分配で判定する。
+ * `never` または Union 予算の場合は安全側（`true`）に倒す。
+ */
+export type IsBudgetExhausted<B extends NodeBudget> = [B] extends [never]
+  ? true
+  : IsUnion<B> extends true
+    ? true
+    : [TrimTrailingZeros<B>] extends [readonly []]
+      ? true
+      : false;
 
 type DecRevDigits<D extends readonly Digit[]> = D extends readonly [
   infer Head extends Digit,
@@ -77,10 +81,14 @@ type DecRevDigits<D extends readonly Digit[]> = D extends readonly [
 
 /**
  * 残ノード予算を 1 消費する（償却 O(1)、最悪でも桁数ステップ）。
- * 既に 0 の場合は `ZeroBudget` を返す。
+ * 既に 0・`never`・Union の場合は `ZeroBudget` を返す。
  */
 export type ConsumeNode<B extends NodeBudget> = [B] extends [never]
   ? ZeroBudget
-  : B extends readonly []
+  : IsUnion<B> extends true
     ? ZeroBudget
-    : TrimTrailingZeros<DecRevDigits<B>>;
+    : TrimTrailingZeros<B> extends infer Norm extends readonly Digit[]
+      ? [Norm] extends [readonly []]
+        ? ZeroBudget
+        : TrimTrailingZeros<DecRevDigits<Norm>>
+      : ZeroBudget;
