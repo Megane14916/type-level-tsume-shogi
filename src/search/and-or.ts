@@ -28,7 +28,7 @@ import type {
 } from "./types";
 
 /**
- * 内部 AND/OR 探索におけるルートノード専用の探索結果（複数の最短初手・複数解答を保持）。
+ * 内部 AND/OR 探索におけるルートノード専用の探索結果（複数の最短初手・複数解答・変化手順を保持）。
  */
 export type RootMateSearchOutcome = {
   kind: "mate";
@@ -36,6 +36,7 @@ export type RootMateSearchOutcome = {
   line: readonly Move[];
   firstMoves: readonly Move[];
   solutions: readonly SolutionEntry[];
+  variations: readonly DefenseVariation[];
   remainingBudget: NodeBudget;
   remainingAttackerHand: Hand;
 };
@@ -356,6 +357,178 @@ export type DefendNode<
             : never
     : never;
 
+type RootDefendOutcome =
+  | (MateSearchOutcome & { variations: readonly DefenseVariation[] })
+  | Exclude<SearchOutcome, MateSearchOutcome>;
+
+/**
+ * ルート直下の玉方（AND ノード）ループ。
+ * `IncludeVariations = true` のときは 1 パスで各応手の変化手順を同時に収集し、
+ * 二重探索による `maxNodes` 予算超過や `node-limit` サイレント欠落を防ぐ。
+ */
+type RootDefendLoop<
+  Pos extends Position,
+  FirstMove extends Move,
+  RemainingPly extends number,
+  Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
+  Replies extends readonly Move[],
+  WorstMate extends MateSearchOutcome | never = never,
+  Variations extends readonly DefenseVariation[] = readonly [],
+  UnknownAcc extends UnknownReason | never = never,
+> = Replies extends readonly [
+  infer M extends Move,
+  ...infer Rest extends readonly Move[],
+]
+  ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
+    ? [NextPos] extends [never]
+      ? RootDefendLoop<
+          Pos,
+          FirstMove,
+          RemainingPly,
+          Budget,
+          Rules,
+          History,
+          Rest,
+          WorstMate,
+          Variations,
+          UnknownAcc
+        >
+      : AttackNode<
+            NextPos,
+            Dec<RemainingPly>,
+            Budget,
+            Rules,
+            History
+          > extends infer Res extends SearchOutcome
+        ? Res extends { kind: "no-mate" }
+          ? { kind: "no-mate"; remainingBudget: Res["remainingBudget"] }
+          : Res extends { kind: "unknown"; reason: infer Reason extends UnknownReason }
+            ? [Reason] extends ["node-limit"]
+              ? {
+                  kind: "unknown";
+                  reason: "node-limit";
+                  remainingBudget: ZeroBudget;
+                }
+              : RootDefendLoop<
+                  Pos,
+                  FirstMove,
+                  RemainingPly,
+                  Res["remainingBudget"],
+                  Rules,
+                  History,
+                  Rest,
+                  WorstMate,
+                  Variations,
+                  MergeUnknownReason<UnknownAcc, Reason>
+                >
+            : Res extends MateSearchOutcome
+              ? {
+                  kind: "mate";
+                  length: Inc<Res["length"]>;
+                  line: readonly [M, ...Res["line"]];
+                  remainingBudget: Res["remainingBudget"];
+                  remainingAttackerHand: Res["remainingAttackerHand"];
+                } extends infer Cand extends MateSearchOutcome
+                ? RootDefendLoop<
+                    Pos,
+                    FirstMove,
+                    RemainingPly,
+                    Res["remainingBudget"],
+                    Rules,
+                    History,
+                    Rest,
+                    PickLongerMate<WorstMate, Cand>,
+                    readonly [
+                      ...Variations,
+                      {
+                        reply: M;
+                        mateIn: Inc<Cand["length"]>;
+                        line: readonly [FirstMove, M, ...Res["line"]];
+                        remainingAttackerHand: Res["remainingAttackerHand"];
+                      },
+                    ],
+                    UnknownAcc
+                  >
+                : never
+              : never
+        : never
+    : never
+  : [UnknownAcc] extends [never]
+    ? [WorstMate] extends [never]
+      ? { kind: "no-mate"; remainingBudget: Budget }
+      : {
+          kind: "mate";
+          length: WorstMate["length"];
+          line: WorstMate["line"];
+          variations: Variations;
+          remainingBudget: Budget;
+          remainingAttackerHand: WorstMate["remainingAttackerHand"];
+        }
+    : { kind: "unknown"; reason: UnknownAcc; remainingBudget: Budget };
+
+type RootDefendNode<
+  Pos extends Position,
+  FirstMove extends Move,
+  RemainingPly extends number,
+  Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
+  IncludeVariations extends boolean,
+> = [IncludeVariations] extends [false]
+  ? DefendNode<Pos, RemainingPly, Budget, Rules, History> extends infer Res extends SearchOutcome
+    ? Res extends MateSearchOutcome
+      ? {
+          kind: "mate";
+          length: Res["length"];
+          line: Res["line"];
+          variations: readonly [];
+          remainingBudget: Res["remainingBudget"];
+          remainingAttackerHand: Res["remainingAttackerHand"];
+        }
+      : Res
+    : never
+  : IsInCheckUnchecked<Pos["board"], Pos["turn"]> extends false
+    ? { kind: "no-mate"; remainingBudget: Budget }
+    : OrderDefenseMoves<
+        Pos,
+        GenerateDefenseMovesForRules<Pos, Rules>
+      > extends infer Replies extends readonly Move[]
+      ? Replies extends readonly []
+        ? {
+            kind: "mate";
+            length: 0;
+            line: readonly [];
+            variations: readonly [];
+            remainingBudget: Budget;
+            remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+          }
+        : [RemainingPly] extends [0]
+          ? {
+              kind: "unknown";
+              reason: "depth-limit";
+              remainingBudget: Budget;
+            }
+          : IsBudgetExhausted<Budget> extends true
+            ? {
+                kind: "unknown";
+                reason: "node-limit";
+                remainingBudget: ZeroBudget;
+              }
+            : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
+              ? RootDefendLoop<
+                  Pos,
+                  FirstMove,
+                  RemainingPly,
+                  NextBudget,
+                  Rules,
+                  History,
+                  Replies
+                >
+              : never
+      : never;
+
 type BuildSolutionEntry<
   FirstMove extends Move,
   Cand extends MateSearchOutcome,
@@ -369,16 +542,18 @@ type BuildSolutionEntry<
 
 /**
  * ルート攻め方ノードのループ。
- * すべての候補手を評価し、最短詰み手数となる初手・解答をすべて収集する。
+ * すべての候補手を評価し、最短詰み手数となる初手・解答・代表初手の変化手順を単一予算内で収集する。
  */
 type RootAttackLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
   Rules extends SearchRulesMode,
+  IncludeVariations extends boolean,
   History extends PositionHistory,
   Moves extends readonly Move[],
   BestMate extends MateSearchOutcome | never = never,
+  BestVariations extends readonly DefenseVariation[] = readonly [],
   FirstMoves extends readonly Move[] = readonly [],
   Solutions extends readonly SolutionEntry[] = readonly [],
   UnknownAcc extends UnknownReason | never = never,
@@ -393,21 +568,27 @@ type RootAttackLoop<
           RemainingPly,
           Budget,
           Rules,
+          IncludeVariations,
           History,
           Rest,
           BestMate,
+          BestVariations,
           FirstMoves,
           Solutions,
           UnknownAcc
         >
-      : DefendNode<
+      : RootDefendNode<
             NextPos,
+            M,
             Dec<RemainingPly>,
             Budget,
             Rules,
-            History
-          > extends infer Res extends SearchOutcome
-        ? Res extends MateSearchOutcome
+            History,
+            IncludeVariations
+          > extends infer Res extends RootDefendOutcome
+        ? Res extends MateSearchOutcome & {
+            variations: infer Vars extends readonly DefenseVariation[];
+          }
           ? {
               kind: "mate";
               length: Inc<Res["length"]>;
@@ -421,9 +602,11 @@ type RootAttackLoop<
                   Cand["length"],
                   Res["remainingBudget"],
                   Rules,
+                  IncludeVariations,
                   History,
                   Rest,
                   Cand,
+                  Vars,
                   readonly [M],
                   readonly [BuildSolutionEntry<M, Cand>],
                   UnknownAcc
@@ -434,9 +617,11 @@ type RootAttackLoop<
                     Cand["length"],
                     Res["remainingBudget"],
                     Rules,
+                    IncludeVariations,
                     History,
                     Rest,
                     Cand,
+                    Vars,
                     readonly [M],
                     readonly [BuildSolutionEntry<M, Cand>],
                     UnknownAcc
@@ -447,9 +632,11 @@ type RootAttackLoop<
                       RemainingPly,
                       Res["remainingBudget"],
                       Rules,
+                      IncludeVariations,
                       History,
                       Rest,
                       BestMate,
+                      BestVariations,
                       readonly [...FirstMoves, M],
                       readonly [...Solutions, BuildSolutionEntry<M, Cand>],
                       UnknownAcc
@@ -459,9 +646,11 @@ type RootAttackLoop<
                       RemainingPly,
                       Res["remainingBudget"],
                       Rules,
+                      IncludeVariations,
                       History,
                       Rest,
                       BestMate,
+                      BestVariations,
                       FirstMoves,
                       Solutions,
                       UnknownAcc
@@ -479,9 +668,11 @@ type RootAttackLoop<
                   RemainingPly,
                   Res["remainingBudget"],
                   Rules,
+                  IncludeVariations,
                   History,
                   Rest,
                   BestMate,
+                  BestVariations,
                   FirstMoves,
                   Solutions,
                   MergeUnknownReason<UnknownAcc, Reason>
@@ -491,9 +682,11 @@ type RootAttackLoop<
                 RemainingPly,
                 Res["remainingBudget"],
                 Rules,
+                IncludeVariations,
                 History,
                 Rest,
                 BestMate,
+                BestVariations,
                 FirstMoves,
                 Solutions,
                 UnknownAcc
@@ -510,104 +703,10 @@ type RootAttackLoop<
         line: BestMate["line"];
         firstMoves: FirstMoves;
         solutions: Solutions;
+        variations: BestVariations;
         remainingBudget: Budget;
         remainingAttackerHand: BestMate["remainingAttackerHand"];
       };
-
-/**
- * 代表初手 `FirstMove` に対する玉方の各合法応手ごとの変化手順を収集する（`variations: true` 時のみ実行）。
- */
-type CollectVariationsLoop<
-  AfterFirst extends Position,
-  FirstMove extends Move,
-  RemainingPly extends number,
-  Budget extends NodeBudget,
-  Rules extends SearchRulesMode,
-  History extends PositionHistory,
-  Replies extends readonly Move[],
-  Acc extends readonly DefenseVariation[] = readonly [],
-> = Replies extends readonly [
-  infer R extends Move,
-  ...infer Rest extends readonly Move[],
-]
-  ? ApplyMoveUnchecked<AfterFirst, R> extends infer NextPos extends Position
-    ? [NextPos] extends [never]
-      ? CollectVariationsLoop<
-          AfterFirst,
-          FirstMove,
-          RemainingPly,
-          Budget,
-          Rules,
-          History,
-          Rest,
-          Acc
-        >
-      : AttackNode<
-            NextPos,
-            Dec<RemainingPly>,
-            Budget,
-            Rules,
-            History
-          > extends infer Res extends SearchOutcome
-        ? Res extends MateSearchOutcome
-          ? CollectVariationsLoop<
-              AfterFirst,
-              FirstMove,
-              RemainingPly,
-              Res["remainingBudget"],
-              Rules,
-              History,
-              Rest,
-              readonly [
-                ...Acc,
-                {
-                  reply: R;
-                  mateIn: Inc<Inc<Res["length"]>>;
-                  line: readonly [FirstMove, R, ...Res["line"]];
-                  remainingAttackerHand: Res["remainingAttackerHand"];
-                },
-              ]
-            >
-          : CollectVariationsLoop<
-              AfterFirst,
-              FirstMove,
-              RemainingPly,
-              Res["remainingBudget"],
-              Rules,
-              History,
-              Rest,
-              Acc
-            >
-        : Acc
-    : Acc
-  : Acc;
-
-export type CollectRootVariations<
-  Pos extends Position,
-  FirstMove extends Move,
-  MateIn extends number,
-  Budget extends NodeBudget,
-  Rules extends SearchRulesMode,
-> = [MateIn] extends [1]
-  ? readonly []
-  : ApplyMoveUnchecked<Pos, FirstMove> extends infer AfterFirst extends Position
-    ? [AfterFirst] extends [never]
-      ? readonly []
-      : OrderDefenseMoves<
-          AfterFirst,
-          GenerateDefenseMovesForRules<AfterFirst, Rules>
-        > extends infer Replies extends readonly Move[]
-        ? CollectVariationsLoop<
-            AfterFirst,
-            FirstMove,
-            Dec<MateIn>,
-            Budget,
-            Rules,
-            readonly [Pos],
-            Replies
-          >
-        : readonly []
-    : readonly [];
 
 /**
  * 指定深さ `Depth` でのルート AND/OR 探索を実行する（内部用）。
@@ -617,6 +716,7 @@ export type SearchAtDepth<
   Depth extends number,
   Budget extends NodeBudget,
   Rules extends SearchRulesMode = "tsume",
+  IncludeVariations extends boolean = false,
 > = IsBudgetExhausted<Budget> extends true
   ? { kind: "unknown"; reason: "node-limit"; remainingBudget: ZeroBudget }
   : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
@@ -637,6 +737,7 @@ export type SearchAtDepth<
               Depth,
               NextBudget,
               Rules,
+              IncludeVariations,
               readonly [Pos],
               Moves
             >

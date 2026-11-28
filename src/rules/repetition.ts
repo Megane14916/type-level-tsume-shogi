@@ -40,16 +40,18 @@ export type HasPositionInHistory<
     ? false
     : IsUnion<P> extends true
       ? false
-      : number extends H["length"]
+      : IsUnion<H> extends true
         ? false
-        : H extends readonly [
-              infer Head extends Position,
-              ...infer Rest extends PositionHistory,
-            ]
-          ? PositionsEqual<P, Head> extends true
-            ? true
-            : HasPositionInHistory<P, Rest>
-          : false;
+        : number extends H["length"]
+          ? false
+          : H extends readonly [
+                infer Head extends Position,
+                ...infer Rest extends PositionHistory,
+              ]
+            ? PositionsEqual<P, Head> extends true
+              ? true
+              : HasPositionInHistory<P, Rest>
+            : false;
 
 type CountPositionInHistoryImpl<
   P extends Position,
@@ -76,9 +78,11 @@ export type CountPositionInHistory<
     ? never
     : IsUnion<P> extends true
       ? never
-      : number extends H["length"]
+      : IsUnion<H> extends true
         ? never
-        : CountPositionInHistoryImpl<P, H>;
+        : number extends H["length"]
+          ? never
+          : CountPositionInHistoryImpl<P, H>;
 
 /**
  * 詰将棋探索における連続王手の千日手（同一探索経路上の同一局面再出現）を判定する。

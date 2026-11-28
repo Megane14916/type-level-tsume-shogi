@@ -250,7 +250,8 @@ export type IsUselessDropInterpositionUnchecked<
   : false;
 
 /**
- * 玉方の応手 `M` が証明可能な無駄合（docs/tsume-rules.md Section 4.2）であるかを判定する。
+ * 玉方の合法応手 `M` が証明可能な無駄合（docs/tsume-rules.md Section 4.2）であるかを判定する。
+ * 前提: `M` は玉方の合法応手（持ち駒所持・二歩・行き所のない駒・打ち歩詰めは合法手生成側で検証済み）であること。
  * 移動合や不正・Union 入力・空きマス以外に対しては安全側（`false`）を返す。
  */
 export type IsUselessDropInterposition<P extends Position, M extends Move> = [
@@ -293,31 +294,53 @@ export type FilterUselessInterpositionsUnchecked<
   infer M extends Move,
   ...infer Rest extends readonly Move[],
 ]
-  ? M extends DropMove
+  ? [M] extends [DropMove]
     ? IsUselessDropInterpositionUnchecked<P, M> extends true
       ? FilterUselessInterpositionsUnchecked<P, Rest, Acc>
       : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
     : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
   : Acc;
 
+type FilterUselessInterpositionsSafe<
+  P extends Position,
+  Moves extends readonly Move[],
+  Acc extends readonly Move[] = [],
+> = Moves extends readonly [
+  infer M extends Move,
+  ...infer Rest extends readonly Move[],
+]
+  ? [M] extends [never]
+    ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+    : IsUnion<M> extends true
+      ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+      : IsUselessDropInterposition<P, M> extends true
+        ? FilterUselessInterpositionsSafe<P, Rest, Acc>
+        : FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+  : Acc;
+
 /**
  * 玉方の合法応手タプルから、証明可能な無駄合を除外する公開ヘルパー。
+ * 局面・タプルが `never` または Union、または可変長配列の場合は `never`。
  */
 export type FilterUselessInterpositions<
   P extends Position,
   Moves extends readonly Move[],
 > = [P] extends [never]
   ? never
-  : IsUnion<P> extends true
+  : [Moves] extends [never]
     ? never
-    : [P["board"]] extends [never]
+    : IsUnion<P> extends true
       ? never
-      : [P["turn"]] extends [never]
+      : IsUnion<Moves> extends true
         ? never
-        : IsUnion<P["board"]> extends true
+        : [P["board"]] extends [never]
           ? never
-          : IsUnion<P["turn"]> extends true
+          : [P["turn"]] extends [never]
             ? never
-            : number extends Moves["length"]
+            : IsUnion<P["board"]> extends true
               ? never
-              : FilterUselessInterpositionsUnchecked<P, Moves>;
+              : IsUnion<P["turn"]> extends true
+                ? never
+                : number extends Moves["length"]
+                  ? never
+                  : FilterUselessInterpositionsSafe<P, Moves>;
