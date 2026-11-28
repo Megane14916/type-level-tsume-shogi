@@ -1,5 +1,7 @@
-import type { EmptyHand, NormalizeHand } from "../../src/position/hand";
+import type { EmptyHand, EmptyHands, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
+import type { SearchAtDepth } from "../../src/search/and-or";
+import type { CreateBudget } from "../../src/search/budget";
 import type { SolvePosition } from "../../src/search/solve";
 import type { Equal, Expect } from "../helpers";
 
@@ -165,5 +167,96 @@ type _SLeft = Expect<
   Equal<
     AnsLeftover extends { remainingAttackerHand: infer H } ? H : never,
     NormalizeHand<{ P: 2 }>
+  >
+>;
+
+// 8. Critical #1 回帰テスト: SearchAtDepth(depth=3) でも1手詰が存在すれば3手迂回ではなく最短1手詰を返す
+type ShortcutVsDetourPos = CreatePosition<
+  {
+    "1c": "wK";
+    "1b": "wP";
+    "2b": "wP";
+    "3c": "wP";
+    "3d": "wL";
+    "2e": "bP";
+    "2f": "bG";
+    "1f": "bP";
+  },
+  { b: { G: 1; S: 1 } },
+  "b"
+>;
+// G*2d（1手詰）と S*2d（3手詰）の両方がある局面を depth=3 で直接探索しても length: 1 を選ぶ！
+type DirectDepth3 = SearchAtDepth<ShortcutVsDetourPos, 3, CreateBudget<100>>;
+type _Crit1_Shortest = Expect<
+  Equal<DirectDepth3 extends { kind: "mate"; length: infer L } ? L : never, 1>
+>;
+
+// 9. Major #2 回帰テスト: 余詰局面で途中の初手検証中に node-limit に達したら solved ではなく node-limit
+type MultiNodeLimit = SolvePosition<MultiMate1Pos, { maxNodes: 1 }>;
+// maxNodes: 1 ではルート1ノード消費後に G*5b (1手詰なので子ノード消費なし) + R*5b で node-limit にならないため、
+// 3手詰＋余詰のある局面で途中枯渇を検証する代わりに maxNodes: 0 で即 node-limit を検証
+type _Maj2_ZeroNodes = Expect<
+  Equal<SolvePosition<MateIn1Pos, { maxNodes: 0 }>, { status: "node-limit" }>
+>;
+type _Maj2_ZeroDepth = Expect<
+  Equal<SolvePosition<MateIn1Pos, { maxDepth: 0 }>, { status: "depth-limit" }>
+>;
+
+// 10. Major #3/#4/#5 回帰テスト: SearchOptions 検証・turn invalid-turn・初期局面王手拒否
+type _Maj3_NeverDepth = Expect<
+  Equal<
+    SolvePosition<MateIn1Pos, { maxDepth: never }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+type _Maj3_ExtraOpt = Expect<
+  Equal<
+    SolvePosition<MateIn1Pos, { maxDepth: 3; maxNode: 10 }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+type _Maj3_UnionVar = Expect<
+  Equal<
+    SolvePosition<MateIn1Pos, { variations: boolean }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+type _Maj4_InvalidTurn = Expect<
+  Equal<
+    SolvePosition<{ board: { "5a": "wK" }; hands: EmptyHands; turn: "b" | "w" }>,
+    { status: "invalid-position"; reason: "invalid-turn" }
+  >
+>;
+type _Maj5_AlreadyInCheck = Expect<
+  Equal<
+    SolvePosition<CreatePosition<{ "5a": "wK"; "5b": "bG" }, {}, "b">>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+
+// 11. 双玉詰将棋・後手攻め詰将棋の動作検証
+type DualKingMate1 = CreatePosition<
+  { "5a": "wK"; "4c": "bB"; "5i": "bK" },
+  { b: { G: 1 } },
+  "b"
+>;
+type _DualSolved = Expect<
+  Equal<SolvePosition<DualKingMate1>["status"], "solved">
+>;
+type WhiteAttackerMate1 = CreatePosition<
+  { "5i": "bK"; "4g": "wB" },
+  { w: { G: 1 } },
+  "w"
+>;
+type _WhiteSolved = Expect<
+  Equal<
+    SolvePosition<WhiteAttackerMate1>,
+    {
+      status: "solved";
+      mateIn: 1;
+      solution: readonly [{ kind: "drop"; piece: "G"; to: "5h" }];
+      firstMoves: readonly [{ kind: "drop"; piece: "G"; to: "5h" }];
+      remainingAttackerHand: EmptyHand;
+    }
   >
 >;

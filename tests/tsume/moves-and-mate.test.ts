@@ -95,7 +95,42 @@ type _MateT = ExpectTrue<IsCheckmate<MateTerminal>>;
 type _MateF1 = ExpectFalse<IsCheckmate<SlidingDefensePos>>;
 type _MateF2 = ExpectFalse<IsCheckmate<NotMateNotInCheck>>;
 
-// 4. Union / never 境界
+// 4. Union / never 境界および特殊ケース（両王手・双玉・後手攻め・王手なし）
+type DoubleCheckDefPos = CreatePosition<
+  { "5a": "wK"; "4b": "b+S"; "5e": "bR"; "3b": "wR" },
+  { w: { G: 1 } },
+  "w"
+>;
+// 両王手時は玉の逃げ（4b捕獲・6a・6b）のみで、3b飛捕獲や合駒は生成されない
+type _DblDef = Expect<
+  Equal<
+    GenerateDefenseMoves<DoubleCheckDefPos>,
+    | { kind: "move"; from: "5a"; to: "4b"; promote: false }
+    | { kind: "move"; from: "5a"; to: "6a"; promote: false }
+    | { kind: "move"; from: "5a"; to: "6b"; promote: false }
+  >
+>;
+// 王手なしの玉方局面では空タプル
+type _NoCheckDef = Expect<Equal<GenerateDefenseMovesTuple<NotMateNotInCheck>, readonly []>>;
+// 双玉で攻め方が自玉ピン駒を動かして王手しようとしても除外される
+type DualKingAttackPin = CreatePosition<
+  { "5a": "wK"; "5i": "bK"; "5e": "bG"; "5c": "wR" },
+  {},
+  "b"
+>;
+type _DualPinAtk = Expect<Equal<GenerateAttackMovesTuple<DualKingAttackPin>, []>>;
+// 後手攻め (turn: "w") での王手生成
+type WhiteAtkPos = CreatePosition<
+  { "5i": "bK"; "4g": "wB" },
+  { w: { G: 1 } },
+  "w"
+>;
+type _WhiteAtk = ExpectTrue<
+  { kind: "drop"; piece: "G"; to: "5h" } extends GenerateAttackMoves<WhiteAtkPos>
+    ? true
+    : false
+>;
+
 type _AtkNever = Expect<Equal<GenerateAttackMovesTuple<never>, never>>;
 type _DefNever = Expect<Equal<GenerateDefenseMovesTuple<never>, never>>;
 type _MateNever = ExpectFalse<IsCheckmate<never>>;

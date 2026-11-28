@@ -1,11 +1,19 @@
 import type {
   Add,
   ApplyMove,
+  ConsumeNode,
+  CreateBudget,
   CreatePosition,
   DirUp,
   FillDefenderHand,
+  GenerateAttackMoves,
+  GenerateAttackMovesTuple,
+  GenerateDefenseMoves,
+  GenerateDefenseMovesTuple,
   GenerateLegalMoves,
   HasLegalMoves,
+  IsBudgetExhausted,
+  IsCheckmate,
   IsInCheck,
   IsLegalMove,
   IsValidPosition,
@@ -14,6 +22,7 @@ import type {
   PositionsEqual,
   PutPiece,
   RemovePieceFromHand,
+  SolvePosition,
   StepSquare,
   SwitchTurn,
   UpdateBoard,
@@ -62,3 +71,24 @@ type AfterMateDrop = ApplyMove<
 type _PubCheck = ExpectTrue<IsInCheck<AfterMateDrop, "w">>;
 type _PubMateMoves = Expect<Equal<GenerateLegalMoves<AfterMateDrop>, never>>;
 type _PubNoMoves = ExpectFalse<HasLegalMoves<AfterMateDrop>>;
+
+// Phase 3 public barrel export smoke tests
+type _PubAtk = ExpectTrue<
+  { kind: "drop"; piece: "G"; to: "5b" } extends GenerateAttackMoves<Initial>
+    ? true
+    : false
+>;
+type _PubAtkTuple = ExpectTrue<
+  GenerateAttackMovesTuple<Initial> extends readonly unknown[] ? true : false
+>;
+type _PubDef = Expect<Equal<GenerateDefenseMoves<AfterMateDrop>, never>>;
+type _PubDefTuple = Expect<
+  Equal<GenerateDefenseMovesTuple<AfterMateDrop>, []>
+>;
+type _PubCheckmate = ExpectTrue<IsCheckmate<AfterMateDrop>>;
+type _PubBudget = ExpectTrue<
+  IsBudgetExhausted<ConsumeNode<CreateBudget<1>>>
+>;
+type _PubSolve = Expect<
+  Equal<SolvePosition<Initial>["status"], "solved">
+>;

@@ -29,3 +29,11 @@ type _C10000 = Expect<
 >;
 type _C21 = Expect<Equal<ConsumeNode<CreateBudget<21>>, ["0", "2"]>>;
 type _C20 = Expect<Equal<ConsumeNode<CreateBudget<20>>, ["9", "1"]>>;
+
+// Union and non-normalized budget guards
+type _ExUnion = ExpectTrue<IsBudgetExhausted<CreateBudget<0> | CreateBudget<1>>>;
+type _ExNonNormZero = ExpectTrue<IsBudgetExhausted<["0"]>>;
+type _CUnion = Expect<
+  Equal<ConsumeNode<CreateBudget<0> | CreateBudget<1>>, ZeroBudget>
+>;
+type _CNonNormZero = Expect<Equal<ConsumeNode<["0"]>, ZeroBudget>>;
