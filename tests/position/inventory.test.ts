@@ -6,7 +6,7 @@ import type {
   FillDefenderHand,
   IsInventoryWithinLimits,
 } from "../../src/position/inventory";
-import type { NormalizeHand } from "../../src/position/hand";
+import type { EmptyHands, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
 import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
 
@@ -114,4 +114,82 @@ type _InvalidHandLim = ExpectFalse<
     };
     turn: "b";
   }>
+>;
+
+// P1-2: Union boards / hands / positions rejected in inventory calculations
+type UnionInvBoard =
+  | { "5a": "wK"; "1a": "bP" }
+  | { "5a": "wK"; "2b": "bG" };
+type SubInvBoard = { "5a": "wK" } | { "5a": "wK"; "1a": "bP" };
+type UnionInvPos =
+  | { board: { "5a": "wK" }; hands: EmptyHands; turn: "b" }
+  | { board: { "5a": "wK"; "1a": "bP" }; hands: EmptyHands; turn: "b" };
+
+type _CntUnion1 = Expect<Equal<CountBaseKindOnBoard<UnionInvBoard, "P">, never>>;
+type _CntUnion2 = Expect<Equal<CountBoardInventory<SubInvBoard>, never>>;
+type _CntUnion3 = Expect<Equal<CountPositionInventory<UnionInvPos>, never>>;
+type _LimUnion1 = ExpectFalse<
+  IsInventoryWithinLimits<{ board: UnionInvBoard; hands: EmptyHands; turn: "b" }>
+>;
+type _LimUnion2 = ExpectFalse<IsInventoryWithinLimits<UnionInvPos>>;
+type _RemUnion1 = Expect<
+  Equal<ComputeRemainingHand<UnionInvBoard, EmptyHands["b"]>, never>
+>;
+type _RemUnion2 = Expect<
+  Equal<
+    ComputeRemainingHand<
+      { "5a": "wK" },
+      EmptyHands["b"] | NormalizeHand<{ G: 1 }>
+    >,
+    never
+  >
+>;
+type _FillUnionPos = Expect<Equal<FillDefenderHand<UnionInvPos>, never>>;
+// FillDefenderHand must reject extra position keys and union turn
+type _FillExtraPos = Expect<
+  Equal<
+    FillDefenderHand<{
+      board: { "5a": "wK" };
+      hands: EmptyHands;
+      turn: "b";
+      extra: true;
+    }>,
+    never
+  >
+>;
+type _FillUnionTurn = Expect<
+  Equal<
+    FillDefenderHand<{
+      board: { "5a": "wK" };
+      hands: EmptyHands;
+      turn: "b" | "w";
+    }>,
+    never
+  >
+>;
+// CountPositionInventory must return never on invalid internal fields
+type _CntPosNeverBoard = Expect<
+  Equal<
+    CountPositionInventory<{ board: never; hands: EmptyHands; turn: "b" }>,
+    never
+  >
+>;
+type _CntPosNeverHands = Expect<
+  Equal<
+    CountPositionInventory<{ board: { "5a": "wK" }; hands: never; turn: "b" }>,
+    never
+  >
+>;
+type _CntPosUnionCount = Expect<
+  Equal<
+    CountPositionInventory<{
+      board: { "5a": "wK" };
+      hands: {
+        b: { P: 1 | 2; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 };
+        w: EmptyHands["w"];
+      };
+      turn: "b";
+    }>,
+    never
+  >
 >;
