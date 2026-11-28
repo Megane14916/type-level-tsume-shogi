@@ -1,13 +1,14 @@
 import type { IsNonNegativeInteger } from "../core/arithmetic";
 import type { All } from "../core/boolean";
 import type { IsUnion } from "../core/types";
+import type { FillDefenderHand } from "../position/inventory";
 import type { Opponent } from "../position/piece";
 import type { IsValidTurn, Position } from "../position/position";
 import type { ValidatePosition } from "../position/validate";
 import type { IsInCheckUnchecked } from "../rules/check";
 import type { CreateBudget, NodeBudget } from "./budget";
 import type { IterativeDeepening } from "./iterative-deepening";
-import type { SearchOptions } from "./types";
+import type { SearchOptions, SearchRulesMode } from "./types";
 
 type DefaultMaxDepth = 7;
 type DefaultMaxNodes = 500;
@@ -25,18 +26,20 @@ type IsValidNonNegOptionSlot<
         : false
   : true;
 
-type IsValidVariationsSlot<Options extends SearchOptions> =
-  "variations" extends keyof Options
-    ? [Options["variations"]] extends [never]
-      ? false
-      : [Options["variations"]] extends [undefined]
-        ? true
-        : [Options["variations"]] extends [boolean]
-          ? IsUnion<Options["variations"]> extends true
-            ? false
-            : true
-          : false
-    : true;
+type IsValidBoolOptionSlot<
+  Options extends SearchOptions,
+  K extends "variations" | "fillDefenderHand",
+> = K extends keyof Options
+  ? [Options[K]] extends [never]
+    ? false
+    : [Options[K]] extends [undefined]
+      ? true
+      : [Options[K]] extends [boolean]
+        ? IsUnion<Options[K]> extends true
+          ? false
+          : true
+        : false
+  : true;
 
 type IsValidRulesSlot<Options extends SearchOptions> =
   "rules" extends keyof Options
@@ -44,7 +47,7 @@ type IsValidRulesSlot<Options extends SearchOptions> =
       ? false
       : [Options["rules"]] extends [undefined]
         ? true
-        : [Options["rules"]] extends ["tsume" | "all-defenses"]
+        : [Options["rules"]] extends [SearchRulesMode]
           ? IsUnion<Options["rules"]> extends true
             ? false
             : true
@@ -66,7 +69,8 @@ export type IsValidSearchOptions<Options extends SearchOptions> = [
           [
             IsValidNonNegOptionSlot<Options, "maxDepth">,
             IsValidNonNegOptionSlot<Options, "maxNodes">,
-            IsValidVariationsSlot<Options>,
+            IsValidBoolOptionSlot<Options, "variations">,
+            IsValidBoolOptionSlot<Options, "fillDefenderHand">,
             IsValidRulesSlot<Options>,
           ]
         >
@@ -90,12 +94,56 @@ type ResolveMaxNodesUnchecked<Options extends SearchOptions> =
         : DefaultMaxNodes
     : DefaultMaxNodes;
 
+type ResolveRulesUnchecked<Options extends SearchOptions> =
+  "rules" extends keyof Options
+    ? [Options["rules"]] extends [undefined]
+      ? "tsume"
+      : Options["rules"] extends SearchRulesMode
+        ? Options["rules"]
+        : "tsume"
+    : "tsume";
+
+type ResolveBoolUnchecked<
+  Options extends SearchOptions,
+  K extends "variations" | "fillDefenderHand",
+> = K extends keyof Options
+  ? [Options[K]] extends [undefined]
+    ? false
+    : Options[K] extends boolean
+      ? Options[K]
+      : false
+  : false;
+
+type RunSearchOnValidated<
+  ValidPos extends Position,
+  Options extends SearchOptions,
+> = IsInCheckUnchecked<
+  ValidPos["board"],
+  Opponent<ValidPos["turn"]>
+> extends true
+  ? { status: "invalid-position"; reason: "invalid-position" }
+  : ResolveMaxDepthUnchecked<Options> extends infer MaxDepth extends number
+    ? ResolveMaxNodesUnchecked<Options> extends infer MaxNodes extends number
+      ? CreateBudget<MaxNodes> extends infer Budget extends NodeBudget
+        ? [Budget] extends [never]
+          ? { status: "invalid-position"; reason: "invalid-position" }
+          : IterativeDeepening<
+              ValidPos,
+              MaxDepth,
+              Budget,
+              ResolveRulesUnchecked<Options>,
+              ResolveBoolUnchecked<Options, "variations">
+            >
+        : { status: "invalid-position"; reason: "invalid-position" }
+      : { status: "invalid-position"; reason: "invalid-position" }
+    : { status: "invalid-position"; reason: "invalid-position" };
+
 /**
  * 構造化された `Position` を入力として汎用詰将棋探索を実行する。
  * - `ValidatePosition` で構造・基本ルールを検証（不正時は `invalid-position`）
+ * - `fillDefenderHand: true` の場合、盤上と攻め方持ち駒の残り駒を玉方持ち駒に補完
  * - 初期局面で既に玉方が王手を受けている違法局面も `invalid-position` として拒否
- * - `IsValidSearchOptions` で探索オプションを厳密に検証
- * - `IterativeDeepening` により最短詰み手数・代表手順・全最短初手を導出
+ * - 連続王手の千日手・無駄合（`rules: "tsume"` / `"all-defenses"`）・駒余り・余詰・変化手順に対応
  */
 export type SolvePosition<
   P extends Position,
@@ -117,23 +165,19 @@ export type SolvePosition<
         ? Val extends { valid: false; reason: infer Reason }
           ? { status: "invalid-position"; reason: Reason }
           : Val extends { valid: true; position: infer ValidPos extends Position }
-            ? IsInCheckUnchecked<
-                ValidPos["board"],
-                Opponent<ValidPos["turn"]>
-              > extends true
-              ? { status: "invalid-position"; reason: "invalid-position" }
-              : ResolveMaxDepthUnchecked<Options> extends infer MaxDepth extends number
-                ? ResolveMaxNodesUnchecked<Options> extends infer MaxNodes extends number
-                  ? CreateBudget<MaxNodes> extends infer Budget extends NodeBudget
-                    ? [Budget] extends [never]
-                      ? {
-                          status: "invalid-position";
-                          reason: "invalid-position";
-                        }
-                      : IterativeDeepening<ValidPos, MaxDepth, Budget>
-                    : { status: "invalid-position"; reason: "invalid-position" }
-                  : { status: "invalid-position"; reason: "invalid-position" }
-                : { status: "invalid-position"; reason: "invalid-position" }
+            ? ResolveBoolUnchecked<Options, "fillDefenderHand"> extends true
+              ? FillDefenderHand<
+                  ValidPos,
+                  Opponent<ValidPos["turn"]>
+                > extends infer Filled extends Position
+                ? [Filled] extends [never]
+                  ? {
+                      status: "invalid-position";
+                      reason: "piece-limit-exceeded";
+                    }
+                  : RunSearchOnValidated<Filled, Options>
+                : { status: "invalid-position"; reason: "piece-limit-exceeded" }
+              : RunSearchOnValidated<ValidPos, Options>
             : { status: "invalid-position"; reason: "invalid-position" }
         : { status: "invalid-position"; reason: "invalid-position" }
       : { status: "invalid-position"; reason: "invalid-position" };

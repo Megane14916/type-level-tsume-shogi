@@ -1,11 +1,16 @@
-import type { Dec, Gt, Inc, Lt, Sub } from "../core/arithmetic";
-import type { Hand } from "../position/hand";
+import type { Dec, Gt, Inc, IsPositive, Lt, Sub } from "../core/arithmetic";
+import type { Hand, TotalHandCount } from "../position/hand";
 import type { Opponent } from "../position/piece";
 import type { Move, Position } from "../position/position";
 import type { ApplyMoveUnchecked } from "../rules/apply";
 import type { IsInCheckUnchecked } from "../rules/check";
+import type {
+  IsPerpetualCheckRepetitionUnchecked,
+  PositionHistory,
+} from "../rules/repetition";
 import type { GenerateAttackMovesTupleUnchecked } from "../tsume/attack-moves";
 import type { GenerateDefenseMovesTupleUnchecked } from "../tsume/defense-moves";
+import type { FilterUselessInterpositionsUnchecked } from "../tsume/useless-interposition";
 import type {
   ConsumeNode,
   IsBudgetExhausted,
@@ -14,19 +19,23 @@ import type {
 } from "./budget";
 import type { OrderAttackMoves, OrderDefenseMoves } from "./ordering";
 import type {
+  DefenseVariation,
   MateSearchOutcome,
   SearchOutcome,
+  SearchRulesMode,
+  SolutionEntry,
   UnknownReason,
 } from "./types";
 
 /**
- * 内部 AND/OR 探索におけるルートノード専用の探索結果（複数の最短初手を保持）。
+ * 内部 AND/OR 探索におけるルートノード専用の探索結果（複数の最短初手・複数解答を保持）。
  */
 export type RootMateSearchOutcome = {
   kind: "mate";
   length: number;
   line: readonly Move[];
   firstMoves: readonly Move[];
+  solutions: readonly SolutionEntry[];
   remainingBudget: NodeBudget;
   remainingAttackerHand: Hand;
 };
@@ -34,6 +43,8 @@ export type RootMateSearchOutcome = {
 export type RootSearchOutcome =
   | RootMateSearchOutcome
   | Exclude<SearchOutcome, MateSearchOutcome>;
+
+type HasExtraPiecesForHand<H extends Hand> = IsPositive<TotalHandCount<H>>;
 
 type PickShorterMate<
   Current extends MateSearchOutcome | never,
@@ -62,17 +73,26 @@ type MergeUnknownReason<
     ? "node-limit"
     : Next;
 
+type GenerateDefenseMovesForRules<
+  Pos extends Position,
+  Rules extends SearchRulesMode,
+> = GenerateDefenseMovesTupleUnchecked<Pos> extends infer Raw extends readonly Move[]
+  ? [Rules] extends ["tsume"]
+    ? FilterUselessInterpositionsUnchecked<Pos, Raw>
+    : Raw
+  : readonly [];
+
 /**
  * 攻め方（OR ノード）の子手ループ。
- * - 長さ 1 の詰みを見つけた場合のみ即座に無損失早期終了する。
- * - 長さ L (> 1) の詰みを見つけた場合は `BestMate` を保持しつつ、残り兄弟手の上限深さを
- *   `Sub<L, 2>` に狭めて探索継続することで、攻め方の厳密な最短手順および玉方の正確な最長応手を保証する。
- * - `node-limit` 到達時は未確定のまま即座に中断する（非最短や不完全な結果を返さない）。
+ * - 長さ 1 の詰みを見つけた場合のみ無損失早期終了する。
+ * - 長さ L (> 1) の詰み発見時は上限を `Sub<L, 2>` に狭めて残り兄弟手を検証し、最短手数を保証する。
  */
 type AttackLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
   Moves extends readonly Move[],
   BestMate extends MateSearchOutcome | never = never,
   UnknownAcc extends UnknownReason | never = never,
@@ -82,11 +102,22 @@ type AttackLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? AttackLoop<Pos, RemainingPly, Budget, Rest, BestMate, UnknownAcc>
+      ? AttackLoop<
+          Pos,
+          RemainingPly,
+          Budget,
+          Rules,
+          History,
+          Rest,
+          BestMate,
+          UnknownAcc
+        >
       : DefendNode<
             NextPos,
             Dec<RemainingPly>,
-            Budget
+            Budget,
+            Rules,
+            History
           > extends infer Res extends SearchOutcome
         ? Res extends MateSearchOutcome
           ? {
@@ -97,8 +128,7 @@ type AttackLoop<
               remainingAttackerHand: Res["remainingAttackerHand"];
             } extends infer Cand extends MateSearchOutcome
             ? [Cand["length"]] extends [1]
-              ? // 1手より短い詰みは存在しないため無損失早期終了
-                Cand
+              ? Cand
               : PickShorterMate<BestMate, Cand> extends infer NextBest extends MateSearchOutcome
                 ? Sub<NextBest["length"], 2> extends infer TighterPly extends number
                   ? [TighterPly] extends [never]
@@ -107,6 +137,8 @@ type AttackLoop<
                         Pos,
                         TighterPly,
                         Res["remainingBudget"],
+                        Rules,
+                        History,
                         Rest,
                         NextBest,
                         UnknownAcc
@@ -125,15 +157,18 @@ type AttackLoop<
                   Pos,
                   RemainingPly,
                   Res["remainingBudget"],
+                  Rules,
+                  History,
                   Rest,
                   BestMate,
                   MergeUnknownReason<UnknownAcc, Reason>
                 >
-            : // no-mate: 他の王手候補を試す
-              AttackLoop<
+            : AttackLoop<
                 Pos,
                 RemainingPly,
                 Res["remainingBudget"],
+                Rules,
+                History,
                 Rest,
                 BestMate,
                 UnknownAcc
@@ -154,40 +189,52 @@ type AttackLoop<
 
 /**
  * 攻め方（OR ノード）の評価。
- * `maxNodes`（`NodeBudget`）は展開された内部ノード数をカウントする。
+ * - 連続王手の千日手（経路履歴への同一局面再出現）を最優先で検出し `no-mate` とする。
+ * - `maxNodes`（`NodeBudget`）は展開された内部ノード数をカウントする。
  */
 export type AttackNode<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
-> = IsBudgetExhausted<Budget> extends true
-  ? { kind: "unknown"; reason: "node-limit"; remainingBudget: ZeroBudget }
-  : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
-    ? OrderAttackMoves<
-        Pos,
-        GenerateAttackMovesTupleUnchecked<Pos>
-      > extends infer Moves extends readonly Move[]
-      ? Moves extends readonly []
-        ? { kind: "no-mate"; remainingBudget: NextBudget }
-        : [RemainingPly] extends [0]
-          ? {
-              kind: "unknown";
-              reason: "depth-limit";
-              remainingBudget: NextBudget;
-            }
-          : AttackLoop<Pos, RemainingPly, NextBudget, Moves>
-      : { kind: "no-mate"; remainingBudget: NextBudget }
-    : never;
+  Rules extends SearchRulesMode = "tsume",
+  History extends PositionHistory = readonly [],
+> = IsPerpetualCheckRepetitionUnchecked<Pos, History> extends true
+  ? { kind: "no-mate"; remainingBudget: Budget }
+  : IsBudgetExhausted<Budget> extends true
+    ? { kind: "unknown"; reason: "node-limit"; remainingBudget: ZeroBudget }
+    : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
+      ? OrderAttackMoves<
+          Pos,
+          GenerateAttackMovesTupleUnchecked<Pos>
+        > extends infer Moves extends readonly Move[]
+        ? Moves extends readonly []
+          ? { kind: "no-mate"; remainingBudget: NextBudget }
+          : [RemainingPly] extends [0]
+            ? {
+                kind: "unknown";
+                reason: "depth-limit";
+                remainingBudget: NextBudget;
+              }
+            : AttackLoop<
+                Pos,
+                RemainingPly,
+                NextBudget,
+                Rules,
+                readonly [Pos, ...History],
+                Moves
+              >
+        : { kind: "no-mate"; remainingBudget: NextBudget }
+      : never;
 
 /**
  * 玉方（AND ノード）の応手ループ。
- * 1つでも `no-mate`（不詰）となる応手が見つかれば即座に早期終了する。
- * すべての応手で詰みが証明された場合は最長手順を選択する。
  */
 type DefendLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
   Replies extends readonly Move[],
   WorstMate extends MateSearchOutcome | never = never,
   UnknownAcc extends UnknownReason | never = never,
@@ -197,11 +244,22 @@ type DefendLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? DefendLoop<Pos, RemainingPly, Budget, Rest, WorstMate, UnknownAcc>
+      ? DefendLoop<
+          Pos,
+          RemainingPly,
+          Budget,
+          Rules,
+          History,
+          Rest,
+          WorstMate,
+          UnknownAcc
+        >
       : AttackNode<
             NextPos,
             Dec<RemainingPly>,
-            Budget
+            Budget,
+            Rules,
+            History
           > extends infer Res extends SearchOutcome
         ? Res extends { kind: "no-mate" }
           ? { kind: "no-mate"; remainingBudget: Res["remainingBudget"] }
@@ -216,6 +274,8 @@ type DefendLoop<
                   Pos,
                   RemainingPly,
                   Res["remainingBudget"],
+                  Rules,
+                  History,
                   Rest,
                   WorstMate,
                   MergeUnknownReason<UnknownAcc, Reason>
@@ -232,6 +292,8 @@ type DefendLoop<
                     Pos,
                     RemainingPly,
                     Res["remainingBudget"],
+                    Rules,
+                    History,
                     Rest,
                     PickLongerMate<WorstMate, Cand>,
                     UnknownAcc
@@ -255,17 +317,19 @@ type DefendLoop<
 /**
  * 玉方（AND ノード）の評価。
  * 終端（詰み）判定を深さ上限判定より先に行い、深さ 0 ちょうどでの詰みを正確に検出する。
- * ノード予算は子ノードへ展開する内部ノード時のみ消費する。
+ * `Rules = "tsume"` のときは証明可能な無駄合を除外し、`Rules = "all-defenses"` では全合法応手を探索する。
  */
 export type DefendNode<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
+  Rules extends SearchRulesMode = "tsume",
+  History extends PositionHistory = readonly [],
 > = IsInCheckUnchecked<Pos["board"], Pos["turn"]> extends false
   ? { kind: "no-mate"; remainingBudget: Budget }
   : OrderDefenseMoves<
       Pos,
-      GenerateDefenseMovesTupleUnchecked<Pos>
+      GenerateDefenseMovesForRules<Pos, Rules>
     > extends infer Replies extends readonly Move[]
     ? Replies extends readonly []
       ? {
@@ -288,22 +352,35 @@ export type DefendNode<
               remainingBudget: ZeroBudget;
             }
           : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
-            ? DefendLoop<Pos, RemainingPly, NextBudget, Replies>
+            ? DefendLoop<Pos, RemainingPly, NextBudget, Rules, History, Replies>
             : never
     : never;
 
+type BuildSolutionEntry<
+  FirstMove extends Move,
+  Cand extends MateSearchOutcome,
+> = {
+  firstMove: FirstMove;
+  mateIn: Cand["length"];
+  line: Cand["line"];
+  remainingAttackerHand: Cand["remainingAttackerHand"];
+  hasExtraPieces: HasExtraPiecesForHand<Cand["remainingAttackerHand"]>;
+};
+
 /**
  * ルート攻め方ノードのループ。
- * すべての候補手を評価し、最短詰み手数となる初手をすべて `firstMoves` に収集する。
- * 途中で `node-limit` に達した場合は、`firstMoves` の欠落や非最短誤認を防ぐため `node-limit` を返す。
+ * すべての候補手を評価し、最短詰み手数となる初手・解答をすべて収集する。
  */
 type RootAttackLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
   Moves extends readonly Move[],
   BestMate extends MateSearchOutcome | never = never,
   FirstMoves extends readonly Move[] = readonly [],
+  Solutions extends readonly SolutionEntry[] = readonly [],
   UnknownAcc extends UnknownReason | never = never,
 > = Moves extends readonly [
   infer M extends Move,
@@ -315,15 +392,20 @@ type RootAttackLoop<
           Pos,
           RemainingPly,
           Budget,
+          Rules,
+          History,
           Rest,
           BestMate,
           FirstMoves,
+          Solutions,
           UnknownAcc
         >
       : DefendNode<
             NextPos,
             Dec<RemainingPly>,
-            Budget
+            Budget,
+            Rules,
+            History
           > extends infer Res extends SearchOutcome
         ? Res extends MateSearchOutcome
           ? {
@@ -338,9 +420,12 @@ type RootAttackLoop<
                   Pos,
                   Cand["length"],
                   Res["remainingBudget"],
+                  Rules,
+                  History,
                   Rest,
                   Cand,
                   readonly [M],
+                  readonly [BuildSolutionEntry<M, Cand>],
                   UnknownAcc
                 >
               : Lt<Cand["length"], BestMate["length"]> extends true
@@ -348,9 +433,12 @@ type RootAttackLoop<
                     Pos,
                     Cand["length"],
                     Res["remainingBudget"],
+                    Rules,
+                    History,
                     Rest,
                     Cand,
                     readonly [M],
+                    readonly [BuildSolutionEntry<M, Cand>],
                     UnknownAcc
                   >
                 : [Cand["length"]] extends [BestMate["length"]]
@@ -358,18 +446,24 @@ type RootAttackLoop<
                       Pos,
                       RemainingPly,
                       Res["remainingBudget"],
+                      Rules,
+                      History,
                       Rest,
                       BestMate,
                       readonly [...FirstMoves, M],
+                      readonly [...Solutions, BuildSolutionEntry<M, Cand>],
                       UnknownAcc
                     >
                   : RootAttackLoop<
                       Pos,
                       RemainingPly,
                       Res["remainingBudget"],
+                      Rules,
+                      History,
                       Rest,
                       BestMate,
                       FirstMoves,
+                      Solutions,
                       UnknownAcc
                     >
             : never
@@ -384,18 +478,24 @@ type RootAttackLoop<
                   Pos,
                   RemainingPly,
                   Res["remainingBudget"],
+                  Rules,
+                  History,
                   Rest,
                   BestMate,
                   FirstMoves,
+                  Solutions,
                   MergeUnknownReason<UnknownAcc, Reason>
                 >
             : RootAttackLoop<
                 Pos,
                 RemainingPly,
                 Res["remainingBudget"],
+                Rules,
+                History,
                 Rest,
                 BestMate,
                 FirstMoves,
+                Solutions,
                 UnknownAcc
               >
         : never
@@ -409,9 +509,105 @@ type RootAttackLoop<
         length: BestMate["length"];
         line: BestMate["line"];
         firstMoves: FirstMoves;
+        solutions: Solutions;
         remainingBudget: Budget;
         remainingAttackerHand: BestMate["remainingAttackerHand"];
       };
+
+/**
+ * 代表初手 `FirstMove` に対する玉方の各合法応手ごとの変化手順を収集する（`variations: true` 時のみ実行）。
+ */
+type CollectVariationsLoop<
+  AfterFirst extends Position,
+  FirstMove extends Move,
+  RemainingPly extends number,
+  Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
+  Replies extends readonly Move[],
+  Acc extends readonly DefenseVariation[] = readonly [],
+> = Replies extends readonly [
+  infer R extends Move,
+  ...infer Rest extends readonly Move[],
+]
+  ? ApplyMoveUnchecked<AfterFirst, R> extends infer NextPos extends Position
+    ? [NextPos] extends [never]
+      ? CollectVariationsLoop<
+          AfterFirst,
+          FirstMove,
+          RemainingPly,
+          Budget,
+          Rules,
+          History,
+          Rest,
+          Acc
+        >
+      : AttackNode<
+            NextPos,
+            Dec<RemainingPly>,
+            Budget,
+            Rules,
+            History
+          > extends infer Res extends SearchOutcome
+        ? Res extends MateSearchOutcome
+          ? CollectVariationsLoop<
+              AfterFirst,
+              FirstMove,
+              RemainingPly,
+              Res["remainingBudget"],
+              Rules,
+              History,
+              Rest,
+              readonly [
+                ...Acc,
+                {
+                  reply: R;
+                  mateIn: Inc<Inc<Res["length"]>>;
+                  line: readonly [FirstMove, R, ...Res["line"]];
+                  remainingAttackerHand: Res["remainingAttackerHand"];
+                },
+              ]
+            >
+          : CollectVariationsLoop<
+              AfterFirst,
+              FirstMove,
+              RemainingPly,
+              Res["remainingBudget"],
+              Rules,
+              History,
+              Rest,
+              Acc
+            >
+        : Acc
+    : Acc
+  : Acc;
+
+export type CollectRootVariations<
+  Pos extends Position,
+  FirstMove extends Move,
+  MateIn extends number,
+  Budget extends NodeBudget,
+  Rules extends SearchRulesMode,
+> = [MateIn] extends [1]
+  ? readonly []
+  : ApplyMoveUnchecked<Pos, FirstMove> extends infer AfterFirst extends Position
+    ? [AfterFirst] extends [never]
+      ? readonly []
+      : OrderDefenseMoves<
+          AfterFirst,
+          GenerateDefenseMovesForRules<AfterFirst, Rules>
+        > extends infer Replies extends readonly Move[]
+        ? CollectVariationsLoop<
+            AfterFirst,
+            FirstMove,
+            Dec<MateIn>,
+            Budget,
+            Rules,
+            readonly [Pos],
+            Replies
+          >
+        : readonly []
+    : readonly [];
 
 /**
  * 指定深さ `Depth` でのルート AND/OR 探索を実行する（内部用）。
@@ -420,6 +616,7 @@ export type SearchAtDepth<
   Pos extends Position,
   Depth extends number,
   Budget extends NodeBudget,
+  Rules extends SearchRulesMode = "tsume",
 > = IsBudgetExhausted<Budget> extends true
   ? { kind: "unknown"; reason: "node-limit"; remainingBudget: ZeroBudget }
   : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
@@ -435,6 +632,13 @@ export type SearchAtDepth<
               reason: "depth-limit";
               remainingBudget: NextBudget;
             }
-          : RootAttackLoop<Pos, Depth, NextBudget, Moves>
+          : RootAttackLoop<
+              Pos,
+              Depth,
+              NextBudget,
+              Rules,
+              readonly [Pos],
+              Moves
+            >
       : { kind: "no-mate"; remainingBudget: NextBudget }
     : never;
