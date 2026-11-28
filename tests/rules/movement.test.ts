@@ -121,3 +121,45 @@ type _BK = Expect<
 type _WK_Corner = Expect<
   Equal<PieceAttacksFrom<EmptyBoard, "1a", "wK">, "2a" | "1b" | "2b">
 >;
+
+// 後手の成駒・大駒・空きマス・境界テスト
+type _WTP = Expect<
+  Equal<PieceAttacksFrom<EmptyBoard, "5e", "w+P">, WhiteGoldTargets>
+>;
+type _WTL = Expect<
+  Equal<PieceAttacksFrom<EmptyBoard, "5e", "w+L">, WhiteGoldTargets>
+>;
+type _WTN = Expect<
+  Equal<PieceAttacksFrom<EmptyBoard, "5e", "w+N">, WhiteGoldTargets>
+>;
+type _WTS = Expect<
+  Equal<PieceAttacksFrom<EmptyBoard, "5e", "w+S">, WhiteGoldTargets>
+>;
+type _WB = Expect<
+  Equal<
+    PieceAttacksFrom<{ "1i": "wB"; "3g": "wP" }, "1i", "wB">,
+    "2h" | "3g"
+  >
+>;
+type _WHorse = Expect<
+  Equal<
+    PieceAttacksFrom<{ "9i": "w+B"; "7g": "bP" }, "9i", "w+B">,
+    "8h" | "7g" | "8i" | "9h"
+  >
+>;
+type _WR = Expect<
+  Equal<
+    PieceDestinationsFrom<{ "1i": "wR"; "1g": "wP"; "3i": "bG" }, "1i", "wR">,
+    "1h" | "2i" | "3i"
+  >
+>;
+type _WDragon = Expect<
+  Equal<
+    PieceAttacksFrom<{ "9i": "w+R"; "9g": "bP"; "7i": "wP" }, "9i", "w+R">,
+    "9h" | "9g" | "8i" | "7i" | "8h"
+  >
+>;
+type _EmptySqDst = Expect<Equal<SquareDestinations<EmptyBoard, "5e">, never>>;
+type _UnionBoardDst = Expect<
+  Equal<SquareDestinations<{ "5e": "bG" } | { "5e": "bS" }, "5e">, never>
+>;

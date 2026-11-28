@@ -1,8 +1,10 @@
+import type { EmptyHand, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
 import type {
   GenerateLegalBoardMoves,
   GenerateLegalDropMoves,
   GenerateLegalMoves,
+  GeneratePseudoLegalDropMoves,
   HasLegalMoves,
   IsLegalMove,
 } from "../../src/rules/legal";
@@ -146,4 +148,71 @@ type DualKingPinPos = CreatePosition<
 // 5g角が動くと5i先手玉が5e後手飛の王手にさらされるため、角の移動はすべて非合法
 type _Dual1 = ExpectFalse<
   IsLegalMove<DualKingPinPos, { kind: "move"; from: "5g"; to: "3e"; promote: false }>
+>;
+
+// 7. 桂馬王手には合駒不可（飛び越え王手のため GenerateLegalDropMoves = never）
+type KnightCheckPos = CreatePosition<
+  { "5a": "wK"; "4c": "bN" },
+  { w: { G: 1; P: 1 } },
+  "w"
+>;
+type _KnightNoDrop = Expect<Equal<GenerateLegalDropMoves<KnightCheckPos>, never>>;
+
+// 8. 強制成り・任意成りの生成と不正成りの拒否
+type PromoGenPos = CreatePosition<{ "5a": "wK"; "1b": "bP"; "2c": "bP" }, {}, "b">;
+type _PromoGen = Expect<
+  Equal<
+    GenerateLegalBoardMoves<PromoGenPos>,
+    | { kind: "move"; from: "1b"; to: "1a"; promote: true }
+    | { kind: "move"; from: "2c"; to: "2b"; promote: true }
+    | { kind: "move"; from: "2c"; to: "2b"; promote: false }
+  >
+>;
+type _PromoIllegalUnprom = ExpectFalse<
+  IsLegalMove<PromoGenPos, { kind: "move"; from: "1b"; to: "1a"; promote: false }>
+>;
+
+// 9. GenerateLegalDropMoves で二歩・行き所のない駒・打ち歩詰めが除外される
+type DropFilterPos = CreatePosition<
+  {
+    "5a": "wK";
+    "4a": "wL";
+    "6a": "wL";
+    "5c": "bG";
+    "4c": "bG";
+    "6c": "bG";
+    "1e": "bP";
+  },
+  { b: { P: 1 } },
+  "b"
+>;
+// 1筋は二歩、a段は行き所なし、5bは打ち歩詰めで除外される
+type LegalPawnDrops = GenerateLegalDropMoves<DropFilterPos>;
+type PseudoPawnDrops = GeneratePseudoLegalDropMoves<DropFilterPos>;
+type _DropExclNifu = ExpectFalse<
+  { kind: "drop"; piece: "P"; to: "1d" } extends LegalPawnDrops ? true : false
+>;
+type _DropExclImmobile = ExpectFalse<
+  { kind: "drop"; piece: "P"; to: "2a" } extends LegalPawnDrops ? true : false
+>;
+type _DropPseudoHasUchi = ExpectTrue<
+  { kind: "drop"; piece: "P"; to: "5b" } extends PseudoPawnDrops ? true : false
+>;
+type _DropLegalExclUchi = ExpectFalse<
+  { kind: "drop"; piece: "P"; to: "5b" } extends LegalPawnDrops ? true : false
+>;
+
+// 10. Union hands / never kind 境界テスト
+type UnionHandsPos = {
+  board: { "5a": "wK" };
+  hands:
+    | { b: NormalizeHand<{ G: 1 }>; w: EmptyHand }
+    | { b: NormalizeHand<{ G: 1 }>; w: NormalizeHand<{ P: 1 }> };
+  turn: "b";
+};
+type _UnionHandsLegal = ExpectFalse<
+  IsLegalMove<UnionHandsPos, { kind: "drop"; piece: "G"; to: "4b" }>
+>;
+type _NeverKindLegal = ExpectFalse<
+  IsLegalMove<PromoGenPos, { kind: never; from: "1b"; to: "1a"; promote: true }>
 >;

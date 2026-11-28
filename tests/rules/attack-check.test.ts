@@ -80,3 +80,31 @@ type AfterDoubleCheck = ApplyMove<
 type _Dbl1 = ExpectTrue<IsInCheck<AfterDoubleCheck, "w">>;
 type _Dbl2 = ExpectTrue<IsDoubleCheck<AfterDoubleCheck, "w">>;
 type _Dbl3 = Expect<Equal<CheckingSquares<AfterDoubleCheck, "w">, "4b" | "5e">>;
+
+// 追加の逆レイ検証（歩・香・後手桂・成駒・玉）と不正/境界ケース
+type ExtraAtkBoard = {
+  "5f": "bP";
+  "5b": "wP";
+  "1i": "bL";
+  "9a": "wL";
+  "4c": "wN";
+  "2e": "b+P";
+  "8e": "w+S";
+  "5h": "bK";
+};
+type _EA1 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "5e", "b">>; // 5f先手歩
+type _EA2 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "5c", "w">>; // 5b後手歩
+type _EA3 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "1a", "b">>; // 1i先手香
+type _EA4 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "9i", "w">>; // 9a後手香
+type _EA5 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "3e", "w">>; // 4c後手桂
+type _EA6 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "5e", "w">>; // 4c後手桂
+type _EA7 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "2d", "b">>; // 2e先手と金
+type _EA8 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "8f", "w">>; // 8e後手成銀
+type _EA9 = ExpectTrue<IsSquareAttackedOnBoard<ExtraAtkBoard, "4g", "b">>; // 5h先手玉
+// 2玉不正盤面や Union 盤面は安全に false / never
+type _TwoKings = ExpectFalse<
+  IsInCheck<CreatePosition<{ "5a": "wK"; "4a": "wK"; "5b": "bG" }>, "w">
+>;
+type _UnionAtk = ExpectFalse<
+  IsSquareAttackedOnBoard<{ "5b": "bG" } | { "4b": "bG" }, "5a", "b">
+>;
