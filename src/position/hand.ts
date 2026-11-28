@@ -49,16 +49,29 @@ export type EmptyHands = {
   w: EmptyHand;
 };
 
+type ResolveHandCount<
+  H extends Partial<Hand>,
+  K extends HandKind,
+> = K extends keyof H
+  ? [H[K]] extends [undefined]
+    ? 0
+    : Exclude<H[K], undefined>
+  : 0;
+
 /**
  * 部分的な持ち駒定義を不足キー 0 埋めで正規化する。
  */
 export type NormalizeHand<H extends Partial<Hand>> = {
-  [K in HandKind]: K extends keyof H
-    ? [H[K]] extends [undefined]
-      ? 0
-      : Exclude<H[K], undefined>
-    : 0;
-};
+  P: ResolveHandCount<H, "P">;
+  L: ResolveHandCount<H, "L">;
+  N: ResolveHandCount<H, "N">;
+  S: ResolveHandCount<H, "S">;
+  G: ResolveHandCount<H, "G">;
+  B: ResolveHandCount<H, "B">;
+  R: ResolveHandCount<H, "R">;
+} extends infer R
+  ? { [K in keyof R]: R[K] }
+  : never;
 
 /**
  * 指定した駒種の持ち駒枚数を取得する。
@@ -79,7 +92,13 @@ export type SetHandCount<
   N extends number,
 > = IsNonNegativeInteger<N> extends true
   ? {
-      [P in HandKind]: P extends K ? N : H[P];
+      P: K extends "P" ? N : H["P"];
+      L: K extends "L" ? N : H["L"];
+      N: K extends "N" ? N : H["N"];
+      S: K extends "S" ? N : H["S"];
+      G: K extends "G" ? N : H["G"];
+      B: K extends "B" ? N : H["B"];
+      R: K extends "R" ? N : H["R"];
     }
   : never;
 

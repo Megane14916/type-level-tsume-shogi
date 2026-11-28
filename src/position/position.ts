@@ -61,7 +61,9 @@ export type CreatePosition<
       : NormalizeHand<{}>;
   };
   turn: Turn;
-};
+} extends infer R
+  ? { [K in keyof R]: R[K] }
+  : never;
 
 /**
  * 局面全体を正規化する。
@@ -73,7 +75,9 @@ export type NormalizePosition<P extends Position> = {
     w: NormalizeHand<P["hands"]["w"]>;
   };
   turn: P["turn"];
-};
+} extends infer R
+  ? { [K in keyof R]: R[K] }
+  : never;
 
 /**
  * 現在の手番を取得する。

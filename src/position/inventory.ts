@@ -153,7 +153,15 @@ export type ComputeRemainingHand<
 >
   ? HasNeverValue<Raw> extends true
     ? never
-    : { [K in HandKind]: Raw[K] }
+    : {
+        P: Raw["P"];
+        L: Raw["L"];
+        N: Raw["N"];
+        S: Raw["S"];
+        G: Raw["G"];
+        B: Raw["B"];
+        R: Raw["R"];
+      }
   : never;
 
 /**

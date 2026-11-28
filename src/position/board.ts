@@ -27,7 +27,9 @@ export type NormalizeBoard<B extends Board> = {
           ? K
           : never
     : never]-?: Exclude<B[K], undefined>;
-};
+} extends infer R
+  ? { [K in keyof R]: R[K] }
+  : never;
 
 /**
  * 指定マスの駒を取得する。空きマスの場合は undefined。

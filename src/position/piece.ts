@@ -55,16 +55,21 @@ export type Opponent<S extends Side> = [S] extends [never]
 /**
  * 駒の所有者を取得する。
  */
-export type PieceSide<P extends Piece> = P extends `${infer S extends Side}${PieceKind}`
-  ? S
-  : never;
+export type PieceSide<P extends Piece> = P extends `b${string}`
+  ? "b"
+  : P extends `w${string}`
+    ? "w"
+    : never;
 
 /**
  * 駒の種類（成り状態を含む）を取得する。
  */
-export type PieceKindOf<P extends Piece> = P extends `${Side}${infer K extends PieceKind}`
-  ? K
-  : never;
+export type PieceKindOf<P extends Piece> =
+  P extends `b${infer K extends PieceKind}`
+    ? K
+    : P extends `w${infer K extends PieceKind}`
+      ? K
+      : never;
 
 /**
  * 駒種が成駒であるかを判定する。
