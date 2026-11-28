@@ -67,3 +67,39 @@ export type {
   PieceLimits,
 } from "./position/inventory";
 export type * from "./position/validate";
+
+export type * from "./rules/movement";
+export type * from "./rules/promotion";
+export type {
+  AttackersOfSquare,
+  AttackersOfSquareOnBoard,
+  IsSquareAttacked,
+  IsSquareAttackedOnBoard,
+} from "./rules/attack";
+export type {
+  CheckingSquares,
+  CheckingSquaresOnBoard,
+  IsDoubleCheck,
+  IsInCheck,
+  IsInCheckOnBoard,
+} from "./rules/check";
+export type { ApplyMove } from "./rules/apply";
+export type {
+  CanLegalDrop,
+  CanPseudoLegalDrop,
+  HasUnpromotedPawnOnFile,
+  ImmobileDropSquares,
+  IsDoublePawnDrop,
+  IsDropPawnMate,
+  IsImmobileDrop,
+} from "./rules/drop";
+export type {
+  GenerateLegalBoardMoves,
+  GenerateLegalDropMoves,
+  GenerateLegalMoves,
+  GeneratePseudoLegalBoardMoves,
+  GeneratePseudoLegalDropMoves,
+  GeneratePseudoLegalMoves,
+  HasLegalMoves,
+  IsLegalMove,
+} from "./rules/legal";

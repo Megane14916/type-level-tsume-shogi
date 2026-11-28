@@ -1,8 +1,13 @@
 import type {
   Add,
+  ApplyMove,
   CreatePosition,
   DirUp,
   FillDefenderHand,
+  GenerateLegalMoves,
+  HasLegalMoves,
+  IsInCheck,
+  IsLegalMove,
   IsValidPosition,
   MovePiece,
   OffsetSquare,
@@ -14,7 +19,7 @@ import type {
   UpdateBoard,
   ValidatePosition,
 } from "../src";
-import type { Equal, Expect, ExpectTrue } from "./helpers";
+import type { Equal, Expect, ExpectFalse, ExpectTrue } from "./helpers";
 
 // Public barrel export smoke tests via src/index.ts
 type _PubMath = Expect<Equal<Add<2, 3>, 5>>;
@@ -45,3 +50,15 @@ type _PubMove = Expect<
 >;
 type _PubEq = ExpectTrue<PositionsEqual<AfterDrop, AfterDrop>>;
 type _PubValidate = ExpectTrue<ValidatePosition<AfterDrop>["valid"]>;
+
+// Phase 2 public barrel export smoke tests
+type _PubLegal = ExpectTrue<
+  IsLegalMove<Initial, { kind: "drop"; piece: "G"; to: "5b" }>
+>;
+type AfterMateDrop = ApplyMove<
+  Initial,
+  { kind: "drop"; piece: "G"; to: "5b" }
+>;
+type _PubCheck = ExpectTrue<IsInCheck<AfterMateDrop, "w">>;
+type _PubMateMoves = Expect<Equal<GenerateLegalMoves<AfterMateDrop>, never>>;
+type _PubNoMoves = ExpectFalse<HasLegalMoves<AfterMateDrop>>;
