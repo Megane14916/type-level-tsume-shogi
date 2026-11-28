@@ -83,6 +83,23 @@ export type {
   IsInCheck,
   IsInCheckOnBoard,
 } from "./rules/check";
-export type * from "./rules/apply";
-export type * from "./rules/drop";
-export type * from "./rules/legal";
+export type { ApplyMove } from "./rules/apply";
+export type {
+  CanLegalDrop,
+  CanPseudoLegalDrop,
+  HasUnpromotedPawnOnFile,
+  ImmobileDropSquares,
+  IsDoublePawnDrop,
+  IsDropPawnMate,
+  IsImmobileDrop,
+} from "./rules/drop";
+export type {
+  GenerateLegalBoardMoves,
+  GenerateLegalDropMoves,
+  GenerateLegalMoves,
+  GeneratePseudoLegalBoardMoves,
+  GeneratePseudoLegalDropMoves,
+  GeneratePseudoLegalMoves,
+  HasLegalMoves,
+  IsLegalMove,
+} from "./rules/legal";

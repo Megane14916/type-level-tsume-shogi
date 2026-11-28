@@ -1,8 +1,7 @@
-import type { Square, SquaresBetween } from "../core/coordinate";
+import type { File, Rank, Square, SquaresBetween } from "../core/coordinate";
 import type { IsUnion } from "../core/types";
 import type {
   Board,
-  FindKing,
   FindSideSquares,
   MovePiece,
   OccupiedSquares,
@@ -12,13 +11,15 @@ import type { HandKind, Piece, PieceSide, Side } from "../position/piece";
 import type { BoardMove, DropMove, Move, Position } from "../position/position";
 import type {
   CheckingSquaresUnchecked,
+  FindKingUnchecked,
   IsInCheckUnchecked,
 } from "./check";
 import type {
   CanLegalDrop,
-  IsDoublePawnDrop,
-  IsDropPawnMate,
-  IsImmobileDrop,
+  ImmobileDropSquares,
+  IsDropPawnMateUnchecked,
+  PawnCheckDropSquareUnchecked,
+  UnpromotedPawnFilesUnchecked,
 } from "./drop";
 import type { PieceDestinationsFrom } from "./movement";
 import type { PromotionOptions } from "./promotion";
@@ -42,40 +43,41 @@ type BuildBoardMovesForPiece<
     : never
   : never;
 
-type GeneratePseudoLegalBoardMovesUnchecked<
+type GenerateBoardMovesFromSquares<
   B extends Board,
-  Turn extends Side,
-> = FindSideSquares<B, Turn> extends infer From extends Square
-  ? From extends Square
-    ? From extends keyof B
-      ? [B[From]] extends [Piece]
-        ? BuildBoardMovesForPiece<B, From, B[From]>
-        : never
+  FromSqs extends Square,
+> = FromSqs extends Square
+  ? FromSqs extends keyof B
+    ? [B[FromSqs]] extends [Piece]
+      ? BuildBoardMovesForPiece<B, FromSqs, B[FromSqs]>
       : never
     : never
   : never;
 
-type BuildDropMovesForKindOnSquares<
+type GeneratePseudoLegalBoardMovesUnchecked<
+  B extends Board,
+  Turn extends Side,
+> = GenerateBoardMovesFromSquares<B, FindSideSquares<B, Turn>>;
+
+type BuildDropMovesForKindFast<
   B extends Board,
   Turn extends Side,
   K extends HandKind,
   EmptySqs extends Square,
-> = EmptySqs extends Square
-  ? IsImmobileDrop<Turn, K, EmptySqs> extends true
-    ? never
-    : [K] extends ["P"]
-      ? IsDoublePawnDrop<B, Turn, EmptySqs> extends true
-        ? never
-        : {
-            kind: "drop";
-            piece: K;
-            to: EmptySqs;
-          }
-      : {
-          kind: "drop";
-          piece: K;
-          to: EmptySqs;
-        }
+> = Exclude<EmptySqs, ImmobileDropSquares<Turn, K>> extends infer ValidSqs extends Square
+  ? [K] extends ["P"]
+    ? UnpromotedPawnFilesUnchecked<B, Turn> extends infer PawnFiles extends File
+      ? ([PawnFiles] extends [never]
+          ? ValidSqs
+          : Exclude<ValidSqs, `${PawnFiles}${Rank}`>) extends infer NonNifuSqs extends Square
+        ? NonNifuSqs extends Square
+          ? { kind: "drop"; piece: "P"; to: NonNifuSqs }
+          : never
+        : never
+      : never
+    : ValidSqs extends Square
+      ? { kind: "drop"; piece: K; to: ValidSqs }
+      : never
   : never;
 
 type GeneratePseudoLegalDropMovesUnchecked<
@@ -83,7 +85,7 @@ type GeneratePseudoLegalDropMovesUnchecked<
   CandidateSqs extends Square = Exclude<Square, OccupiedSquares<P["board"]>>,
 > = AvailableHandKinds<P["hands"][P["turn"]]> extends infer K extends HandKind
   ? K extends HandKind
-    ? BuildDropMovesForKindOnSquares<P["board"], P["turn"], K, CandidateSqs>
+    ? BuildDropMovesForKindFast<P["board"], P["turn"], K, CandidateSqs>
     : never
   : never;
 
@@ -96,11 +98,15 @@ export type GeneratePseudoLegalBoardMoves<P extends Position> = [P] extends [
   ? never
   : IsUnion<P> extends true
     ? never
-    : IsUnion<P["board"]> extends true
+    : [P["board"]] extends [never]
       ? never
-      : IsUnion<P["turn"]> extends true
+      : [P["turn"]] extends [never]
         ? never
-        : GeneratePseudoLegalBoardMovesUnchecked<P["board"], P["turn"]>;
+        : IsUnion<P["board"]> extends true
+          ? never
+          : IsUnion<P["turn"]> extends true
+            ? never
+            : GeneratePseudoLegalBoardMovesUnchecked<P["board"], P["turn"]>;
 
 /**
  * 単一局面における駒打ちの疑似合法手を Union で生成する（二歩・行き所のない駒は除外、自玉放置・打ち歩詰めは未除外）。
@@ -111,13 +117,19 @@ export type GeneratePseudoLegalDropMoves<P extends Position> = [P] extends [
   ? never
   : IsUnion<P> extends true
     ? never
-    : IsUnion<P["board"]> extends true
+    : [P["board"]] extends [never]
       ? never
-      : IsUnion<P["hands"]> extends true
+      : [P["hands"]] extends [never]
         ? never
-        : IsUnion<P["turn"]> extends true
+        : [P["turn"]] extends [never]
           ? never
-          : GeneratePseudoLegalDropMovesUnchecked<P>;
+          : IsUnion<P["board"]> extends true
+            ? never
+            : IsUnion<P["hands"]> extends true
+              ? never
+              : IsUnion<P["turn"]> extends true
+                ? never
+                : GeneratePseudoLegalDropMovesUnchecked<P>;
 
 /**
  * 単一局面におけるすべての疑似合法手を Union で生成する。
@@ -145,17 +157,25 @@ type FilterLegalBoardMoves<
     : never
   : never;
 
-type FilterDropPawnMate<
+/**
+ * 歩打ちのうち、相手玉正面1マスのみに限定して打ち歩詰めを判定する（他の約70マスでは判定をスキップ）。
+ */
+type FilterDropPawnMateFast<
   B extends Board,
   Turn extends Side,
   Moves extends DropMove,
-> = Moves extends DropMove
-  ? [Moves["piece"]] extends ["P"]
-    ? IsDropPawnMate<B, Turn, Moves["to"]> extends true
-      ? never
+  PawnCheckSq extends Square = PawnCheckDropSquareUnchecked<B, Turn>,
+> = [PawnCheckSq] extends [never]
+  ? Moves
+  : Moves extends DropMove
+    ? [Moves["piece"]] extends ["P"]
+      ? [Moves["to"]] extends [PawnCheckSq]
+        ? IsDropPawnMateUnchecked<B, Turn, PawnCheckSq> extends true
+          ? never
+          : Moves
+        : Moves
       : Moves
-    : Moves
-  : never;
+    : never;
 
 /**
  * 王手を受けているときに合駒で王手を遮断できる空きマス集合を計算する。
@@ -171,7 +191,7 @@ type DropCandidateSquares<P extends Position> =
         ? // 両王手：駒打ちでは絶対に防げない
           never
         : Checkers extends Square
-          ? FindKing<P["board"], P["turn"]> extends infer KingSq extends Square
+          ? FindKingUnchecked<P["board"], P["turn"]> extends infer KingSq extends Square
             ? SquaresBetween<KingSq, Checkers> extends infer Between extends readonly Square[]
               ? [Between] extends [never]
                 ? never
@@ -182,21 +202,53 @@ type DropCandidateSquares<P extends Position> =
     : never;
 
 /**
+ * 構造検証済み単一局面向けの高速な合法盤上移動生成（内部用）。
+ * - 自玉不在（片玉詰将棋の攻め方）では自玉放置チェックを丸ごとスキップ
+ * - 両王手時は玉の移動のみを候補化
+ */
+export type GenerateLegalBoardMovesUnchecked<
+  B extends Board,
+  Turn extends Side,
+> = FindKingUnchecked<B, Turn> extends infer KingSq
+  ? [KingSq] extends [never]
+    ? // 自玉不在：疑似合法盤上移動がそのまま合法手
+      GeneratePseudoLegalBoardMovesUnchecked<B, Turn>
+    : [KingSq] extends [Square]
+      ? IsUnion<KingSq> extends true
+        ? never
+        : CheckingSquaresUnchecked<B, Turn> extends infer Checkers
+          ? IsUnion<Checkers> extends true
+            ? // 両王手：玉自身の移動のみが候補
+              FilterLegalBoardMoves<
+                B,
+                Turn,
+                GenerateBoardMovesFromSquares<B, KingSq>
+              >
+            : FilterLegalBoardMoves<
+                B,
+                Turn,
+                GeneratePseudoLegalBoardMovesUnchecked<B, Turn>
+              >
+          : never
+      : never
+  : never;
+
+/**
  * 単一局面における合法な盤上移動を Union で生成する。
  */
 export type GenerateLegalBoardMoves<P extends Position> = [P] extends [never]
   ? never
   : IsUnion<P> extends true
     ? never
-    : IsUnion<P["board"]> extends true
+    : [P["board"]] extends [never]
       ? never
-      : IsUnion<P["turn"]> extends true
+      : [P["turn"]] extends [never]
         ? never
-        : FilterLegalBoardMoves<
-            P["board"],
-            P["turn"],
-            GeneratePseudoLegalBoardMovesUnchecked<P["board"], P["turn"]>
-          >;
+        : IsUnion<P["board"]> extends true
+          ? never
+          : IsUnion<P["turn"]> extends true
+            ? never
+            : GenerateLegalBoardMovesUnchecked<P["board"], P["turn"]>;
 
 /**
  * 単一局面における合法な駒打ちを Union で生成する（二歩・行き所のない駒・自玉放置・打ち歩詰めをすべて除外）。
@@ -205,21 +257,27 @@ export type GenerateLegalDropMoves<P extends Position> = [P] extends [never]
   ? never
   : IsUnion<P> extends true
     ? never
-    : IsUnion<P["board"]> extends true
+    : [P["board"]] extends [never]
       ? never
-      : IsUnion<P["hands"]> extends true
+      : [P["hands"]] extends [never]
         ? never
-        : IsUnion<P["turn"]> extends true
+        : [P["turn"]] extends [never]
           ? never
-          : DropCandidateSquares<P> extends infer CandSqs extends Square
-            ? [CandSqs] extends [never]
+          : IsUnion<P["board"]> extends true
+            ? never
+            : IsUnion<P["hands"]> extends true
               ? never
-              : FilterDropPawnMate<
-                  P["board"],
-                  P["turn"],
-                  GeneratePseudoLegalDropMovesUnchecked<P, CandSqs>
-                >
-            : never;
+              : IsUnion<P["turn"]> extends true
+                ? never
+                : DropCandidateSquares<P> extends infer CandSqs extends Square
+                  ? [CandSqs] extends [never]
+                    ? never
+                    : FilterDropPawnMateFast<
+                        P["board"],
+                        P["turn"],
+                        GeneratePseudoLegalDropMovesUnchecked<P, CandSqs>
+                      >
+                  : never;
 
 /**
  * 単一局面におけるすべての合法手を Union で生成する。
@@ -279,25 +337,37 @@ export type IsLegalMove<P extends Position, M extends Move> = [P] extends [
       ? false
       : IsUnion<M> extends true
         ? false
-        : IsUnion<P["board"]> extends true
+        : [M["kind"]] extends [never]
           ? false
-          : IsUnion<P["turn"]> extends true
+          : [P["board"]] extends [never]
             ? false
-            : [M] extends [BoardMove]
-              ? IsUnion<M["from"]> extends true
+            : [P["hands"]] extends [never]
+              ? false
+              : [P["turn"]] extends [never]
                 ? false
-                : IsUnion<M["to"]> extends true
+                : IsUnion<P["board"]> extends true
                   ? false
-                  : IsLegalBoardMoveUnchecked<P, M>
-              : [M] extends [DropMove]
-                ? CanLegalDrop<P, M["piece"], M["to"]>
-                : false;
+                  : IsUnion<P["hands"]> extends true
+                    ? false
+                    : IsUnion<P["turn"]> extends true
+                      ? false
+                      : [M] extends [BoardMove]
+                        ? IsUnion<M["from"]> extends true
+                          ? false
+                          : IsUnion<M["to"]> extends true
+                            ? false
+                            : IsLegalBoardMoveUnchecked<P, M>
+                        : [M] extends [DropMove]
+                          ? CanLegalDrop<P, M["piece"], M["to"]>
+                          : false;
 
 /**
- * 単一局面において手番側に合法手が 1 つでも存在するかを判定する。
+ * 単一局面において手番側に合法手が 1 つでも存在するかを判定する（盤上合法手で短絡評価）。
  */
 export type HasLegalMoves<P extends Position> = [
-  GenerateLegalMoves<P>,
+  GenerateLegalBoardMoves<P>,
 ] extends [never]
-  ? false
+  ? [GenerateLegalDropMoves<P>] extends [never]
+    ? false
+    : true
   : true;

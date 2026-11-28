@@ -5,7 +5,10 @@ import type { Opponent, Side } from "../position/piece";
 import type { Position } from "../position/position";
 import type { AttackersOfSquareUnchecked } from "./attack";
 
-type FindKingUnchecked<B extends Board, S extends Side> = {
+/**
+ * 単一盤面・単一手番前提の高速な玉検索（内部用）。
+ */
+export type FindKingUnchecked<B extends Board, S extends Side> = {
   [K in keyof B]-?: K extends Square
     ? [B[K]] extends [never]
       ? never
