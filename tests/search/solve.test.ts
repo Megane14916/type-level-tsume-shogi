@@ -21,6 +21,8 @@ type _S1_Exact = Expect<
       solution: readonly [{ kind: "drop"; piece: "G"; to: "5b" }];
       firstMoves: readonly [{ kind: "drop"; piece: "G"; to: "5b" }];
       remainingAttackerHand: EmptyHand;
+      hasExtraPieces: false;
+      hasMultipleSolutions: false;
     }
   >
 >;
@@ -76,6 +78,8 @@ type _S3_Exact = Expect<
       ];
       firstMoves: readonly [{ kind: "drop"; piece: "S"; to: "2d" }];
       remainingAttackerHand: EmptyHand;
+      hasExtraPieces: false;
+      hasMultipleSolutions: false;
     }
   >
 >;
@@ -118,6 +122,8 @@ type _S5_Exact = Expect<
       ];
       firstMoves: readonly [{ kind: "drop"; piece: "S"; to: "2d" }];
       remainingAttackerHand: EmptyHand;
+      hasExtraPieces: false;
+      hasMultipleSolutions: false;
     }
   >
 >;
@@ -257,6 +263,8 @@ type _WhiteSolved = Expect<
       solution: readonly [{ kind: "drop"; piece: "G"; to: "5h" }];
       firstMoves: readonly [{ kind: "drop"; piece: "G"; to: "5h" }];
       remainingAttackerHand: EmptyHand;
+      hasExtraPieces: false;
+      hasMultipleSolutions: false;
     }
   >
 >;
