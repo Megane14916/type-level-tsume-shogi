@@ -340,6 +340,12 @@ type Position = {
 
 探索履歴はPositionとは別に管理する。
 
+#### 入力検証・正規化・内部操作の責務分離
+
+- **外部入力の構造検証と正規化**（`CreatePosition`、`NormalizeBoard`、`NormalizeHand`、`NormalizePosition`、`ValidatePosition`）：正規化を行う前に構造的妥当性（不正キー、省略可能な駒・持ち駒枚数、`never`、単一状態を要求する箇所への曖昧な Union など）を検証し、不正な情報を正規化によって黙って削除・変換せず拒否する。正当な空きマスのキー省略、明示的な `undefined`、持ち駒不足キーの 0 埋めは許容する。
+- **検証済み局面に対する内部操作**（`PutPiece`、`RemovePiece`、`MovePiece`、`SetHandCount`、`AddToHand`、`RemoveFromHand`、`UpdateBoard`、`UpdateHand`、`SwitchTurn`）：探索中の大量更新を想定し、局面全体の再検証や再正規化は行わず、最小限の `never` / Union ガードのみで正規化済み状態を直接更新する。
+- **Union 判定の型システム上の制約**：包含関係や相互代入関係にあるオブジェクト型の Union（例：`{ "5a": "wK" } | { "5a": "wK"; "1a"?: "bP" }`）は `IsUnion` により厳密に検出・拒否する。一方、TypeScript 自体が Union 構築時に単一型へ自動簡約するケース（`T | never`、`T | T`、`"a" | string`、`1 | number`、`T | unknown` 等）は型システム上 Union として区別できないため、`string` や `number` 等の広い型は各ドメイン検証（`Square`・`Piece`・`IsNonNegativeInteger` 等）側で拒否する。
+
 ### 7.6 指し手
 
 ```typescript

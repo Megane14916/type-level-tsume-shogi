@@ -2,8 +2,8 @@ import type { Add, Inc, Lte, Sub } from "../core/arithmetic";
 import type { All } from "../core/boolean";
 import type { File, Files, Rank, Ranks } from "../core/coordinate";
 import type { IsUnion } from "../core/types";
-import type { Board } from "./board";
-import type { Hand } from "./hand";
+import type { Board, IsValidBoardInput } from "./board";
+import type { Hand, IsValidHandInput } from "./hand";
 import type {
   BaseKind,
   DemoteKind,
@@ -14,7 +14,12 @@ import type {
   PieceSide,
   Side,
 } from "./piece";
-import type { NormalizePosition, Position, UpdateHand } from "./position";
+import type {
+  IsValidHandsStructure,
+  IsValidTurn,
+  Position,
+  UpdateHand,
+} from "./position";
 
 /**
  * 本将棋における各基本駒種の総枚数上限。
@@ -77,8 +82,8 @@ type CountKindAcrossRanks<
   : Acc;
 
 /**
- * 盤上にある指定基本駒種（成駒を含む）の枚数を数える。
- * S を指定するとその所有者の駒のみを数える。
+ * 単一盤上にある指定基本駒種（成駒を含む）の枚数を数える。
+ * `S` を指定するとその所有者の駒のみを数える。盤面または `K` が Union・`never` の場合は `never`。
  */
 export type CountBaseKindOnBoard<
   B extends Board,
@@ -90,38 +95,51 @@ export type CountBaseKindOnBoard<
     ? never
     : [S] extends [never]
       ? never
-      : CountKindAcrossRanks<B, K, S>;
+      : IsUnion<B> extends true
+        ? never
+        : IsUnion<K> extends true
+          ? never
+          : CountKindAcrossRanks<B, K, S>;
 
 /**
- * 盤上のすべての基本駒種の枚数を集計する。
+ * 単一盤上のすべての基本駒種の枚数を集計する。
  */
 export type CountBoardInventory<B extends Board> = [B] extends [never]
   ? never
-  : {
-      [K in BaseKind]: CountBaseKindOnBoard<B, K>;
-    };
+  : IsUnion<B> extends true
+    ? never
+    : {
+        [K in BaseKind]: CountBaseKindOnBoard<B, K>;
+      };
+
+type CountPositionInventoryUnchecked<P extends Position> = {
+  [K in BaseKind]: K extends HandKind
+    ? Add<
+        Add<CountBaseKindOnBoard<P["board"], K>, P["hands"]["b"][K]>,
+        P["hands"]["w"][K]
+      >
+    : CountBaseKindOnBoard<P["board"], K>;
+};
 
 /**
- * 局面全体（盤上＋双方の持ち駒）における各基本駒種の総枚数を集計する。
+ * 単一局面全体（盤上＋双方の持ち駒）における各基本駒種の総枚数を集計する。
+ * 盤面・持ち駒・局面が `never`・Union・構造不正の場合は `never`。
  */
 export type CountPositionInventory<P extends Position> = [P] extends [never]
   ? never
-  : {
-      [K in BaseKind]: K extends HandKind
-        ? Add<
-            Add<CountBaseKindOnBoard<P["board"], K>, P["hands"]["b"][K]>,
-            P["hands"]["w"][K]
-          >
-        : CountBaseKindOnBoard<P["board"], K>;
-    };
+  : IsUnion<P> extends true
+    ? never
+    : All<
+          [IsValidBoardInput<P["board"]>, IsValidHandsStructure<P["hands"]>]
+        > extends true
+      ? CountPositionInventoryUnchecked<P>
+      : never;
 
 /**
- * 局面全体の駒枚数が本将棋の総枚数上限（および玉は各手番最大1枚）以内かを判定する。
- * 不正な持ち駒や never を含む場合は false を返す。
+ * 構造検証済みの単一局面に対して駒枚数上限のみを判定する内部ヘルパー。
  */
-export type IsInventoryWithinLimits<P extends Position> = [P] extends [never]
-  ? false
-  : CountPositionInventory<P> extends infer Inv extends Inventory
+export type IsInventoryWithinLimitsUnchecked<P extends Position> =
+  CountPositionInventoryUnchecked<P> extends infer Inv extends Inventory
     ? All<
         [
           Lte<Inv["P"], PieceLimits["P"]>,
@@ -144,6 +162,20 @@ export type IsInventoryWithinLimits<P extends Position> = [P] extends [never]
       : false
     : false;
 
+/**
+ * 単一局面全体の駒枚数が本将棋の総枚数上限（および玉は各手番最大1枚）以内かを判定する。
+ * 不正な持ち駒・Union・`never` を含む場合は `false` を返す。
+ */
+export type IsInventoryWithinLimits<P extends Position> = [P] extends [never]
+  ? false
+  : IsUnion<P> extends true
+    ? false
+    : All<
+          [IsValidBoardInput<P["board"]>, IsValidHandsStructure<P["hands"]>]
+        > extends true
+      ? IsInventoryWithinLimitsUnchecked<P>
+      : false;
+
 type RemainingHandRaw<B extends Board, AttackerHand extends Hand> = {
   [K in HandKind]: Sub<
     PieceLimits[K],
@@ -160,39 +192,37 @@ type HasNeverValue<T extends Record<HandKind, number>> = [
   : true;
 
 /**
- * 詰将棋用に、盤上の駒と攻め方の持ち駒を差し引いた残りの駒を計算する。
- * いずれかの駒種が上限を超過している場合、または不正な入力の場合は never。
+ * 詰将棋用に、単一盤上の駒と攻め方の単一持ち駒を差し引いた残りの駒を計算する。
+ * いずれかの駒種が上限を超過している場合、または不正な入力（Union・構造不正等）の場合は `never`。
  */
 export type ComputeRemainingHand<
   B extends Board,
   AttackerHand extends Hand,
-> = [B] extends [never]
-  ? never
-  : [AttackerHand] extends [never]
-    ? never
-    : RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
-          HandKind,
-          number
-        >
-      ? HasNeverValue<Raw> extends true
-        ? never
-        : {
-              P: Raw["P"];
-              L: Raw["L"];
-              N: Raw["N"];
-              S: Raw["S"];
-              G: Raw["G"];
-              B: Raw["B"];
-              R: Raw["R"];
-            } extends infer R
-          ? { [K in keyof R]: R[K] }
-          : never
-      : never;
+> = All<[IsValidBoardInput<B>, IsValidHandInput<AttackerHand>]> extends true
+  ? RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
+      HandKind,
+      number
+    >
+    ? HasNeverValue<Raw> extends true
+      ? never
+      : {
+            P: Raw["P"];
+            L: Raw["L"];
+            N: Raw["N"];
+            S: Raw["S"];
+            G: Raw["G"];
+            B: Raw["B"];
+            R: Raw["R"];
+          } extends infer R
+        ? { [K in keyof R]: R[K] }
+        : never
+    : never
+  : never;
 
 /**
- * 詰将棋用に玉方の持ち駒を残り駒で補完する。
- * ValidatePosition と統一し、デフォルトの玉方は後手 ("w")。先手を玉方とする場合は Defender = "b" を明示指定する。
- * 駒枚数が上限を超過している場合や不正な入力の場合は never。
+ * 詰将棋用に単一局面の玉方持ち駒を残り駒で補完する。
+ * `ValidatePosition` と統一し、デフォルトの玉方は後手 (`"w"`)。先手を玉方とする場合は `Defender = "b"` を明示指定する。
+ * 駒枚数が上限を超過している場合や不正な入力（余剰キー・Union・構造不正等）の場合は `never`。
  */
 export type FillDefenderHand<
   P extends Position,
@@ -201,13 +231,21 @@ export type FillDefenderHand<
   ? never
   : [Defender] extends [never]
     ? never
-    : IsUnion<Defender> extends true
+    : IsUnion<P> extends true
       ? never
-      : ComputeRemainingHand<
-            P["board"],
-            P["hands"][Opponent<Defender>]
-          > extends infer Remaining extends Hand
-        ? [Remaining] extends [never]
-          ? never
-          : NormalizePosition<UpdateHand<P, Defender, Remaining>>
-        : never;
+      : IsUnion<Defender> extends true
+        ? never
+        : [Exclude<keyof P, "board" | "hands" | "turn">] extends [never]
+          ? All<
+              [IsValidTurn<P["turn"]>, IsValidHandsStructure<P["hands"]>]
+            > extends true
+            ? ComputeRemainingHand<
+                P["board"],
+                P["hands"][Opponent<Defender>]
+              > extends infer Remaining extends Hand
+              ? [Remaining] extends [never]
+                ? never
+                : UpdateHand<P, Defender, Remaining>
+              : never
+            : never
+          : never;
