@@ -1,0 +1,2290 @@
+[
+  {
+    "id": "stress-m3-001",
+    "title": "3手詰 (random-miniature)",
+    "sfen": "6G2/8k/9/7+S1/6P2/9/9/9/9 b BSL 1",
+    "tags": [
+      "high-attack-branching",
+      "major-piece",
+      "multiple-first-moves",
+      "short-wide",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 18,
+          "elapsedMs": 4.541
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*1c",
+          "S*2c"
+        ],
+        "solution": [
+          "S*1c",
+          "1b1a",
+          "L*1b"
+        ]
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 4698,
+          "elapsedMs": 3261.627
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*1c",
+          "S*2c"
+        ],
+        "solution": [
+          "S*1c",
+          "1b1a",
+          "L*1b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 4,
+      "attackerHandCount": 3,
+      "rootCheckingMoves": 20,
+      "rootLegalMoves": 233,
+      "maxDefenseBranchingOnPv": 1
+    }
+  },
+  {
+    "id": "stress-m3-002",
+    "title": "3手詰 (parametric-corridor)",
+    "sfen": "k8/1pPpPpPpP/9/1R7/9/9/9/9/9 b RG 1",
+    "tags": [
+      "corridor-chase",
+      "extra-pieces",
+      "high-attack-branching",
+      "major-piece",
+      "multiple-first-moves",
+      "short-wide",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 14,
+          "elapsedMs": 5.341
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "8d9d",
+          "R*9c",
+          "R*9d",
+          "R*9e",
+          "R*9f",
+          "R*9g",
+          "R*9h",
+          "R*9i"
+        ],
+        "solution": [
+          "8d9d",
+          "9a8a",
+          "R*7a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 10,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 20,
+      "rootLegalMoves": 163,
+      "maxDefenseBranchingOnPv": 1
+    }
+  },
+  {
+    "id": "stress-m5-001",
+    "title": "5手詰 (parametric-corridor)",
+    "sfen": "4lk3/4PpPpP/6+R2/9/9/9/9/9/9 b RG 1",
+    "tags": [
+      "corridor-chase",
+      "interposition",
+      "major-piece",
+      "short-wide",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 199,
+          "elapsedMs": 4.316
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "solution": [
+          "5b5a+",
+          "4a5a",
+          "3c5c",
+          "5a4a",
+          "R*3a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 8,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 7,
+      "rootLegalMoves": 167,
+      "maxDefenseBranchingOnPv": 3
+    }
+  },
+  {
+    "id": "stress-m5-002",
+    "title": "5手詰 (parametric-corridor)",
+    "sfen": "lk7/1p1pppppp/9/2R6/9/9/9/9/9 b RG 1",
+    "tags": [
+      "corridor-chase",
+      "extra-pieces",
+      "high-attack-branching",
+      "major-piece",
+      "multiple-first-moves",
+      "short-wide",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 269,
+          "elapsedMs": 6.81
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "G*7b",
+          "R*7a"
+        ],
+        "solution": [
+          "G*7b",
+          "8a9b",
+          "R*9d",
+          "9b8c",
+          "7b7c"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 10,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 13,
+      "rootLegalMoves": 161,
+      "maxDefenseBranchingOnPv": 1
+    }
+  },
+  {
+    "id": "stress-m5-003",
+    "title": "5手詰 (parametric-ladder)",
+    "sfen": "5k2l/5psp1/5+B3/7+R1/9/9/9/9/9 b 2G2N 1",
+    "tags": [
+      "high-attack-branching",
+      "major-piece",
+      "multi-sacrifice",
+      "short-wide",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-ladder",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 227,
+          "elapsedMs": 6.062
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "N*3c"
+        ],
+        "solution": [
+          "N*3c",
+          "4a3a",
+          "G*2a",
+          "3b2a",
+          "G*4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 7,
+      "attackerHandCount": 4,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 169,
+      "maxDefenseBranchingOnPv": 3
+    }
+  },
+  {
+    "id": "stress-m7-001",
+    "title": "7手詰 (random-miniature)",
+    "sfen": "6+S2/5Psk1/9/9/6+R2/9/9/9/9 b BL 1",
+    "tags": [
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 21558,
+          "elapsedMs": 152.52
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "3a3b"
+        ],
+        "solution": [
+          "3a3b",
+          "2b1b",
+          "B*2a",
+          "1b1c",
+          "L*1e",
+          "R*1d",
+          "S*2d"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 5,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 23,
+      "rootLegalMoves": 167,
+      "maxDefenseBranchingOnPv": 8
+    }
+  },
+  {
+    "id": "stress-m7-002",
+    "title": "7手詰 (random-miniature)",
+    "sfen": "9/9/7k1/7s1/5s1+R1/9/7L1/9/9 b R 1",
+    "tags": [
+      "distant-interposition",
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 4939,
+          "elapsedMs": 68.344
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "2e2d"
+        ],
+        "solution": [
+          "2e2d",
+          "2c3b",
+          "R*6b",
+          "B*5b",
+          "6b5b+",
+          "B*4b",
+          "2d2b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 5,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 13,
+      "rootLegalMoves": 86,
+      "maxDefenseBranchingOnPv": 15
+    }
+  },
+  {
+    "id": "stress-m7-003",
+    "title": "7手詰 (random-miniature)",
+    "sfen": "9/5k3/3R2l2/7R1/9/9/9/9/9 b N 1",
+    "tags": [
+      "distant-interposition",
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 3964,
+          "elapsedMs": 54.39
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "N*5d"
+        ],
+        "solution": [
+          "N*5d",
+          "4b3b",
+          "6c6b+",
+          "B*5b",
+          "6b5b",
+          "B*4b",
+          "5b4b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 4,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 11,
+      "rootLegalMoves": 107,
+      "maxDefenseBranchingOnPv": 15
+    }
+  },
+  {
+    "id": "stress-m7-004",
+    "title": "7手詰 (random-miniature)",
+    "sfen": "4k1+S2/9/2sS5/2+R3+R2/9/9/9/9/9 b N 1",
+    "tags": [
+      "distant-interposition",
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 2914,
+          "elapsedMs": 33.937
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "7d5d"
+        ],
+        "solution": [
+          "7d5d",
+          "B*5c",
+          "5d5c",
+          "5a6a",
+          "5c5b",
+          "6a7a",
+          "5b7b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 100,
+      "maxDefenseBranchingOnPv": 14
+    }
+  },
+  {
+    "id": "stress-m7-005",
+    "title": "7手詰 (random-miniature)",
+    "sfen": "7p1/8k/9/9/7+R1/9/9/9/9 b S 1",
+    "tags": [
+      "distant-interposition",
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1484,
+          "elapsedMs": 14.361
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "S*2c"
+        ],
+        "solution": [
+          "S*2c",
+          "1b1a",
+          "2e1d",
+          "R*1c",
+          "1d1c",
+          "P*1b",
+          "1c1b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 3,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 98,
+      "maxDefenseBranchingOnPv": 14
+    }
+  },
+  {
+    "id": "stress-m9-001",
+    "title": "9手詰 (random-miniature)",
+    "sfen": "3+R2ls1/5k3/9/5P3/4R4/9/9/9/9 b 2B 1",
+    "tags": [
+      "high-attack-branching",
+      "interposition",
+      "major-piece",
+      "move-interposition",
+      "multiple-first-moves",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 98977,
+          "elapsedMs": 837.4
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "5e5b",
+          "5e5b+",
+          "6a5b",
+          "6a6b",
+          "B*5a",
+          "B*5c",
+          "B*6d",
+          "B*7e",
+          "B*8f",
+          "B*9g"
+        ],
+        "solution": [
+          "6a5b",
+          "4b3c",
+          "5b4c",
+          "3c2b",
+          "5e2e",
+          "2b1a",
+          "4c1c",
+          "2a1b",
+          "1c2b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 21,
+      "rootLegalMoves": 112,
+      "maxDefenseBranchingOnPv": 2
+    }
+  },
+  {
+    "id": "stress-m9-002",
+    "title": "9手詰 (random-miniature)",
+    "sfen": "4rk3/4L4/4p2S1/3B3R1/9/9/9/9/9 b GN 1",
+    "tags": [
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 10453,
+          "elapsedMs": 67.578
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "solution": [
+          "5b5a+",
+          "4a5a",
+          "N*6c",
+          "5a4a",
+          "G*4b",
+          "4a4b",
+          "R*2b",
+          "4b3a",
+          "2b3b+"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 7,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 169,
+      "maxDefenseBranchingOnPv": 10
+    }
+  },
+  {
+    "id": "stress-m9-003",
+    "title": "9手詰 (parametric-dual-king)",
+    "sfen": "6pkl/9/7G1/5+b1K1/9/9/9/9/9 b GS 1",
+    "tags": [
+      "counter-check",
+      "dual-king",
+      "high-attack-branching",
+      "interposition",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 2640,
+          "elapsedMs": 15.26
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "S*2b"
+        ],
+        "solution": [
+          "S*2b",
+          "4d2b",
+          "2c2b",
+          "2a2b",
+          "B*4d",
+          "G*3c",
+          "4d3c+",
+          "2b1b",
+          "G*2b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 5
+    }
+  },
+  {
+    "id": "stress-m9-004",
+    "title": "9手詰 (parametric-dual-king)",
+    "sfen": "6pkl/9/7G1/5b1K1/9/9/9/9/9 b GS 1",
+    "tags": [
+      "counter-check",
+      "dual-king",
+      "high-attack-branching",
+      "interposition",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 2806,
+          "elapsedMs": 12.106
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "S*2b"
+        ],
+        "solution": [
+          "S*2b",
+          "4d2b",
+          "2c2b",
+          "2a2b",
+          "B*4d",
+          "G*3c",
+          "4d3c+",
+          "2b1b",
+          "G*2b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 157,
+      "maxDefenseBranchingOnPv": 5
+    }
+  },
+  {
+    "id": "stress-m9-005",
+    "title": "9手詰 (parametric-dual-king)",
+    "sfen": "6pkl/9/7G1/5+b1K1/9/9/9/9/9 b 2G 1",
+    "tags": [
+      "counter-check",
+      "dual-king",
+      "interposition",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1256,
+          "elapsedMs": 7.948
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b",
+          "4d2b",
+          "2c2b",
+          "2a2b",
+          "B*4d",
+          "G*3c",
+          "4d3c+",
+          "2b1b",
+          "G*2b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 6,
+      "rootLegalMoves": 81,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m9-006",
+    "title": "9手詰 (parametric-dual-king)",
+    "sfen": "6pkl/9/7G1/5b1K1/9/9/9/9/9 b 2G 1",
+    "tags": [
+      "counter-check",
+      "dual-king",
+      "interposition",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1342,
+          "elapsedMs": 7.334
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b",
+          "4d2b",
+          "2c2b",
+          "2a2b",
+          "B*4d",
+          "G*3c",
+          "4d3c+",
+          "2b1b",
+          "G*2b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 6,
+      "rootLegalMoves": 82,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m11-001",
+    "title": "11手詰 (random-miniature)",
+    "sfen": "4k1b2/4pg3/2+R1+P4/9/9/9/P2N3P1/2G2PG2/9 b SNP 1",
+    "tags": [
+      "extra-pieces",
+      "high-attack-branching",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "random-miniature",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 56767,
+          "elapsedMs": 354.247
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "N*4c"
+        ],
+        "solution": [
+          "N*4c",
+          "5a4a",
+          "4c3a+",
+          "4a3a",
+          "5c4b",
+          "3a4b",
+          "S*3c",
+          "4b5a",
+          "7c7a",
+          "R*6a",
+          "G*4b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 12,
+      "attackerHandCount": 3,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 199,
+      "maxDefenseBranchingOnPv": 7
+    }
+  },
+  {
+    "id": "stress-m11-002",
+    "title": "11手詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/2+b1K4/9/9/9/9/9 b GS 1",
+    "tags": [
+      "dual-king",
+      "high-attack-branching",
+      "interposition",
+      "move-interposition",
+      "multiple-first-moves",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 5108,
+          "elapsedMs": 31.744
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "G*5b",
+          "S*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "7d5b",
+          "5c5b",
+          "5a5b",
+          "S*5c",
+          "5b5a",
+          "B*3c",
+          "G*4b",
+          "3c4b+",
+          "4a4b",
+          "G*5b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 2
+    }
+  },
+  {
+    "id": "stress-m11-003",
+    "title": "11手詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/2b1K4/9/9/9/9/9 b GS 1",
+    "tags": [
+      "dual-king",
+      "high-attack-branching",
+      "interposition",
+      "move-interposition",
+      "multiple-first-moves",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 5623,
+          "elapsedMs": 13.423
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "G*5b",
+          "S*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "7d5b",
+          "5c5b",
+          "5a5b",
+          "S*5c",
+          "5b5a",
+          "B*3c",
+          "G*4b",
+          "3c4b+",
+          "4a4b",
+          "G*5b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 157,
+      "maxDefenseBranchingOnPv": 2
+    }
+  },
+  {
+    "id": "stress-m11-004",
+    "title": "11手詰 (parametric-dual-king)",
+    "sfen": "5pkl1/9/6G2/4+b1K2/9/9/9/9/9 b GS 1",
+    "tags": [
+      "dual-king",
+      "high-attack-branching",
+      "interposition",
+      "move-interposition",
+      "multiple-first-moves",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 5168,
+          "elapsedMs": 17.767
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "G*3b",
+          "S*3b"
+        ],
+        "solution": [
+          "G*3b",
+          "5d3b",
+          "3c3b",
+          "3a3b",
+          "S*3c",
+          "3b3a",
+          "B*1c",
+          "G*2b",
+          "1c2b+",
+          "2a2b",
+          "G*3b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 2
+    }
+  },
+  {
+    "id": "stress-m11-005",
+    "title": "11手詰 (parametric-dual-king)",
+    "sfen": "5pkl1/9/6G2/4b1K2/9/9/9/9/9 b GS 1",
+    "tags": [
+      "dual-king",
+      "high-attack-branching",
+      "interposition",
+      "move-interposition",
+      "multiple-first-moves",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 5670,
+          "elapsedMs": 21.999
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "G*3b",
+          "S*3b"
+        ],
+        "solution": [
+          "G*3b",
+          "5d3b",
+          "3c3b",
+          "3a3b",
+          "S*3c",
+          "3b3a",
+          "B*1c",
+          "G*2b",
+          "1c2b+",
+          "2a2b",
+          "G*3b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 157,
+      "maxDefenseBranchingOnPv": 2
+    }
+  },
+  {
+    "id": "stress-m11-006",
+    "title": "11手詰 (parametric-dual-king)",
+    "sfen": "5pkl1/9/6G2/4+b1K2/9/9/9/9/9 b RG 1",
+    "tags": [
+      "dual-king",
+      "interposition",
+      "major-piece",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9922,
+          "elapsedMs": 44.886
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "G*3b"
+        ],
+        "solution": [
+          "G*3b",
+          "5d3b",
+          "3c3b",
+          "3a3b",
+          "B*4c",
+          "3b2b",
+          "R*2c",
+          "2b3a",
+          "2c3c+",
+          "G*3b",
+          "3c3b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 7,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 3
+    }
+  },
+  {
+    "id": "stress-m13-001",
+    "title": "13手詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/2+b1K4/9/9/9/9/9 b RG 1",
+    "tags": [
+      "dual-king",
+      "interposition",
+      "major-piece",
+      "move-interposition",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 30976,
+          "elapsedMs": 118.736
+        },
+        "mateIn": 13,
+        "firstMoves": [
+          "R*5b"
+        ],
+        "solution": [
+          "R*5b",
+          "7d5b",
+          "5c5b",
+          "5a5b",
+          "G*5c",
+          "5b5a",
+          "B*3c",
+          "R*4b",
+          "3c4b+",
+          "4a4b",
+          "R*5b",
+          "5a4a",
+          "5b4b+"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 7,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 3
+    }
+  },
+  {
+    "id": "stress-m13-002",
+    "title": "13手詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/2b1K4/9/9/9/9/9 b RG 1",
+    "tags": [
+      "dual-king",
+      "interposition",
+      "major-piece",
+      "move-interposition",
+      "promotion-choice"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 31536,
+          "elapsedMs": 92.221
+        },
+        "mateIn": 13,
+        "firstMoves": [
+          "R*5b"
+        ],
+        "solution": [
+          "R*5b",
+          "7d5b",
+          "5c5b",
+          "5a5b",
+          "G*5c",
+          "5b5a",
+          "B*3c",
+          "R*4b",
+          "3c4b+",
+          "4a4b",
+          "R*5b",
+          "5a4a",
+          "5b4b+"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 7,
+      "rootLegalMoves": 157,
+      "maxDefenseBranchingOnPv": 3
+    }
+  },
+  {
+    "id": "stress-m13-003",
+    "title": "13手詰 (parametric-corridor)",
+    "sfen": "2lk5/2PpPpPpP/9/4R4/9/9/9/9/9 b 3G 1",
+    "tags": [
+      "corridor-chase",
+      "extra-pieces",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 68041,
+          "elapsedMs": 373.074
+        },
+        "mateIn": 13,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "solution": [
+          "7b7a+",
+          "6a7a",
+          "L*7c",
+          "P*7b",
+          "7c7b+",
+          "7a7b",
+          "P*7c",
+          "7b7c",
+          "G*7d",
+          "7c7b",
+          "G*7c",
+          "7b6a",
+          "G*7b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 10,
+      "attackerHandCount": 3,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 90,
+      "maxDefenseBranchingOnPv": 7
+    }
+  },
+  {
+    "id": "stress-m13-004",
+    "title": "13手詰 (parametric-corridor)",
+    "sfen": "2lk5/2PpPpPpP/9/4R4/9/9/9/9/9 b 2GS 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "extra-pieces",
+      "high-defense-branching",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 158172,
+          "elapsedMs": 1415.189
+        },
+        "mateIn": 13,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "solution": [
+          "7b7a+",
+          "6a7a",
+          "L*7e",
+          "7a8b",
+          "G*8c",
+          "8b8c",
+          "G*7c",
+          "8c9c",
+          "S*8b",
+          "9c9b",
+          "5d9d",
+          "G*9c",
+          "9d9c+"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 10,
+      "attackerHandCount": 3,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 161,
+      "maxDefenseBranchingOnPv": 6
+    }
+  },
+  {
+    "id": "stress-m15-001",
+    "title": "15手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/7+R1/9/9/9/9/9/9 b GL 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "high-defense-branching",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 132062,
+          "elapsedMs": 1502.294
+        },
+        "mateIn": 15,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "L*6g",
+          "P*6b",
+          "6g6b+",
+          "6a6b",
+          "L*6d",
+          "6b7b",
+          "2c6c",
+          "7b8b",
+          "G*8c",
+          "8b8a",
+          "6c7b",
+          "8a9a",
+          "7b8b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 158,
+      "maxDefenseBranchingOnPv": 8
+    }
+  },
+  {
+    "id": "stress-m15-002",
+    "title": "15手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/8+R/9/9/9/9/9/9 b GL 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "high-defense-branching",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 117701,
+          "elapsedMs": 724.893
+        },
+        "mateIn": 15,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "L*6g",
+          "P*6b",
+          "6g6b+",
+          "6a6b",
+          "L*6d",
+          "6b7b",
+          "1c6c",
+          "7b8b",
+          "G*8c",
+          "8b8a",
+          "6c7b",
+          "8a9a",
+          "7b8b"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 8
+    }
+  },
+  {
+    "id": "stress-m15-003",
+    "title": "15手詰 (parametric-mixed-corridor)",
+    "sfen": "2lk5/2PpPpPpP/9/3+B5/9/9/9/9/9 b GL 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "extra-pieces",
+      "high-defense-branching",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "promotion-choice",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 170522,
+          "elapsedMs": 1516.189
+        },
+        "mateIn": 15,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "solution": [
+          "7b7a+",
+          "6a7a",
+          "L*7g",
+          "P*7b",
+          "7g7b+",
+          "7a7b",
+          "L*7e",
+          "L*7d",
+          "7e7d",
+          "7b8c",
+          "6d7c",
+          "8c9d",
+          "G*9e",
+          "9d9c",
+          "L*9d"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 10,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 156,
+      "maxDefenseBranchingOnPv": 7
+    }
+  },
+  {
+    "id": "stress-m15-004",
+    "title": "15手詰 (parametric-mixed-corridor)",
+    "sfen": "4lk3/4PpPpP/9/7+R1/9/9/9/9/9 b GS 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 163229,
+          "elapsedMs": 1457.08
+        },
+        "mateIn": 15,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "solution": [
+          "5b5a+",
+          "4a5a",
+          "2d5d",
+          "P*5b",
+          "S*6b",
+          "5a6b",
+          "G*6c",
+          "6b7a",
+          "5d7d",
+          "S*7c",
+          "7d7c",
+          "7a8a",
+          "6c7b",
+          "8a9b",
+          "L*9c"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 8,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 168,
+      "maxDefenseBranchingOnPv": 5
+    }
+  },
+  {
+    "id": "stress-m19-001",
+    "title": "19手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/5+R3/9/9/9/9/9/9 b G 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 200958,
+          "elapsedMs": 1057.023
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "4c6c",
+          "P*6b",
+          "G*7b",
+          "6a5a",
+          "7b6b",
+          "5a4b",
+          "6b5b",
+          "4b3a",
+          "2b2a+",
+          "3a2a",
+          "L*2d",
+          "2a1a",
+          "6c6a",
+          "P*5a",
+          "6a5a",
+          "P*4a",
+          "5a4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 4,
+      "rootLegalMoves": 93,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m19-002",
+    "title": "19手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/6+R2/9/9/9/9/9/9 b G 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 115561,
+          "elapsedMs": 695.928
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "3c6c",
+          "P*6b",
+          "G*7b",
+          "6a5a",
+          "7b6b",
+          "5a4b",
+          "6b5b",
+          "4b3a",
+          "2b2a+",
+          "3a2a",
+          "L*2d",
+          "2a1a",
+          "6c6a",
+          "P*5a",
+          "6a5a",
+          "P*4a",
+          "5a4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 92,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m19-003",
+    "title": "19手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/6+R2/9/9/9/9/9/9 b GP 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 245818,
+          "elapsedMs": 1602.656
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "3c6c",
+          "P*6b",
+          "G*7b",
+          "6a5a",
+          "7b6b",
+          "5a4b",
+          "6b5b",
+          "4b3a",
+          "2b2a+",
+          "3a2a",
+          "L*2d",
+          "2a1a",
+          "6c6a",
+          "P*5a",
+          "6a5a",
+          "P*4a",
+          "5a4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 136,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m19-004",
+    "title": "19手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/7+R1/9/9/9/9/9/9 b G 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 116337,
+          "elapsedMs": 613.284
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "2c6c",
+          "P*6b",
+          "G*7b",
+          "6a5a",
+          "7b6b",
+          "5a4b",
+          "6b5b",
+          "4b3a",
+          "2b2a+",
+          "3a2a",
+          "L*2d",
+          "2a1a",
+          "6c6a",
+          "P*5a",
+          "6a5a",
+          "P*4a",
+          "5a4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 93,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m19-005",
+    "title": "19手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/7+R1/9/9/9/9/9/9 b GP 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 244647,
+          "elapsedMs": 1016.938
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "2c6c",
+          "P*6b",
+          "G*7b",
+          "6a5a",
+          "7b6b",
+          "5a4b",
+          "6b5b",
+          "4b3a",
+          "2b2a+",
+          "3a2a",
+          "L*2d",
+          "2a1a",
+          "6c6a",
+          "P*5a",
+          "6a5a",
+          "P*4a",
+          "5a4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 138,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-m19-006",
+    "title": "19手詰 (parametric-mixed-corridor)",
+    "sfen": "3lk4/3PpPpPp/8+R/9/9/9/9/9/9 b GP 1",
+    "tags": [
+      "corridor-chase",
+      "distant-interposition",
+      "interposition",
+      "long-narrow",
+      "major-piece",
+      "single-king"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-mixed-corridor",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 225763,
+          "elapsedMs": 1332.731
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "solution": [
+          "6b6a+",
+          "5a6a",
+          "1c6c",
+          "P*6b",
+          "G*7b",
+          "6a5a",
+          "7b6b",
+          "5a4b",
+          "6b5b",
+          "4b3a",
+          "2b2a+",
+          "3a2a",
+          "L*2d",
+          "2a1a",
+          "6c6a",
+          "P*5a",
+          "6a5a",
+          "P*4a",
+          "5a4a"
+        ]
+      }
+    },
+    "features": {
+      "piecesOnBoard": 9,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 135,
+      "maxDefenseBranchingOnPv": 4
+    }
+  },
+  {
+    "id": "stress-nomate-001",
+    "title": "不詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/3s1K3/9/9/9/9/9 b GS 1",
+    "tags": [
+      "dual-king",
+      "no-mate"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 7685,
+          "elapsedMs": 12.649
+        }
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 10,
+      "maxDefenseBranchingOnPv": 0
+    }
+  },
+  {
+    "id": "stress-nomate-002",
+    "title": "不詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/3b1K3/9/9/9/9/9 b RG 1",
+    "tags": [
+      "dual-king",
+      "major-piece",
+      "no-mate"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 9944,
+          "elapsedMs": 30.588
+        }
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 2,
+      "rootLegalMoves": 10,
+      "maxDefenseBranchingOnPv": 0
+    }
+  },
+  {
+    "id": "stress-nomate-003",
+    "title": "不詰 (parametric-dual-king)",
+    "sfen": "3pkl3/9/4G4/3s1K3/9/9/9/9/9 b 2G 1",
+    "tags": [
+      "dual-king",
+      "no-mate"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 2499,
+          "elapsedMs": 7.218
+        }
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 2,
+      "rootLegalMoves": 8,
+      "maxDefenseBranchingOnPv": 0
+    }
+  },
+  {
+    "id": "stress-nomate-004",
+    "title": "不詰 (parametric-dual-king)",
+    "sfen": "5pkl1/9/6G2/5g1K1/9/9/9/9/9 b 2G 1",
+    "tags": [
+      "dual-king",
+      "no-mate"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "parametric-dual-king",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 7763,
+          "elapsedMs": 33.004
+        }
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 2,
+      "rootLegalMoves": 7,
+      "maxDefenseBranchingOnPv": 0
+    }
+  }
+]

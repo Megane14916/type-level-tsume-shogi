@@ -1,0 +1,796 @@
+[
+  {
+    "id": "rule-startpos",
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "tags": [
+      "opening",
+      "movement"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-sliders-blockers",
+    "sfen": "4k4/4p4/2b3r2/4P4/1L2R2B1/4s4/9/9/4K4 b - 1",
+    "tags": [
+      "slider-blocker",
+      "movement"
+    ],
+    "sampleMoves": [
+      "2e4c+",
+      "2e1d"
+    ]
+  },
+  {
+    "id": "rule-promo-choices-b",
+    "sfen": "4k4/2P2L3/3S1B1R1/6N2/7N1/9/9/9/4K4 b - 1",
+    "tags": [
+      "promotion",
+      "forced-promotion"
+    ],
+    "sampleMoves": [
+      "2c1c+",
+      "2c1c"
+    ]
+  },
+  {
+    "id": "rule-promo-choices-w",
+    "sfen": "4k4/9/9/9/7n1/6n2/3s1b1r1/2p2l3/4K4 w - 1",
+    "tags": [
+      "promotion",
+      "forced-promotion",
+      "white-turn"
+    ],
+    "sampleMoves": [
+      "2e1g+",
+      "2e1g"
+    ]
+  },
+  {
+    "id": "rule-nifu-immobile-b",
+    "sfen": "4k4/9/9/4P4/9/9/9/9/4K4 b PLN 1",
+    "tags": [
+      "nifu",
+      "immobile-drop"
+    ],
+    "sampleMoves": [
+      "5d5c+",
+      "L*1b",
+      "5d5c"
+    ]
+  },
+  {
+    "id": "rule-nifu-immobile-w",
+    "sfen": "4k4/9/9/4p4/9/9/9/9/4K4 w pln 1",
+    "tags": [
+      "nifu",
+      "immobile-drop",
+      "white-turn"
+    ],
+    "sampleMoves": [
+      "L*1a",
+      "5a4a"
+    ]
+  },
+  {
+    "id": "rule-drop-pawn-mate-dual",
+    "sfen": "3lkl3/9/4GB3/9/9/9/9/9/4K4 b P 1",
+    "tags": [
+      "drop-pawn-mate",
+      "dual-king"
+    ],
+    "sampleMoves": [
+      "4c1f+",
+      "P*1b",
+      "4c1f"
+    ]
+  },
+  {
+    "id": "rule-drop-pawn-mate-single",
+    "sfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b P 1",
+    "tags": [
+      "drop-pawn-mate",
+      "single-king"
+    ],
+    "sampleMoves": [
+      "4c1f+",
+      "P*1b",
+      "4c1f"
+    ]
+  },
+  {
+    "id": "rule-drop-pawn-nonmate-pin",
+    "sfen": "3lkl3/3s5/4GB3/9/9/9/9/9/4K4 b P 1",
+    "tags": [
+      "drop-pawn-mate",
+      "pin"
+    ],
+    "sampleMoves": [
+      "4c1f+",
+      "P*1b",
+      "4c1f"
+    ]
+  },
+  {
+    "id": "rule-pin-own-king",
+    "sfen": "4k4/9/9/9/4r4/9/9/4G4/4K4 b - 1",
+    "tags": [
+      "pin",
+      "king-safety"
+    ],
+    "sampleMoves": [
+      "5h5g"
+    ]
+  },
+  {
+    "id": "rule-discovered-double-check",
+    "sfen": "4k4/9/4S4/9/4R4/9/9/9/4K4 b - 1",
+    "tags": [
+      "discovered-check",
+      "double-check"
+    ],
+    "sampleMoves": [
+      "5c4b+",
+      "5c4b"
+    ]
+  },
+  {
+    "id": "rule-in-check-double",
+    "sfen": "4k4/9/6B2/9/4R4/5g3/9/9/4K4 w G 1",
+    "tags": [
+      "in-check",
+      "double-check",
+      "king-escape"
+    ],
+    "sampleMoves": [
+      "5a4a"
+    ]
+  },
+  {
+    "id": "rule-in-check-interpose",
+    "sfen": "4k4/3s5/5g3/9/4R4/9/9/9/4K4 w PG 1",
+    "tags": [
+      "in-check",
+      "drop-interposition",
+      "move-interposition",
+      "capture-checker"
+    ],
+    "sampleMoves": [
+      "4c5c"
+    ]
+  },
+  {
+    "id": "rule-counter-check",
+    "sfen": "4k4/9/4K4/9/4R4/9/9/9/9 w G 1",
+    "tags": [
+      "in-check",
+      "counter-check",
+      "dual-king"
+    ],
+    "sampleMoves": [
+      "5a4a"
+    ]
+  },
+  {
+    "id": "rule-single-king-mate1",
+    "sfen": "4k4/9/5B3/9/9/9/9/9/9 b G 1",
+    "tags": [
+      "single-king",
+      "tsume"
+    ],
+    "sampleMoves": [
+      "4c1f+",
+      "G*1a",
+      "4c1f"
+    ]
+  },
+  {
+    "id": "rule-single-king-checkmated",
+    "sfen": "4k4/4G4/5B3/9/9/9/9/9/9 w - 1",
+    "tags": [
+      "single-king",
+      "checkmate"
+    ],
+    "sampleMoves": []
+  },
+  {
+    "id": "rule-white-attacker-single",
+    "sfen": "9/9/9/9/9/9/5b3/9/4K4 w g 1",
+    "tags": [
+      "single-king",
+      "white-turn",
+      "tsume"
+    ],
+    "sampleMoves": [
+      "4g1d+",
+      "G*1a",
+      "4g1d"
+    ]
+  },
+  {
+    "id": "rule-promoted-pieces-all",
+    "sfen": "4k4/9/1+P+L+N+S+B+R2/9/9/9/1+p+l+n+s+b+r2/9/4K4 b - 1",
+    "tags": [
+      "promoted-pieces",
+      "movement"
+    ],
+    "sampleMoves": [
+      "3c1c"
+    ]
+  },
+  {
+    "id": "rule-white-in-check-capture",
+    "sfen": "4k4/4G4/3s5/9/9/9/9/9/4K4 w - 1",
+    "tags": [
+      "in-check",
+      "capture-checker",
+      "white-turn"
+    ],
+    "sampleMoves": [
+      "5a5b"
+    ]
+  },
+  {
+    "id": "rule-black-in-check-move-interpose",
+    "sfen": "4k4/9/9/9/4r4/9/3S5/9/4K4 b P 1",
+    "tags": [
+      "in-check",
+      "move-interposition",
+      "drop-interposition"
+    ],
+    "sampleMoves": [
+      "P*5f",
+      "5i4h"
+    ]
+  },
+  {
+    "id": "rule-rand-open-0-9",
+    "sfen": "lnsgk1snl/4g2b1/prppp1ppp/1p3p3/9/P1P5P/1P1PPPPP1/1B4R2/LNSGKGSNL w - 10",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-57",
+    "sfen": "l2gsk1nl/2r6/n2+B3pp/pspp5/Pp3Pp1P/1s2P1P1L/LP1P3P1/1bPKG2R1/1NG3SN1 w G2P 58",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "4a3a"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-70",
+    "sfen": "l1r2kb1l/4s4/n2g2npp/pspp5/Pp3PP1P/1s1GP3L/LPbP2GP1/2PK3R1/2G3SN1 b 3Pn 71",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "6h5g"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-76",
+    "sfen": "l5b1l/4sk3/n1rg2npp/pspp4P/Pp3PP2/1s1GPn2L/LPbP2GP1/2P1K2R1/2G3SN1 b 3P 77",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "3g4f"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-96",
+    "sfen": "l7l/P3s4/n1rgbknpP/p1pp5/sp2GPP2/1s1PPn2L/LP3pGP1/4R4/1G1K+b2N1 b 3Psp 97",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "5h5i"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-98",
+    "sfen": "l7l/P3s4/n1rgbknpP/p1pp5/sp2GPP2/1s1PPn2L/LP+b2pGP1/2K1R4/1G5N1 b 3Psp 99",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "7h6i"
+    ]
+  },
+  {
+    "id": "rule-rand-end-0-102",
+    "sfen": "l7l/P1P1s4/n1rgbknpP/p2p5/spp1GPP2/1s1PPn2L/LP3pGP1/4R4/+bG1K3N1 b 2Psp 103",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "1c1b+",
+      "1c1b"
+    ]
+  },
+  {
+    "id": "rule-rand-end-0-123",
+    "sfen": "l3p1p2/r3s4/n3bknpl/p2Gg1P1p/s1p2P1P1/1p1PPns1L/sP1G1pG2/R8/+b2K3N1 w 3Plp 124",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "3f2g+",
+      "L*1a",
+      "1d1e"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-126",
+    "sfen": "l3p1p2/r3s4/n3bknpl/p2Gg1P1p/s1p2P1PL/1p1PP1s2/sP1G1pG2/R3+nl3/+b2K3N1 b 3Pp 127",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "6i5h"
+    ]
+  },
+  {
+    "id": "rule-rand-check-0-131",
+    "sfen": "l3p1p2/r3s4/n4k+Ppl/p2Ggb2p/s1p2n1PL/1p1PP1s2/sP1G1pG2/R1K1+nl3/+b6N1 w 3P2p 132",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "4c3c"
+    ]
+  },
+  {
+    "id": "rule-rand-open-1-13",
+    "sfen": "lnsg2snl/r2kg2b1/1p1pppp1p/p1p2P1p1/9/4P1P2/PPPP3PP/1BR3S2/LNSGKG1NL w - 14",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-38",
+    "sfen": "3g2snl/1rs1g4/l1nkppp1b/pp1p1P2p/2p4p1/P3P1P1P/1PPPK1S1N/1BRS5/LN1G3GL b p 39",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "3f3e"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-40",
+    "sfen": "3g2snl/1rs1g4/l1nkppp2/pp1p1P2p/2p4p1/P3PbP1P/1PPPK3N/1BRS5/LN1G3GL b sp 41",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "5g4f"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-1-41",
+    "sfen": "3g2snl/1rs1g4/l1nkppp2/pp1p1P2p/2p4p1/P3PKP1P/1PPP4N/1BRS5/LN1G3GL w Bsp 42",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "S*1b",
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-1-56",
+    "sfen": "1sg1g1snl/2g6/lrnk1pp2/pp1ppP2p/2p4pP/P2BP1P2/1PPP1K2N/1BR6/LN1sS1G1L b p 57",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "4d4c+",
+      "1e1d"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-1-65",
+    "sfen": "2g1g1snl/s1g1k4/lrn2pp2/pp1p1P2p/4B2pP/P1p1P1P2/1PPP2K1N/1BR1G4/LN1sS3L w Pp 66",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "6i5h+",
+      "P*5c",
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-90",
+    "sfen": "1rggg1sn1/s4k3/l1n1p1p1l/p2g1p2p/P2pB2pP/1PpPP1P2/2P2K2N/LBR2+s1P1/1N6L b Psp 91",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "4g3g"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-94",
+    "sfen": "1rggg1sn1/s4k3/lpn1p1p1l/p2g1p2p/P2pB2pP/1PpPP1P1S/2P2K2N/LB2sR1P1/1N6L b P 95",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "4g3g"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-102",
+    "sfen": "1r1gg1sn1/s2g1k3/lpn1p1p1l/P2g1p3/3pB2p1/1PpPP1P1p/2P2K2N/LB1SsR1P1/1N6L b 2Pp 103",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "4g3g"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-112",
+    "sfen": "1r1gg1sn1/s4k3/Ppngp1p2/p2g2L1l/3pBp1p1/1PpPPKP1p/L1P+s4N/1B1S1R1PL/1N7 b 2P 113",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "4f3e"
+    ]
+  },
+  {
+    "id": "rule-rand-end-1-124",
+    "sfen": "2rgg2n1/s4ks2/Ppn1p1p2/L1g1g1L1l/3P1p1p1/1P2PBP2/B1+p+s1K2L/3S1R1P1/1N7 b 5Pnp 125",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "3d3c+",
+      "P*1b",
+      "1g1d"
+    ]
+  },
+  {
+    "id": "rule-rand-check-1-131",
+    "sfen": "1srgg2n1/5ks2/Ppn1pPp2/L1g1g1L1l/2BP1p1p1/1P2P1P2/B1N+s1K2L/2+pS1R1Pp/9 w 4Pn 132",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "3b4c"
+    ]
+  },
+  {
+    "id": "rule-rand-check-2-37",
+    "sfen": "ln4s1b/1rg2kg1l/pp1sp1Bpn/2pp4p/9/2P3P2/PPGPPP1PP/LS4KRL/1N2G1SN1 w 2P 38",
+    "tags": [
+      "random-playout",
+      "in-check"
+    ],
+    "sampleMoves": [
+      "1a3c"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-2-41",
+    "sfen": "ln4s1b/1rg2k2l/pp1sp1gpn/2pp4p/4b4/2P1P1P2/PPGP1PNPP/LS4KRL/1N2G1S2 w 2P 42",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "5e3g+",
+      "1a2b"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-2-48",
+    "sfen": "ln2k1s1b/1rg5l/pp1sp2pn/2pp1g2p/6n2/1PP1P1P2/P1GP1P+bPP/LS2G2RL/1N3KS2 b 2P 49",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-end-2-101",
+    "sfen": "l3k3b/r4P+Ssl/ppn1p2pn/2sg2P1p/2pp1g1P1/gPPG3+bP/P2P2p1L/L8/SN3KR2 w N2p 102",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "3g3h+",
+      "P*4a",
+      "1c2e"
+    ]
+  },
+  {
+    "id": "rule-rand-end-2-110",
+    "sfen": "l3k1+S1b/3r1P1sl/ppn1p1Ppn/5p3/2psgg1Pp/gPP4+bP/P2P2p1L/L8/SN2PKR2 b Ngp 111",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "3c3b+",
+      "N*1d",
+      "1f1e"
+    ]
+  },
+  {
+    "id": "rule-rand-end-2-113",
+    "sfen": "l3k1+S1b/3r1P1sl/ppn1p1Ppn/5p3/2psgg1Pp/gPP4+bP/P2P2p1L/L2NK3g/SN2P1R2 w p 114",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "3g3h+",
+      "P*6a",
+      "1c2e"
+    ]
+  },
+  {
+    "id": "rule-rand-end-3-99",
+    "sfen": "2s3Bnl/l1k4b1/gr1P2Ns1/1p1ppp1pp/2pnG1p1P/l1P1KPP2/NP2GG1PR/pS5S1/4P3L w p 100",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "6e5g+",
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-end-3-134",
+    "sfen": "8l/ls1Gp1+B2/1r1P2n1B/gpk2p1p1/S1p3p1p/l1PpKPP1P/NP3n1PR/pS2PG1S1/3+n4L b gp 135",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "1c2b+",
+      "1c2b"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-4-56",
+    "sfen": "ln2k2n1/r2g1g2l/p1pp2p1b/4p2p1/2s2p3/PpPPP1PPp/1P1GGPS1L/4R4/LNS2K1N1 b Sbp 57",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "S*1a",
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-4-63",
+    "sfen": "ln1gk2n1/r4g2l/p1pp2p1b/4p4/2s2p1p1/PpPPPSPPp/1P1GGPS1L/4R4/LNS2K1N1 w Bp 64",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "1f1g+",
+      "1c2b"
+    ]
+  },
+  {
+    "id": "rule-rand-end-4-114",
+    "sfen": "l2gk4/8l/n1n1gp3/3pp1p1P/lgG1+BS1n1/Pp2P1PpR/1P1+s1P2N/+p1S+b2RS1/L4K1+p1 b P3p 115",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "1d1c+",
+      "P*2b",
+      "1d1c"
+    ]
+  },
+  {
+    "id": "rule-rand-end-4-116",
+    "sfen": "l2gk4/8l/n1ng1p3/3pp1p1P/lg1G+BS1n1/Pp2P1PpR/1P1+s1P2N/+p1S+b2RS1/L4K1+p1 b P3p 117",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "1d1c+",
+      "P*2b",
+      "1d1c"
+    ]
+  },
+  {
+    "id": "rule-rand-open-6-12",
+    "sfen": "ln1gkgsnl/r1s4b1/1ppp1pppp/p3p4/9/1P2P4/P1PP1PPPP/1B1K1RS2/LNSGG2NL b - 13",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-6-41",
+    "sfen": "lr2g2nl/2sgk1sb1/1p1p1p+B1p/2p1p2p1/P3P2P1/1PP2PP2/1G1P+n3P/5RS2/LNS1GK1NL w 2P 42",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-6-55",
+    "sfen": "1r3k1nl/2sg1gsb1/1p1p4p/2p3+BP1/4p4/1PP1PPP2/1GNPG3P/5RS2/+l1S2K1NL w N3Pl2p 56",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "L*1b",
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-end-6-101",
+    "sfen": "5r1nl/2sgk1s2/N2p1p2p/1p3g+BP1/2b1p2N1/GPpPPPP1P/P4GNps/l+l2S3L/4K2R1 w 3P 102",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "1g1h+",
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-end-6-110",
+    "sfen": "3srk1nl/3g5/N4p+B1p/1p1p1g1P1/2b1p1PN1/GPpPPP2P/P2S1GNps/l+l1K4L/7R1 b S3P 111",
+    "tags": [
+      "random-playout",
+      "endgame"
+    ],
+    "sampleMoves": [
+      "2d2c+",
+      "P*7b",
+      "1f1e"
+    ]
+  },
+  {
+    "id": "rule-rand-open-7-14",
+    "sfen": "lns1kgsn1/1r1g4l/pp1pp2pp/2p3p2/5p3/P2b1P1P1/1PP1P1P1P/1B1RG1G2/LNS1K1SNL b p 15",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-open-7-16",
+    "sfen": "lns1kgsn1/1r1g4l/pp1pp2pp/2p3p2/9/P2b1p1P1/1PP1P1P1P/1B1RG1GS1/LNS1K2NL b 2p 17",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-7-45",
+    "sfen": "ln5n1/1rs2g1sl/p2kp1bpp/1pp3p2/9/PP1P1R1P1/N1P1P1+p1P/LB1S1pGSL/G2K1G1N1 w Pp 46",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "4h4i+",
+      "P*6a",
+      "1c1d"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-7-74",
+    "sfen": "l2s3n1/1r1k1P1sl/2n1p+R2p/pp1b2pp1/1Pp6/P2P2P2/N1P1PG1GP/LB2Kp1SL/G1S1G+p3 b np 75",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "4b4a+",
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-mid-8-65",
+    "sfen": "1n4sn1/l3r2gl/ps3gb1p/1pp1kppp1/4p3P/PP1pgP1PL/2PP2P1N/LBRG5/1NS3SK1 w p 66",
+    "tags": [
+      "random-playout",
+      "middlegame"
+    ],
+    "sampleMoves": [
+      "6f6g+",
+      "1c1d"
+    ]
+  },
+  {
+    "id": "rule-rand-open-9-10",
+    "sfen": "lnsgkg1nl/1r3s1b1/1p1ppppp1/2p5p/p8/6P2/PPPPPP1PP/1BRG1K1S1/LNS2G1NL b - 11",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  },
+  {
+    "id": "rule-rand-open-9-15",
+    "sfen": "1nsg1g1nl/lr2ks1b1/1p1ppppp1/2p5p/p8/4P1P2/PPPP1P1PP/1BRG3S1/LNS1G1KNL w - 16",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1a1b"
+    ]
+  },
+  {
+    "id": "rule-rand-open-9-16",
+    "sfen": "1ns2g1nl/lrg1ks1b1/1p1ppppp1/2p5p/p8/4P1P2/PPPP1P1PP/1BRG3S1/LNS1G1KNL b - 17",
+    "tags": [
+      "random-playout",
+      "opening"
+    ],
+    "sampleMoves": [
+      "1g1f"
+    ]
+  }
+]
