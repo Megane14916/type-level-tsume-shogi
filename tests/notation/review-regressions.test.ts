@@ -5,9 +5,15 @@ import type {
 } from "../../src/notation/sfen";
 import type { ApplyMoves } from "../../src/notation/usi";
 import type { EmptyHands } from "../../src/position/hand";
-import type { CreatePosition, Position } from "../../src/position/position";
+import type { CreatePosition } from "../../src/position/position";
 import type { Solve } from "../../src/search/solve";
-import type { Equal, Expect } from "../helpers";
+import type {
+  Equal,
+  Expect,
+  ExpectExtends,
+  IsNonNever,
+  IsTrue,
+} from "../helpers";
 
 // ============================================================
 // P1-1: Solve と盤面表示・手順適用の局面解釈の一致
@@ -35,12 +41,13 @@ type InterposeAfterGoldRender = RenderAfterMoves<
   ["4e5e", "G*5b"],
   { fillDefenderHand: true }
 >;
+type _P1_1_GoldInterposeNotNever = Expect<IsTrue<
+  IsNonNever<InterposeAfterGoldRender>
+>>;
 type _P1_1_GoldInterposeRendered = Expect<
   Equal<
-    InterposeAfterGoldRender extends `${string}二  ・ ・ ・ v歩 v金 v歩 ・ ・ ・\n${string}\n五  ・ ・ ・ ・ 飛 ・ ・ ・ ・\n${string}\n先手持駒：なし\n後手持駒：飛 角2 金3 銀4 桂4 香2 歩16\n手番：先手`
-      ? true
-      : false,
-    true
+    InterposeAfterGoldRender,
+    `    9 8 7 6 5 4 3 2 1\n一  ・ ・ ・ v香 v玉 v香 ・ ・ ・\n二  ・ ・ ・ v歩 v金 v歩 ・ ・ ・\n三  ・ ・ ・ ・ ・ ・ ・ ・ ・\n四  ・ ・ ・ ・ ・ ・ ・ ・ ・\n五  ・ ・ ・ ・ 飛 ・ ・ ・ ・\n六  ・ ・ ・ ・ ・ ・ ・ ・ ・\n七  ・ ・ ・ ・ ・ ・ ・ ・ ・\n八  ・ ・ ・ ・ ・ ・ ・ ・ ・\n九  ・ ・ ・ ・ ・ ・ ・ ・ ・\n\n先手持駒：なし\n後手持駒：飛 角2 金3 銀4 桂4 香2 歩16\n手番：先手`
   >
 >;
 
@@ -82,20 +89,15 @@ type _P1_1_ResolveEqTsume = Expect<
   >
 >;
 // Render<SFEN>（デフォルト）は通常将棋として補完せず、fillDefenderHand: true のみ補完表示する
-type _P1_1_RenderDefaultNoFill = Expect<
-  Equal<
-    Render<Mate1SFEN> extends `${string}\n持ち駒：金\n手番：先手` ? true : false,
-    true
+type _P1_1_RenderDefaultNoFill = Expect<IsTrue<
+  ExpectExtends<Render<Mate1SFEN>, `${string}\n持ち駒：金\n手番：先手`>
+>>;
+type _P1_1_RenderFilled = Expect<IsTrue<
+  ExpectExtends<
+    Render<Mate1SFEN, { fillDefenderHand: true }>,
+    `${string}\n先手持駒：金\n後手持駒：飛2 角 金3 銀4 桂4 香4 歩18\n手番：先手`
   >
->;
-type _P1_1_RenderFilled = Expect<
-  Equal<
-    Render<Mate1SFEN, { fillDefenderHand: true }> extends `${string}\n先手持駒：金\n後手持駒：飛2 角 金3 銀4 桂4 香4 歩18\n手番：先手`
-      ? true
-      : false,
-    true
-  >
->;
+>>;
 // Position 入力でも fillDefenderHand: true で同一補完表示・手順再生ができる
 type Mate1Pos = CreatePosition<
   { "5a": "wK"; "4c": "bB" },
@@ -111,14 +113,12 @@ type _P1_1_PosRenderFilled = Expect<
 
 // 3. 後手攻め詰将棋（玉方＝先手）での残り駒補完・表示・合駒再生
 type WhiteInterposeSFEN = "9/9/9/9/5r3/9/9/3P1P3/3LKL3 w - 1";
-type _P1_1_WhiteFillRender = Expect<
-  Equal<
-    Render<WhiteInterposeSFEN, { fillDefenderHand: true }> extends `${string}\n持ち駒：飛 角2 金4 銀4 桂4 香2 歩16\n手番：後手`
-      ? true
-      : false,
-    true
+type _P1_1_WhiteFillRender = Expect<IsTrue<
+  ExpectExtends<
+    Render<WhiteInterposeSFEN, { fillDefenderHand: true }>,
+    `${string}\n持ち駒：飛 角2 金4 銀4 桂4 香2 歩16\n手番：後手`
   >
->;
+>>;
 type _P1_1_WhiteFillReplay = Expect<
   Equal<
     ApplyMoves<
@@ -132,18 +132,12 @@ type _P1_1_WhiteFillReplay = Expect<
   >
 >;
 type WhiteMate1SFEN = "9/9/9/9/9/9/5b3/9/4K4 w g 1";
-type _P1_1_WhiteMate1Filled = Expect<
-  Equal<
-    RenderAfterMoves<
-      WhiteMate1SFEN,
-      ["G*5h"],
-      { fillDefenderHand: true }
-    > extends `${string}\n持ち駒：飛2 角 金3 銀4 桂4 香4 歩18\n手番：先手`
-      ? true
-      : false,
-    true
+type _P1_1_WhiteMate1Filled = Expect<IsTrue<
+  ExpectExtends<
+    RenderAfterMoves<WhiteMate1SFEN, ["G*5h"], { fillDefenderHand: true }>,
+    `${string}\n持ち駒：飛2 角 金3 銀4 桂4 香4 歩18\n手番：先手`
   >
->;
+>>;
 
 // 4. ResolvePosition の不正オプション拒否
 type _P1_1_BadOpt1 = Expect<
@@ -393,12 +387,16 @@ type StandardPos = CreatePosition<{
   "7g": "bP";
   "3c": "wP";
 }>;
+type StandardAfter2 = ApplyMoves<
+  StandardPos,
+  ["7g7f", "3c3d"],
+  { mode: "standard" }
+>;
+type _Legal_StandardNotNever = Expect<IsTrue<IsNonNever<StandardAfter2>>>;
 type _Legal_StandardNonCheck = Expect<
   Equal<
-    ApplyMoves<StandardPos, ["7g7f", "3c3d"], { mode: "standard" }> extends Position
-      ? true
-      : false,
-    true
+    StandardAfter2,
+    CreatePosition<{ "5a": "wK"; "5i": "bK"; "7f": "bP"; "3d": "wP" }, {}, "b">
   >
 >;
 type _Legal_SingleKingNonCheck = Expect<
@@ -416,5 +414,118 @@ type _Legal_DualKingCheck = Expect<
       ? P
       : never,
     "bG"
+  >
+>;
+
+// ============================================================
+// P2-2: 通常将棋モード（mode: "standard"）における開始局面の対局合法性検証
+// ============================================================
+
+// 16. 双方の玉が隣接している局面（先手番・後手番・SFEN・Position・空手順）を拒否
+type AdjKingsBlack = CreatePosition<{ "5e": "bK"; "5d": "wK" }, {}, "b">;
+type AdjKingsWhite = CreatePosition<{ "5e": "bK"; "5d": "wK" }, {}, "w">;
+type AdjKingsBlackSFEN = "9/9/9/4k4/4K4/9/9/9/9 b - 1";
+type AdjKingsWhiteSFEN = "9/9/9/4k4/4K4/9/9/9/9 w - 1";
+
+type _Std_AdjKings_Pos_Move = Expect<
+  Equal<ApplyMoves<AdjKingsBlack, ["5e5f"], { mode: "standard" }>, never>
+>;
+type _Std_AdjKings_Pos_Empty = Expect<
+  Equal<ApplyMoves<AdjKingsBlack, [], { mode: "standard" }>, never>
+>;
+type _Std_AdjKings_White_Empty = Expect<
+  Equal<ApplyMoves<AdjKingsWhite, [], { mode: "standard" }>, never>
+>;
+type _Std_AdjKings_SFEN_Move = Expect<
+  Equal<ApplyMoves<AdjKingsBlackSFEN, ["5e5f"], { mode: "standard" }>, never>
+>;
+type _Std_AdjKings_SFEN_White = Expect<
+  Equal<ApplyMoves<AdjKingsWhiteSFEN, ["5d5c"], { mode: "standard" }>, never>
+>;
+type _Std_AdjKings_Resolve = Expect<
+  Equal<
+    ResolvePosition<AdjKingsBlackSFEN, { mode: "standard" }>,
+    { status: "invalid-position"; reason: "invalid-position" }
+  >
+>;
+// 任意局面表示用の Render（mode 未指定）は隣接玉でも表示可能（無条件に対局合法性を強制しない）
+type _Std_AdjKings_RawRenderAllowed = Expect<IsTrue<
+  IsNonNever<Render<AdjKingsBlackSFEN>>
+>>;
+
+// 17. 手番ではない側（非手番側）の玉が王手を受けている局面を拒否（先手番・後手番・SFEN・Position）
+type OppInCheckBlackPos = CreatePosition<
+  { "5a": "wK"; "5b": "bG"; "5i": "bK" },
+  {},
+  "b"
+>;
+type OppInCheckBlackSFEN = "4k4/4G4/9/9/9/9/9/9/4K4 b - 1";
+type OppInCheckWhitePos = CreatePosition<
+  { "5a": "wK"; "5h": "wG"; "5i": "bK" },
+  {},
+  "w"
+>;
+type OppInCheckWhiteSFEN = "4k4/9/9/9/9/9/9/4g4/4K4 w - 1";
+
+type _Std_OppCheck_B_Pos = Expect<
+  Equal<ApplyMoves<OppInCheckBlackPos, [], { mode: "standard" }>, never>
+>;
+type _Std_OppCheck_B_SFEN = Expect<
+  Equal<ApplyMoves<OppInCheckBlackSFEN, [], { mode: "standard" }>, never>
+>;
+type _Std_OppCheck_W_Pos = Expect<
+  Equal<ApplyMoves<OppInCheckWhitePos, [], { mode: "standard" }>, never>
+>;
+type _Std_OppCheck_W_SFEN = Expect<
+  Equal<ApplyMoves<OppInCheckWhiteSFEN, [], { mode: "standard" }>, never>
+>;
+type _Std_OppCheck_ResolveEq = Expect<
+  Equal<
+    ResolvePosition<OppInCheckBlackPos, { mode: "standard" }>,
+    ResolvePosition<OppInCheckBlackSFEN, { mode: "standard" }>
+  >
+>;
+
+// 18. 双方の玉が同時に王手を受けている局面を拒否
+type BothInCheckPos = CreatePosition<
+  { "5a": "wK"; "5b": "bG"; "5h": "wG"; "5i": "bK" },
+  {},
+  "b"
+>;
+type _Std_BothCheck_Pos = Expect<
+  Equal<ApplyMoves<BothInCheckPos, [], { mode: "standard" }>, never>
+>;
+type _Std_BothCheck_SFEN = Expect<
+  Equal<
+    ApplyMoves<"4k4/4G4/9/9/9/9/9/4g4/4K4 b - 1", [], { mode: "standard" }>,
+    never
+  >
+>;
+
+// 19. 手番側の玉のみが王手を受けている正常局面は許容（先手番・後手番・SFEN・Position）
+type TurnOnlyInCheckBlackPos = CreatePosition<
+  { "5a": "wK"; "5e": "wR"; "5i": "bK" },
+  {},
+  "b"
+>;
+type TurnOnlyInCheckBlackSFEN = "4k4/9/9/9/4r4/9/9/9/4K4 b - 1";
+type TurnOnlyInCheckWhiteSFEN = "4k4/9/9/9/4R4/9/9/9/4K4 w - 1";
+
+type _Std_TurnCheck_B_Empty = Expect<
+  Equal<
+    ApplyMoves<TurnOnlyInCheckBlackPos, [], { mode: "standard" }>,
+    TurnOnlyInCheckBlackPos
+  >
+>;
+type _Std_TurnCheck_B_Escape = Expect<
+  Equal<
+    ApplyMoves<TurnOnlyInCheckBlackSFEN, ["5i4i"], { mode: "standard" }>,
+    CreatePosition<{ "5a": "wK"; "5e": "wR"; "4i": "bK" }, {}, "w">
+  >
+>;
+type _Std_TurnCheck_W_Escape = Expect<
+  Equal<
+    ApplyMoves<TurnOnlyInCheckWhiteSFEN, ["5a4a"], { mode: "standard" }>,
+    CreatePosition<{ "4a": "wK"; "5e": "bR"; "5i": "bK" }, {}, "b">
   >
 >;

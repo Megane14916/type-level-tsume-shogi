@@ -8,7 +8,7 @@ import type {
   HasLegalMoves,
   IsLegalMove,
 } from "../../src/rules/legal";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // 1. 突き歩詰め（盤上の歩を進める詰み）は合法！
 type TsukifuzumePos = CreatePosition<
@@ -24,12 +24,12 @@ type TsukifuzumePos = CreatePosition<
   {},
   "b"
 >;
-type _Tsuki1 = ExpectTrue<
+type _Tsuki1 = Expect<IsTrue<
   IsLegalMove<TsukifuzumePos, { kind: "move"; from: "5c"; to: "5b"; promote: false }>
->;
-type _Tsuki2 = ExpectTrue<
+>>;
+type _Tsuki2 = Expect<IsTrue<
   IsLegalMove<TsukifuzumePos, { kind: "move"; from: "5c"; to: "5b"; promote: true }>
->;
+>>;
 
 // 2. 自玉を王手にさらす手（ピンされた駒の移動）は非合法
 type PinPos = CreatePosition<
@@ -42,22 +42,22 @@ type PinPos = CreatePosition<
   "b"
 >;
 // 5g金が4gや6gへ横に動くと5a飛の王手にさらされるため非合法、5fや5hの縦移動は合法
-type _Pin1 = ExpectFalse<
+type _Pin1 = Expect<IsFalse<
   IsLegalMove<PinPos, { kind: "move"; from: "5g"; to: "4g"; promote: false }>
->;
-type _Pin2 = ExpectFalse<
+>>;
+type _Pin2 = Expect<IsFalse<
   IsLegalMove<PinPos, { kind: "move"; from: "5g"; to: "6g"; promote: false }>
->;
-type _Pin3 = ExpectTrue<
+>>;
+type _Pin3 = Expect<IsTrue<
   IsLegalMove<PinPos, { kind: "move"; from: "5g"; to: "5f"; promote: false }>
->;
-type _Pin4 = ExpectTrue<
+>>;
+type _Pin4 = Expect<IsTrue<
   IsLegalMove<PinPos, { kind: "move"; from: "5g"; to: "5h"; promote: false }>
->;
+>>;
 // 相手駒を動かす手は非合法
-type _OppMove = ExpectFalse<
+type _OppMove = Expect<IsFalse<
   IsLegalMove<PinPos, { kind: "move"; from: "5a"; to: "5b"; promote: false }>
->;
+>>;
 
 // 3. 飛び駒王手に対する応手（玉逃げ・王手駒捕獲・移動合・打ち合）
 type SlidingCheckPos = CreatePosition<
@@ -131,8 +131,8 @@ type EscapableCheckPos = CreatePosition<
   "w"
 >;
 type _Mate1 = Expect<Equal<GenerateLegalMoves<CheckmatePos>, never>>;
-type _Mate2 = ExpectFalse<HasLegalMoves<CheckmatePos>>;
-type _NotMate = ExpectTrue<HasLegalMoves<EscapableCheckPos>>;
+type _Mate2 = Expect<IsFalse<HasLegalMoves<CheckmatePos>>>;
+type _NotMate = Expect<IsTrue<HasLegalMoves<EscapableCheckPos>>>;
 
 // 6. 双玉詰将棋で攻め方の自玉放置も正しく禁止される
 type DualKingPinPos = CreatePosition<
@@ -146,9 +146,9 @@ type DualKingPinPos = CreatePosition<
   "b"
 >;
 // 5g角が動くと5i先手玉が5e後手飛の王手にさらされるため、角の移動はすべて非合法
-type _Dual1 = ExpectFalse<
+type _Dual1 = Expect<IsFalse<
   IsLegalMove<DualKingPinPos, { kind: "move"; from: "5g"; to: "3e"; promote: false }>
->;
+>>;
 
 // 7. 桂馬王手には合駒不可（飛び越え王手のため GenerateLegalDropMoves = never）
 type KnightCheckPos = CreatePosition<
@@ -168,9 +168,9 @@ type _PromoGen = Expect<
     | { kind: "move"; from: "2c"; to: "2b"; promote: false }
   >
 >;
-type _PromoIllegalUnprom = ExpectFalse<
+type _PromoIllegalUnprom = Expect<IsFalse<
   IsLegalMove<PromoGenPos, { kind: "move"; from: "1b"; to: "1a"; promote: false }>
->;
+>>;
 
 // 9. GenerateLegalDropMoves で二歩・行き所のない駒・打ち歩詰めが除外される
 type DropFilterPos = CreatePosition<
@@ -189,18 +189,18 @@ type DropFilterPos = CreatePosition<
 // 1筋は二歩、a段は行き所なし、5bは打ち歩詰めで除外される
 type LegalPawnDrops = GenerateLegalDropMoves<DropFilterPos>;
 type PseudoPawnDrops = GeneratePseudoLegalDropMoves<DropFilterPos>;
-type _DropExclNifu = ExpectFalse<
+type _DropExclNifu = Expect<IsFalse<
   { kind: "drop"; piece: "P"; to: "1d" } extends LegalPawnDrops ? true : false
->;
-type _DropExclImmobile = ExpectFalse<
+>>;
+type _DropExclImmobile = Expect<IsFalse<
   { kind: "drop"; piece: "P"; to: "2a" } extends LegalPawnDrops ? true : false
->;
-type _DropPseudoHasUchi = ExpectTrue<
+>>;
+type _DropPseudoHasUchi = Expect<IsTrue<
   { kind: "drop"; piece: "P"; to: "5b" } extends PseudoPawnDrops ? true : false
->;
-type _DropLegalExclUchi = ExpectFalse<
+>>;
+type _DropLegalExclUchi = Expect<IsFalse<
   { kind: "drop"; piece: "P"; to: "5b" } extends LegalPawnDrops ? true : false
->;
+>>;
 
 // 10. Union hands / never kind 境界テスト
 type UnionHandsPos = {
@@ -210,9 +210,9 @@ type UnionHandsPos = {
     | { b: NormalizeHand<{ G: 1 }>; w: NormalizeHand<{ P: 1 }> };
   turn: "b";
 };
-type _UnionHandsLegal = ExpectFalse<
+type _UnionHandsLegal = Expect<IsFalse<
   IsLegalMove<UnionHandsPos, { kind: "drop"; piece: "G"; to: "4b" }>
->;
-type _NeverKindLegal = ExpectFalse<
+>>;
+type _NeverKindLegal = Expect<IsFalse<
   IsLegalMove<PromoGenPos, { kind: never; from: "1b"; to: "1a"; promote: true }>
->;
+>>;

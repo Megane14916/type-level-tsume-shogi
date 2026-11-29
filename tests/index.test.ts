@@ -44,7 +44,13 @@ import type {
   UpdateBoard,
   ValidatePosition,
 } from "../src";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "./helpers";
+import type {
+  Equal,
+  Expect,
+  ExpectExtends,
+  IsFalse,
+  IsTrue,
+} from "./helpers";
 
 // Public barrel export smoke tests via src/index.ts
 type _PubMath = Expect<Equal<Add<2, 3>, 5>>;
@@ -56,7 +62,7 @@ type Initial = CreatePosition<
   { b: { G: 1 } },
   "b"
 >;
-type _PubValid = ExpectTrue<IsValidPosition<Initial>>;
+type _PubValid = Expect<IsTrue<IsValidPosition<Initial>>>;
 type _PubFilled = Expect<
   Equal<
     FillDefenderHand<Initial>["hands"]["w"],
@@ -73,56 +79,56 @@ type AfterDrop = SwitchTurn<
 type _PubMove = Expect<
   Equal<MovePiece<AfterDrop["board"], "4c", "3b", true>["3b"], "b+B">
 >;
-type _PubEq = ExpectTrue<PositionsEqual<AfterDrop, AfterDrop>>;
-type _PubValidate = ExpectTrue<ValidatePosition<AfterDrop>["valid"]>;
+type _PubEq = Expect<IsTrue<PositionsEqual<AfterDrop, AfterDrop>>>;
+type _PubValidate = Expect<IsTrue<ValidatePosition<AfterDrop>["valid"]>>;
 
 // Phase 2 public barrel export smoke tests
-type _PubLegal = ExpectTrue<
+type _PubLegal = Expect<IsTrue<
   IsLegalMove<Initial, { kind: "drop"; piece: "G"; to: "5b" }>
->;
+>>;
 type AfterMateDrop = ApplyMove<
   Initial,
   { kind: "drop"; piece: "G"; to: "5b" }
 >;
-type _PubCheck = ExpectTrue<IsInCheck<AfterMateDrop, "w">>;
+type _PubCheck = Expect<IsTrue<IsInCheck<AfterMateDrop, "w">>>;
 type _PubMateMoves = Expect<Equal<GenerateLegalMoves<AfterMateDrop>, never>>;
-type _PubNoMoves = ExpectFalse<HasLegalMoves<AfterMateDrop>>;
+type _PubNoMoves = Expect<IsFalse<HasLegalMoves<AfterMateDrop>>>;
 
 // Phase 3 public barrel export smoke tests
-type _PubAtk = ExpectTrue<
+type _PubAtk = Expect<IsTrue<
   { kind: "drop"; piece: "G"; to: "5b" } extends GenerateAttackMoves<Initial>
     ? true
     : false
->;
-type _PubAtkTuple = ExpectTrue<
-  GenerateAttackMovesTuple<Initial> extends readonly unknown[] ? true : false
->;
+>>;
+type _PubAtkTuple = Expect<IsTrue<
+  ExpectExtends<GenerateAttackMovesTuple<Initial>, readonly unknown[]>
+>>;
 type _PubDef = Expect<Equal<GenerateDefenseMoves<AfterMateDrop>, never>>;
 type _PubDefTuple = Expect<
   Equal<GenerateDefenseMovesTuple<AfterMateDrop>, []>
 >;
-type _PubCheckmate = ExpectTrue<IsCheckmate<AfterMateDrop>>;
-type _PubBudget = ExpectTrue<
+type _PubCheckmate = Expect<IsTrue<IsCheckmate<AfterMateDrop>>>;
+type _PubBudget = Expect<IsTrue<
   IsBudgetExhausted<ConsumeNode<CreateBudget<1>>>
->;
+>>;
 type _PubSolve = Expect<
   Equal<SolvePosition<Initial>["status"], "solved">
 >;
 
 // Phase 4 public barrel export smoke tests
-type _PubRep1 = ExpectTrue<HasPositionInHistory<Initial, readonly [Initial]>>;
-type _PubRep2 = ExpectTrue<
+type _PubRep1 = Expect<IsTrue<HasPositionInHistory<Initial, readonly [Initial]>>>;
+type _PubRep2 = Expect<IsTrue<
   IsPerpetualCheckRepetition<Initial, readonly [Initial]>
->;
-type _PubRep3 = ExpectFalse<
+>>;
+type _PubRep3 = Expect<IsFalse<
   IsFourfoldRepetition<Initial, readonly [Initial, Initial]>
->;
-type _PubUseless = ExpectFalse<
+>>;
+type _PubUseless = Expect<IsFalse<
   IsUselessDropInterposition<
     AfterMateDrop,
     { kind: "move"; from: "5a"; to: "4a"; promote: false }
   >
->;
+>>;
 type _PubFilterUseless = Expect<
   Equal<FilterUselessInterpositions<AfterMateDrop, []>, []>
 >;
@@ -131,9 +137,9 @@ type _PubFilterUseless = Expect<
 type _PubSFEN = Expect<
   Equal<ParseSFEN<"4k4/9/5B3/9/9/9/9/9/9 b G 1">, Initial>
 >;
-type _PubResolveOpt = ExpectTrue<
+type _PubResolveOpt = Expect<IsTrue<
   IsValidPositionResolveOptions<{ fillDefenderHand: true; mode: "tsume" }>
->;
+>>;
 type _PubResolvePos = Expect<
   Equal<
     ResolvePosition<"4k4/9/5B3/9/9/9/9/9/9 b G 1", { fillDefenderHand: true }>,
@@ -156,19 +162,18 @@ type _PubParseUSI = Expect<
   Equal<ParseUSIMove<"G*5b">, { kind: "drop"; piece: "G"; to: "5b" }>
 >;
 type _PubApplyMoves = Expect<Equal<ApplyMoves<Initial, ["G*5b"]>, AfterMateDrop>>;
-type _PubRender = ExpectTrue<
-  Render<"4k4/9/5B3/9/9/9/9/9/9 b G 1"> extends `${string}持ち駒：金\n手番：先手`
-    ? true
-    : false
->;
-type _PubRenderAfter = ExpectTrue<
-  RenderAfterMoves<
-    "4k4/9/5B3/9/9/9/9/9/9 b G 1",
-    ["G*5b"]
-  > extends `${string}持ち駒：なし\n手番：後手`
-    ? true
-    : false
->;
+type _PubRender = Expect<IsTrue<
+  ExpectExtends<
+    Render<"4k4/9/5B3/9/9/9/9/9/9 b G 1">,
+    `${string}持ち駒：金\n手番：先手`
+  >
+>>;
+type _PubRenderAfter = Expect<IsTrue<
+  ExpectExtends<
+    RenderAfterMoves<"4k4/9/5B3/9/9/9/9/9/9 b G 1", ["G*5b"]>,
+    `${string}持ち駒：なし\n手番：後手`
+  >
+>>;
 type _PubSolveSFEN = Expect<
   Equal<
     Solve<"4k4/9/5B3/9/9/9/9/9/9 b G 1"> extends {

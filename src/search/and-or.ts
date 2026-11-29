@@ -20,6 +20,7 @@ import type {
 import type { OrderAttackMoves, OrderDefenseMoves } from "./ordering";
 import type {
   DefenseVariation,
+  InternalErrorOutcome,
   MateSearchOutcome,
   SearchOutcome,
   SearchRulesMode,
@@ -28,7 +29,7 @@ import type {
 } from "./types";
 
 /**
- * 内部 AND/OR 探索におけるルートノード専用の探索結果（複数の最短初手・複数解答・変化手順を保持）。
+ * 内部 AND/OR 探索におけるルートノード専用の探索結果（複数の最短初手・複数解答・変化手順・内部エラーを保持）。
  */
 export type RootMateSearchOutcome = {
   kind: "mate";
@@ -107,11 +108,12 @@ type HasNoEffectiveDefenseAtLeaf<
   : false;
 
 /**
- * 攻め方（OR ノード）の子手ループ。
+ * 攻め方（OR ノード）の子手ループ（内部用・`src/index.ts` 非公開）。
  * - 長さ 1 の詰みを見つけた場合のみ無損失早期終了する。
  * - 長さ L (> 1) の詰み発見時は上限を `Sub<L, 2>` に狭めて残り兄弟手を検証し、最短手数を保証する。
+ * - 指し手の適用失敗や子ノードの内部エラーは `BestMate` や `no-mate` に変換せず、予算を保持したまま即座に伝播させる。
  */
-type AttackLoop<
+export type AttackLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
@@ -126,11 +128,10 @@ type AttackLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? // 候補手の適用失敗を黙って無視せず、RootAttackLoop と揃えて即座に未確定中断する
-        {
-          kind: "unknown";
-          reason: "node-limit";
-          remainingBudget: ZeroBudget;
+      ? {
+          kind: "internal-error";
+          reason: "move-application-failed";
+          remainingBudget: Budget;
         }
       : DefendNode<
             NextPos,
@@ -139,62 +140,95 @@ type AttackLoop<
             Rules,
             History
           > extends infer Res extends SearchOutcome
-        ? Res extends MateSearchOutcome
+        ? [Res] extends [never]
           ? {
-              kind: "mate";
-              length: Inc<Res["length"]>;
-              line: readonly [M, ...Res["line"]];
-              remainingBudget: Res["remainingBudget"];
-              remainingAttackerHand: Res["remainingAttackerHand"];
-            } extends infer Cand extends MateSearchOutcome
-            ? [Cand["length"]] extends [1]
-              ? Cand
-              : PickShorterMate<BestMate, Cand> extends infer NextBest extends MateSearchOutcome
-                ? Sub<NextBest["length"], 2> extends infer TighterPly extends number
-                  ? [TighterPly] extends [never]
-                    ? NextBest
-                    : AttackLoop<
-                        Pos,
-                        TighterPly,
-                        Res["remainingBudget"],
-                        Rules,
-                        History,
-                        Rest,
-                        NextBest,
-                        UnknownAcc
-                      >
-                  : NextBest
-                : never
-            : never
-          : Res extends { kind: "unknown"; reason: infer Reason extends UnknownReason }
-            ? [Reason] extends ["node-limit"]
+              kind: "internal-error";
+              reason: "unexpected-search-state";
+              remainingBudget: Budget;
+            }
+          : Res extends InternalErrorOutcome
+            ? Res
+            : Res extends MateSearchOutcome
               ? {
-                  kind: "unknown";
-                  reason: "node-limit";
-                  remainingBudget: ZeroBudget;
-                }
-              : AttackLoop<
-                  Pos,
-                  RemainingPly,
-                  Res["remainingBudget"],
-                  Rules,
-                  History,
-                  Rest,
-                  BestMate,
-                  MergeUnknownReason<UnknownAcc, Reason>
-                >
-            : AttackLoop<
-                Pos,
-                RemainingPly,
-                Res["remainingBudget"],
-                Rules,
-                History,
-                Rest,
-                BestMate,
-                UnknownAcc
-              >
-        : never
-    : never
+                  kind: "mate";
+                  length: Inc<Res["length"]>;
+                  line: readonly [M, ...Res["line"]];
+                  remainingBudget: Res["remainingBudget"];
+                  remainingAttackerHand: Res["remainingAttackerHand"];
+                } extends infer Cand extends MateSearchOutcome
+                ? [Cand["length"]] extends [1]
+                  ? Cand
+                  : PickShorterMate<BestMate, Cand> extends infer NextBest extends MateSearchOutcome
+                    ? Sub<NextBest["length"], 2> extends infer TighterPly extends number
+                      ? [TighterPly] extends [never]
+                        ? NextBest
+                        : AttackLoop<
+                            Pos,
+                            TighterPly,
+                            Res["remainingBudget"],
+                            Rules,
+                            History,
+                            Rest,
+                            NextBest,
+                            UnknownAcc
+                          >
+                      : NextBest
+                    : {
+                        kind: "internal-error";
+                        reason: "unexpected-search-state";
+                        remainingBudget: Res["remainingBudget"];
+                      }
+                : {
+                    kind: "internal-error";
+                    reason: "unexpected-search-state";
+                    remainingBudget: Res["remainingBudget"];
+                  }
+              : Res extends {
+                    kind: "unknown";
+                    reason: infer Reason extends UnknownReason;
+                  }
+                ? [Reason] extends ["node-limit"]
+                  ? {
+                      kind: "unknown";
+                      reason: "node-limit";
+                      remainingBudget: ZeroBudget;
+                    }
+                  : AttackLoop<
+                      Pos,
+                      RemainingPly,
+                      Res["remainingBudget"],
+                      Rules,
+                      History,
+                      Rest,
+                      BestMate,
+                      MergeUnknownReason<UnknownAcc, Reason>
+                    >
+                : Res extends { kind: "no-mate" }
+                  ? AttackLoop<
+                      Pos,
+                      RemainingPly,
+                      Res["remainingBudget"],
+                      Rules,
+                      History,
+                      Rest,
+                      BestMate,
+                      UnknownAcc
+                    >
+                  : {
+                      kind: "internal-error";
+                      reason: "unexpected-search-state";
+                      remainingBudget: Budget;
+                    }
+        : {
+            kind: "internal-error";
+            reason: "unexpected-search-state";
+            remainingBudget: Budget;
+          }
+    : {
+        kind: "internal-error";
+        reason: "move-application-failed";
+        remainingBudget: Budget;
+      }
   : [BestMate] extends [never]
     ? [UnknownAcc] extends [never]
       ? { kind: "no-mate"; remainingBudget: Budget }
@@ -243,13 +277,22 @@ export type AttackNode<
                 readonly [Pos, ...History],
                 Moves
               >
-        : { kind: "no-mate"; remainingBudget: NextBudget }
-      : never;
+        : {
+            kind: "internal-error";
+            reason: "unexpected-search-state";
+            remainingBudget: NextBudget;
+          }
+      : {
+          kind: "internal-error";
+          reason: "unexpected-search-state";
+          remainingBudget: Budget;
+        };
 
 /**
- * 玉方（AND ノード）の応手ループ。
+ * 玉方（AND ノード）の応手ループ（内部用・`src/index.ts` 非公開）。
+ * 指し手の適用失敗や子ノードの内部エラーは `no-mate` / `mate` に変換せず即座に伝播させる。
  */
-type DefendLoop<
+export type DefendLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
@@ -264,8 +307,11 @@ type DefendLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? // 玉方の合法応手の適用に失敗した場合、その応手を無視して詰みと誤判定することを絶対に防ぐ
-        { kind: "no-mate"; remainingBudget: Budget }
+      ? {
+          kind: "internal-error";
+          reason: "move-application-failed";
+          remainingBudget: Budget;
+        }
       : AttackNode<
             NextPos,
             Dec<RemainingPly>,
@@ -273,47 +319,74 @@ type DefendLoop<
             Rules,
             History
           > extends infer Res extends SearchOutcome
-        ? Res extends { kind: "no-mate" }
-          ? { kind: "no-mate"; remainingBudget: Res["remainingBudget"] }
-          : Res extends { kind: "unknown"; reason: infer Reason extends UnknownReason }
-            ? [Reason] extends ["node-limit"]
-              ? {
-                  kind: "unknown";
-                  reason: "node-limit";
-                  remainingBudget: ZeroBudget;
-                }
-              : DefendLoop<
-                  Pos,
-                  RemainingPly,
-                  Res["remainingBudget"],
-                  Rules,
-                  History,
-                  Rest,
-                  WorstMate,
-                  MergeUnknownReason<UnknownAcc, Reason>
-                >
-            : Res extends MateSearchOutcome
-              ? {
-                  kind: "mate";
-                  length: Inc<Res["length"]>;
-                  line: readonly [M, ...Res["line"]];
-                  remainingBudget: Res["remainingBudget"];
-                  remainingAttackerHand: Res["remainingAttackerHand"];
-                } extends infer Cand extends MateSearchOutcome
-                ? DefendLoop<
-                    Pos,
-                    RemainingPly,
-                    Res["remainingBudget"],
-                    Rules,
-                    History,
-                    Rest,
-                    PickLongerMate<WorstMate, Cand>,
-                    UnknownAcc
-                  >
-                : never
-              : never
-        : never
-    : never
+        ? [Res] extends [never]
+          ? {
+              kind: "internal-error";
+              reason: "unexpected-search-state";
+              remainingBudget: Budget;
+            }
+          : Res extends InternalErrorOutcome
+            ? Res
+            : Res extends { kind: "no-mate" }
+              ? { kind: "no-mate"; remainingBudget: Res["remainingBudget"] }
+              : Res extends {
+                    kind: "unknown";
+                    reason: infer Reason extends UnknownReason;
+                  }
+                ? [Reason] extends ["node-limit"]
+                  ? {
+                      kind: "unknown";
+                      reason: "node-limit";
+                      remainingBudget: ZeroBudget;
+                    }
+                  : DefendLoop<
+                      Pos,
+                      RemainingPly,
+                      Res["remainingBudget"],
+                      Rules,
+                      History,
+                      Rest,
+                      WorstMate,
+                      MergeUnknownReason<UnknownAcc, Reason>
+                    >
+                : Res extends MateSearchOutcome
+                  ? {
+                      kind: "mate";
+                      length: Inc<Res["length"]>;
+                      line: readonly [M, ...Res["line"]];
+                      remainingBudget: Res["remainingBudget"];
+                      remainingAttackerHand: Res["remainingAttackerHand"];
+                    } extends infer Cand extends MateSearchOutcome
+                    ? DefendLoop<
+                        Pos,
+                        RemainingPly,
+                        Res["remainingBudget"],
+                        Rules,
+                        History,
+                        Rest,
+                        PickLongerMate<WorstMate, Cand>,
+                        UnknownAcc
+                      >
+                    : {
+                        kind: "internal-error";
+                        reason: "unexpected-search-state";
+                        remainingBudget: Res["remainingBudget"];
+                      }
+                  : {
+                      kind: "internal-error";
+                      reason: "unexpected-search-state";
+                      remainingBudget: Budget;
+                    }
+        : {
+            kind: "internal-error";
+            reason: "unexpected-search-state";
+            remainingBudget: Budget;
+          }
+    : {
+        kind: "internal-error";
+        reason: "move-application-failed";
+        remainingBudget: Budget;
+      }
   : [UnknownAcc] extends [never]
     ? [WorstMate] extends [never]
       ? { kind: "no-mate"; remainingBudget: Budget }
@@ -375,19 +448,27 @@ export type DefendNode<
                 remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
               }
             : DefendLoop<Pos, RemainingPly, NextBudget, Rules, History, Replies>
-          : never
-      : never;
+          : {
+              kind: "internal-error";
+              reason: "unexpected-search-state";
+              remainingBudget: NextBudget;
+            }
+      : {
+          kind: "internal-error";
+          reason: "unexpected-search-state";
+          remainingBudget: Budget;
+        };
 
 type RootDefendOutcome =
   | (MateSearchOutcome & { variations: readonly DefenseVariation[] })
   | Exclude<SearchOutcome, MateSearchOutcome>;
 
 /**
- * ルート直下の玉方（AND ノード）ループ。
+ * ルート直下の玉方（AND ノード）ループ（内部用・`src/index.ts` 非公開）。
  * `IncludeVariations = true` のときは 1 パスで各応手の変化手順を同時に収集し、
- * 二重探索による `maxNodes` 予算超過や `node-limit` サイレント欠落を防ぐ。
+ * 指し手適用失敗・内部エラーは予算を保持したまま即座に伝播させる。
  */
-type RootDefendLoop<
+export type RootDefendLoop<
   Pos extends Position,
   FirstMove extends Move,
   RemainingPly extends number,
@@ -404,8 +485,11 @@ type RootDefendLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? // 玉方の合法応手の適用に失敗した場合、その応手を無視して詰みと誤判定することを絶対に防ぐ
-        { kind: "no-mate"; remainingBudget: Budget }
+      ? {
+          kind: "internal-error";
+          reason: "move-application-failed";
+          remainingBudget: Budget;
+        }
       : AttackNode<
             NextPos,
             Dec<RemainingPly>,
@@ -413,59 +497,86 @@ type RootDefendLoop<
             Rules,
             History
           > extends infer Res extends SearchOutcome
-        ? Res extends { kind: "no-mate" }
-          ? { kind: "no-mate"; remainingBudget: Res["remainingBudget"] }
-          : Res extends { kind: "unknown"; reason: infer Reason extends UnknownReason }
-            ? [Reason] extends ["node-limit"]
-              ? {
-                  kind: "unknown";
-                  reason: "node-limit";
-                  remainingBudget: ZeroBudget;
-                }
-              : RootDefendLoop<
-                  Pos,
-                  FirstMove,
-                  RemainingPly,
-                  Res["remainingBudget"],
-                  Rules,
-                  History,
-                  Rest,
-                  WorstMate,
-                  Variations,
-                  MergeUnknownReason<UnknownAcc, Reason>
-                >
-            : Res extends MateSearchOutcome
-              ? {
-                  kind: "mate";
-                  length: Inc<Res["length"]>;
-                  line: readonly [M, ...Res["line"]];
-                  remainingBudget: Res["remainingBudget"];
-                  remainingAttackerHand: Res["remainingAttackerHand"];
-                } extends infer Cand extends MateSearchOutcome
-                ? RootDefendLoop<
-                    Pos,
-                    FirstMove,
-                    RemainingPly,
-                    Res["remainingBudget"],
-                    Rules,
-                    History,
-                    Rest,
-                    PickLongerMate<WorstMate, Cand>,
-                    readonly [
-                      ...Variations,
-                      {
-                        reply: M;
-                        mateIn: Inc<Cand["length"]>;
-                        line: readonly [FirstMove, M, ...Res["line"]];
-                        remainingAttackerHand: Res["remainingAttackerHand"];
-                      },
-                    ],
-                    UnknownAcc
-                  >
-                : never
-              : never
-        : never
-    : never
+        ? [Res] extends [never]
+          ? {
+              kind: "internal-error";
+              reason: "unexpected-search-state";
+              remainingBudget: Budget;
+            }
+          : Res extends InternalErrorOutcome
+            ? Res
+            : Res extends { kind: "no-mate" }
+              ? { kind: "no-mate"; remainingBudget: Res["remainingBudget"] }
+              : Res extends {
+                    kind: "unknown";
+                    reason: infer Reason extends UnknownReason;
+                  }
+                ? [Reason] extends ["node-limit"]
+                  ? {
+                      kind: "unknown";
+                      reason: "node-limit";
+                      remainingBudget: ZeroBudget;
+                    }
+                  : RootDefendLoop<
+                      Pos,
+                      FirstMove,
+                      RemainingPly,
+                      Res["remainingBudget"],
+                      Rules,
+                      History,
+                      Rest,
+                      WorstMate,
+                      Variations,
+                      MergeUnknownReason<UnknownAcc, Reason>
+                    >
+                : Res extends MateSearchOutcome
+                  ? {
+                      kind: "mate";
+                      length: Inc<Res["length"]>;
+                      line: readonly [M, ...Res["line"]];
+                      remainingBudget: Res["remainingBudget"];
+                      remainingAttackerHand: Res["remainingAttackerHand"];
+                    } extends infer Cand extends MateSearchOutcome
+                    ? RootDefendLoop<
+                        Pos,
+                        FirstMove,
+                        RemainingPly,
+                        Res["remainingBudget"],
+                        Rules,
+                        History,
+                        Rest,
+                        PickLongerMate<WorstMate, Cand>,
+                        readonly [
+                          ...Variations,
+                          {
+                            reply: M;
+                            mateIn: Inc<Cand["length"]>;
+                            line: readonly [FirstMove, M, ...Res["line"]];
+                            remainingAttackerHand: Res["remainingAttackerHand"];
+                          },
+                        ],
+                        UnknownAcc
+                      >
+                    : {
+                        kind: "internal-error";
+                        reason: "unexpected-search-state";
+                        remainingBudget: Res["remainingBudget"];
+                      }
+                  : {
+                      kind: "internal-error";
+                      reason: "unexpected-search-state";
+                      remainingBudget: Budget;
+                    }
+        : {
+            kind: "internal-error";
+            reason: "unexpected-search-state";
+            remainingBudget: Budget;
+          }
+    : {
+        kind: "internal-error";
+        reason: "move-application-failed";
+        remainingBudget: Budget;
+      }
   : [UnknownAcc] extends [never]
     ? [WorstMate] extends [never]
       ? { kind: "no-mate"; remainingBudget: Budget }
@@ -489,17 +600,27 @@ type RootDefendNode<
   IncludeVariations extends boolean,
 > = [IncludeVariations] extends [false]
   ? DefendNode<Pos, RemainingPly, Budget, Rules, History> extends infer Res extends SearchOutcome
-    ? Res extends MateSearchOutcome
+    ? [Res] extends [never]
       ? {
-          kind: "mate";
-          length: Res["length"];
-          line: Res["line"];
-          variations: readonly [];
-          remainingBudget: Res["remainingBudget"];
-          remainingAttackerHand: Res["remainingAttackerHand"];
+          kind: "internal-error";
+          reason: "unexpected-search-state";
+          remainingBudget: Budget;
         }
-      : Res
-    : never
+      : Res extends MateSearchOutcome
+        ? {
+            kind: "mate";
+            length: Res["length"];
+            line: Res["line"];
+            variations: readonly [];
+            remainingBudget: Res["remainingBudget"];
+            remainingAttackerHand: Res["remainingAttackerHand"];
+          }
+        : Res
+    : {
+        kind: "internal-error";
+        reason: "unexpected-search-state";
+        remainingBudget: Budget;
+      }
   : IsInCheckUnchecked<Pos["board"], Pos["turn"]> extends false
     ? { kind: "no-mate"; remainingBudget: Budget }
     : IsBudgetExhausted<Budget> extends true
@@ -546,8 +667,16 @@ type RootDefendNode<
                   History,
                   Replies
                 >
-            : never
-        : never;
+            : {
+                kind: "internal-error";
+                reason: "unexpected-search-state";
+                remainingBudget: NextBudget;
+              }
+        : {
+            kind: "internal-error";
+            reason: "unexpected-search-state";
+            remainingBudget: Budget;
+          };
 
 type BuildSolutionEntry<
   FirstMove extends Move,
@@ -561,10 +690,12 @@ type BuildSolutionEntry<
 };
 
 /**
- * ルート攻め方ノードのループ。
+ * ルート攻め方ノードのループ（内部用・`src/index.ts` 非公開）。
  * すべての候補手を評価し、最短詰み手数となる初手・解答・代表初手の変化手順を単一予算内で収集する。
+ * 指し手の適用失敗または子ノードの内部エラーが発生した場合は、`BestMate` 発見後であっても
+ * 無視せず即座に内部エラーを伝播させる。
  */
-type RootAttackLoop<
+export type RootAttackLoop<
   Pos extends Position,
   RemainingPly extends number,
   Budget extends NodeBudget,
@@ -583,11 +714,10 @@ type RootAttackLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? // ルート候補手の適用失敗を黙って no-mate 側へ無視せず、未確定として安全側に倒す
-        {
-          kind: "unknown";
-          reason: "node-limit";
-          remainingBudget: ZeroBudget;
+      ? {
+          kind: "internal-error";
+          reason: "move-application-failed";
+          remainingBudget: Budget;
         }
       : RootDefendNode<
             NextPos,
@@ -598,48 +728,99 @@ type RootAttackLoop<
             History,
             IncludeVariations
           > extends infer Res extends RootDefendOutcome
-        ? Res extends MateSearchOutcome & {
-            variations: infer Vars extends readonly DefenseVariation[];
-          }
+        ? [Res] extends [never]
           ? {
-              kind: "mate";
-              length: Inc<Res["length"]>;
-              line: readonly [M, ...Res["line"]];
-              remainingBudget: Res["remainingBudget"];
-              remainingAttackerHand: Res["remainingAttackerHand"];
-            } extends infer Cand extends MateSearchOutcome
-            ? [BestMate] extends [never]
-              ? RootAttackLoop<
-                  Pos,
-                  Cand["length"],
-                  Res["remainingBudget"],
-                  Rules,
-                  IncludeVariations,
-                  History,
-                  Rest,
-                  Cand,
-                  Vars,
-                  readonly [M],
-                  readonly [BuildSolutionEntry<M, Cand>],
-                  UnknownAcc
-                >
-              : Lt<Cand["length"], BestMate["length"]> extends true
-                ? RootAttackLoop<
-                    Pos,
-                    Cand["length"],
-                    Res["remainingBudget"],
-                    Rules,
-                    IncludeVariations,
-                    History,
-                    Rest,
-                    Cand,
-                    Vars,
-                    readonly [M],
-                    readonly [BuildSolutionEntry<M, Cand>],
-                    UnknownAcc
-                  >
-                : [Cand["length"]] extends [BestMate["length"]]
+              kind: "internal-error";
+              reason: "unexpected-search-state";
+              remainingBudget: Budget;
+            }
+          : Res extends InternalErrorOutcome
+            ? Res
+            : Res extends MateSearchOutcome & {
+                  variations: infer Vars extends readonly DefenseVariation[];
+                }
+              ? {
+                  kind: "mate";
+                  length: Inc<Res["length"]>;
+                  line: readonly [M, ...Res["line"]];
+                  remainingBudget: Res["remainingBudget"];
+                  remainingAttackerHand: Res["remainingAttackerHand"];
+                } extends infer Cand extends MateSearchOutcome
+                ? [BestMate] extends [never]
                   ? RootAttackLoop<
+                      Pos,
+                      Cand["length"],
+                      Res["remainingBudget"],
+                      Rules,
+                      IncludeVariations,
+                      History,
+                      Rest,
+                      Cand,
+                      Vars,
+                      readonly [M],
+                      readonly [BuildSolutionEntry<M, Cand>],
+                      UnknownAcc
+                    >
+                  : Lt<Cand["length"], BestMate["length"]> extends true
+                    ? RootAttackLoop<
+                        Pos,
+                        Cand["length"],
+                        Res["remainingBudget"],
+                        Rules,
+                        IncludeVariations,
+                        History,
+                        Rest,
+                        Cand,
+                        Vars,
+                        readonly [M],
+                        readonly [BuildSolutionEntry<M, Cand>],
+                        UnknownAcc
+                      >
+                    : [Cand["length"]] extends [BestMate["length"]]
+                      ? RootAttackLoop<
+                          Pos,
+                          RemainingPly,
+                          Res["remainingBudget"],
+                          Rules,
+                          IncludeVariations,
+                          History,
+                          Rest,
+                          BestMate,
+                          BestVariations,
+                          readonly [...FirstMoves, M],
+                          readonly [...Solutions, BuildSolutionEntry<M, Cand>],
+                          UnknownAcc
+                        >
+                      : RootAttackLoop<
+                          Pos,
+                          RemainingPly,
+                          Res["remainingBudget"],
+                          Rules,
+                          IncludeVariations,
+                          History,
+                          Rest,
+                          BestMate,
+                          BestVariations,
+                          FirstMoves,
+                          Solutions,
+                          UnknownAcc
+                        >
+                : {
+                    kind: "internal-error";
+                    reason: "unexpected-search-state";
+                    remainingBudget: Res["remainingBudget"];
+                  }
+              : Res extends {
+                    kind: "unknown";
+                    reason: infer Reason extends UnknownReason;
+                  }
+                ? [Reason] extends ["node-limit"]
+                  ? {
+                      kind: "unknown";
+                      reason: "node-limit";
+                      remainingBudget: ZeroBudget;
+                    }
+                  : RootAttackLoop<
                       Pos,
                       RemainingPly,
                       Res["remainingBudget"],
@@ -649,11 +830,12 @@ type RootAttackLoop<
                       Rest,
                       BestMate,
                       BestVariations,
-                      readonly [...FirstMoves, M],
-                      readonly [...Solutions, BuildSolutionEntry<M, Cand>],
-                      UnknownAcc
+                      FirstMoves,
+                      Solutions,
+                      MergeUnknownReason<UnknownAcc, Reason>
                     >
-                  : RootAttackLoop<
+                : Res extends { kind: "no-mate" }
+                  ? RootAttackLoop<
                       Pos,
                       RemainingPly,
                       Res["remainingBudget"],
@@ -667,44 +849,21 @@ type RootAttackLoop<
                       Solutions,
                       UnknownAcc
                     >
-            : never
-          : Res extends { kind: "unknown"; reason: infer Reason extends UnknownReason }
-            ? [Reason] extends ["node-limit"]
-              ? {
-                  kind: "unknown";
-                  reason: "node-limit";
-                  remainingBudget: ZeroBudget;
-                }
-              : RootAttackLoop<
-                  Pos,
-                  RemainingPly,
-                  Res["remainingBudget"],
-                  Rules,
-                  IncludeVariations,
-                  History,
-                  Rest,
-                  BestMate,
-                  BestVariations,
-                  FirstMoves,
-                  Solutions,
-                  MergeUnknownReason<UnknownAcc, Reason>
-                >
-            : RootAttackLoop<
-                Pos,
-                RemainingPly,
-                Res["remainingBudget"],
-                Rules,
-                IncludeVariations,
-                History,
-                Rest,
-                BestMate,
-                BestVariations,
-                FirstMoves,
-                Solutions,
-                UnknownAcc
-              >
-        : never
-    : never
+                  : {
+                      kind: "internal-error";
+                      reason: "unexpected-search-state";
+                      remainingBudget: Budget;
+                    }
+        : {
+            kind: "internal-error";
+            reason: "unexpected-search-state";
+            remainingBudget: Budget;
+          }
+    : {
+        kind: "internal-error";
+        reason: "move-application-failed";
+        remainingBudget: Budget;
+      }
   : [BestMate] extends [never]
     ? [UnknownAcc] extends [never]
       ? { kind: "no-mate"; remainingBudget: Budget }
@@ -753,5 +912,13 @@ export type SearchAtDepth<
               readonly [Pos],
               Moves
             >
-      : { kind: "no-mate"; remainingBudget: NextBudget }
-    : never;
+      : {
+          kind: "internal-error";
+          reason: "unexpected-search-state";
+          remainingBudget: NextBudget;
+        }
+    : {
+        kind: "internal-error";
+        reason: "unexpected-search-state";
+        remainingBudget: Budget;
+      };

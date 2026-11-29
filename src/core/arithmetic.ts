@@ -194,6 +194,8 @@ type SubDigitWithBorrow = {
   "9": { "0": readonly ["8", 0]; "1": readonly ["7", 0]; "2": readonly ["6", 0]; "3": readonly ["5", 0]; "4": readonly ["4", 0]; "5": readonly ["3", 0]; "6": readonly ["2", 0]; "7": readonly ["1", 0]; "8": readonly ["0", 0]; "9": readonly ["9", 1] };
 };
 
+type MaxSafeIntegerString = "9007199254740991";
+
 type ReverseStr<
   S extends string,
   Acc extends string = "",
@@ -207,8 +209,22 @@ type TrimLeadingZerosStr<S extends string> = S extends `0${infer Rest}`
     : TrimLeadingZerosStr<Rest>
   : S;
 
+/**
+ * 10進整数文字列を安全な非負整数リテラル型（0〜9007199254740991）へ変換する。
+ * 安全範囲超過・広い number へのフォールバック・精度喪失（文字列表現の不一致）はすべて never で拒否する。
+ */
 type ParseDecimalInt<S extends string> =
-  TrimLeadingZerosStr<S> extends `${infer N extends number}` ? N : never;
+  TrimLeadingZerosStr<S> extends infer Norm extends string
+    ? CompareDecimalStrings<Norm, MaxSafeIntegerString> extends -1 | 0
+      ? Norm extends `${infer N extends number}`
+        ? number extends N
+          ? never
+          : `${N}` extends Norm
+            ? N
+            : never
+        : never
+      : never
+    : never;
 
 type CompareDecimalStrings<
   A extends string,
@@ -287,8 +303,9 @@ type SubRevStr<
   : Acc;
 
 /**
- * 具体的な単一の非負整数リテラル型であるかを判定する。
- * Union・負数・小数・指数表記・広い number・never は false。
+ * 具体的な単一の安全な非負整数リテラル型（0〜9007199254740991）であるかを判定する。
+ * 0〜40 は O(1) 高速パスで判定し、それ以外は 10進文字列比較で安全範囲内かを検証する。
+ * Union・負数・小数・指数表記・安全範囲外（> 9007199254740991）・広い number・never は false。
  */
 export type IsNonNegativeInteger<N extends number> = [N] extends [never]
   ? false
@@ -296,13 +313,17 @@ export type IsNonNegativeInteger<N extends number> = [N] extends [never]
     ? false
     : IsUnion<N> extends true
       ? false
-      : `${N}` extends
-            | `-${string}`
-            | `${string}.${string}`
-            | `${string}e${string}`
-            | `${string}E${string}`
-        ? false
-        : true;
+      : N extends keyof IncTable
+        ? true
+        : `${N}` extends
+              | `-${string}`
+              | `${string}.${string}`
+              | `${string}e${string}`
+              | `${string}E${string}`
+          ? false
+          : CompareDecimalStrings<`${N}`, MaxSafeIntegerString> extends -1 | 0
+            ? true
+            : false;
 
 /**
  * 0 であるかを判定する。

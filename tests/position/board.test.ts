@@ -13,7 +13,7 @@ import type {
   PutPiece,
   RemovePiece,
 } from "../../src/position/board";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 type SampleBoard = {
   "5a": "wK";
@@ -26,12 +26,12 @@ type _Get2 = Expect<Equal<GetPiece<SampleBoard, "4c">, "bB">>;
 type _Get3 = Expect<Equal<GetPiece<SampleBoard, "5b">, undefined>>;
 type _Get4 = Expect<Equal<GetPiece<EmptyBoard, "5a">, undefined>>;
 
-type _Emp1 = ExpectTrue<IsEmptySquare<SampleBoard, "5b">>;
-type _Emp2 = ExpectFalse<IsEmptySquare<SampleBoard, "5a">>;
-type _Emp3 = ExpectFalse<IsEmptySquare<SampleBoard, never>>;
-type _Occ1 = ExpectTrue<IsOccupiedSquare<SampleBoard, "4c">>;
-type _Occ2 = ExpectFalse<IsOccupiedSquare<SampleBoard, "9i">>;
-type _Occ3 = ExpectFalse<IsOccupiedSquare<SampleBoard, never>>;
+type _Emp1 = Expect<IsTrue<IsEmptySquare<SampleBoard, "5b">>>;
+type _Emp2 = Expect<IsFalse<IsEmptySquare<SampleBoard, "5a">>>;
+type _Emp3 = Expect<IsFalse<IsEmptySquare<SampleBoard, never>>>;
+type _Occ1 = Expect<IsTrue<IsOccupiedSquare<SampleBoard, "4c">>>;
+type _Occ2 = Expect<IsFalse<IsOccupiedSquare<SampleBoard, "9i">>>;
+type _Occ3 = Expect<IsFalse<IsOccupiedSquare<SampleBoard, never>>>;
 
 // NormalizeBoard (intersection flattening + undefined removal)
 type DirtyBoard = { "5a": "wK" } & { "4c": "bB"; "5b"?: undefined };
@@ -96,16 +96,16 @@ type UnionBoardMutual =
   | { "5a": "wK" }
   | { "5a": "wK"; "1a"?: "bP" };
 
-type _VBI_Ok1 = ExpectTrue<IsValidBoardInput<SampleBoard>>;
-type _VBI_Ok2 = ExpectTrue<IsValidBoardInput<DirtyBoard>>;
-type _VBI_Ok3 = ExpectTrue<IsValidBoardInput<{ "5a": "wK"; "5b": undefined }>>;
-type _VBI_Err1 = ExpectFalse<IsValidBoardInput<OptPieceBoard>>;
-type _VBI_Err2 = ExpectFalse<IsValidBoardInput<NeverValBoard>>;
-type _VBI_Err3 = ExpectFalse<IsValidBoardInput<InvalidKeyBoard>>;
-type _VBI_Err4 = ExpectFalse<IsValidBoardInput<ConflictingIntersectionBoard>>;
-type _VBI_Err5 = ExpectFalse<IsValidBoardInput<UnionBoardDisjoint>>;
-type _VBI_Err6 = ExpectFalse<IsValidBoardInput<UnionBoardSubsumption>>;
-type _VBI_Err7 = ExpectFalse<IsValidBoardInput<UnionBoardMutual>>;
+type _VBI_Ok1 = Expect<IsTrue<IsValidBoardInput<SampleBoard>>>;
+type _VBI_Ok2 = Expect<IsTrue<IsValidBoardInput<DirtyBoard>>>;
+type _VBI_Ok3 = Expect<IsTrue<IsValidBoardInput<{ "5a": "wK"; "5b": undefined }>>>;
+type _VBI_Err1 = Expect<IsFalse<IsValidBoardInput<OptPieceBoard>>>;
+type _VBI_Err2 = Expect<IsFalse<IsValidBoardInput<NeverValBoard>>>;
+type _VBI_Err3 = Expect<IsFalse<IsValidBoardInput<InvalidKeyBoard>>>;
+type _VBI_Err4 = Expect<IsFalse<IsValidBoardInput<ConflictingIntersectionBoard>>>;
+type _VBI_Err5 = Expect<IsFalse<IsValidBoardInput<UnionBoardDisjoint>>>;
+type _VBI_Err6 = Expect<IsFalse<IsValidBoardInput<UnionBoardSubsumption>>>;
+type _VBI_Err7 = Expect<IsFalse<IsValidBoardInput<UnionBoardMutual>>>;
 
 // NormalizeBoard must never mask invalid inputs into valid boards
 type _NormErr1 = Expect<Equal<NormalizeBoard<OptPieceBoard>, never>>;
@@ -128,8 +128,8 @@ type _RemReadonly = Expect<
 
 // Single-board operations reject union boards cleanly
 type _UnionGet = Expect<Equal<GetPiece<UnionBoardDisjoint, "5a">, never>>;
-type _UnionEmpty = ExpectFalse<IsEmptySquare<UnionBoardDisjoint, "1a">>;
-type _UnionOcc = ExpectFalse<IsOccupiedSquare<UnionBoardDisjoint, "5a">>;
+type _UnionEmpty = Expect<IsFalse<IsEmptySquare<UnionBoardDisjoint, "1a">>>;
+type _UnionOcc = Expect<IsFalse<IsOccupiedSquare<UnionBoardDisjoint, "5a">>>;
 type _UnionPut = Expect<Equal<PutPiece<UnionBoardDisjoint, "3c", "bG">, never>>;
 type _UnionRem = Expect<Equal<RemovePiece<UnionBoardDisjoint, "5a">, never>>;
 type _UnionMov = Expect<Equal<MovePiece<UnionBoardDisjoint, "5a", "5b">, never>>;

@@ -259,30 +259,13 @@ type ConvertVariationsToUSI<
     : never
   : Acc;
 
-type FormatSolveResultToUSI<Res> = Res extends {
-  status: "solved";
-  mateIn: infer M extends number;
-  solution: infer Sol extends readonly Move[];
-  firstMoves: infer First extends readonly Move[];
-  remainingAttackerHand: infer RemHand extends Hand;
-  hasExtraPieces: infer Extra extends boolean;
-  hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
-  hasMultipleSolutions: infer Multi extends boolean;
-  solutions: infer Sols extends readonly SolutionEntry[];
-  variations: infer Vars extends readonly DefenseVariation[];
-}
-  ? {
-      status: "solved";
-      mateIn: M;
-      solution: MovesToUSI<Sol>;
-      firstMoves: MovesToUSI<First>;
-      remainingAttackerHand: RemHand;
-      hasExtraPieces: Extra;
-      hasMultipleShortestFirstMoves: MultiFirst;
-      hasMultipleSolutions: Multi;
-      solutions: ConvertSolutionEntriesToUSI<Sols>;
-      variations: ConvertVariationsToUSI<Vars>;
-    }
+/**
+ * 内部探索結果（`SolvePositionResult` 相当）を USI 形式の `SolveResult` へ変換する内部ヘルパー
+ * （`src/index.ts` 非公開）。`internal-error`・`no-mate`・`depth-limit`・`node-limit`・
+ * `invalid-position` をそのまま伝播させ、USI 変換が予期せず `never` になった場合は `internal-error` とする。
+ */
+export type FormatSolveResultToUSI<Res> = [Res] extends [never]
+  ? { status: "internal-error"; reason: "unexpected-search-state" }
   : Res extends {
         status: "solved";
         mateIn: infer M extends number;
@@ -292,18 +275,75 @@ type FormatSolveResultToUSI<Res> = Res extends {
         hasExtraPieces: infer Extra extends boolean;
         hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
         hasMultipleSolutions: infer Multi extends boolean;
+        solutions: infer Sols extends readonly SolutionEntry[];
+        variations: infer Vars extends readonly DefenseVariation[];
       }
-    ? {
-        status: "solved";
-        mateIn: M;
-        solution: MovesToUSI<Sol>;
-        firstMoves: MovesToUSI<First>;
-        remainingAttackerHand: RemHand;
-        hasExtraPieces: Extra;
-        hasMultipleShortestFirstMoves: MultiFirst;
-        hasMultipleSolutions: Multi;
-      }
-    : Res;
+    ? MovesToUSI<Sol> extends infer USISol extends readonly USIMove[]
+      ? [USISol] extends [never]
+        ? { status: "internal-error"; reason: "unexpected-search-state" }
+        : MovesToUSI<First> extends infer USIFirst extends readonly USIMove[]
+          ? [USIFirst] extends [never]
+            ? { status: "internal-error"; reason: "unexpected-search-state" }
+            : ConvertSolutionEntriesToUSI<Sols> extends infer USISols extends readonly USISolutionEntry[]
+              ? [USISols] extends [never]
+                ? {
+                    status: "internal-error";
+                    reason: "unexpected-search-state";
+                  }
+                : ConvertVariationsToUSI<Vars> extends infer USIVars extends readonly USIDefenseVariation[]
+                  ? [USIVars] extends [never]
+                    ? {
+                        status: "internal-error";
+                        reason: "unexpected-search-state";
+                      }
+                    : {
+                        status: "solved";
+                        mateIn: M;
+                        solution: USISol;
+                        firstMoves: USIFirst;
+                        remainingAttackerHand: RemHand;
+                        hasExtraPieces: Extra;
+                        hasMultipleShortestFirstMoves: MultiFirst;
+                        hasMultipleSolutions: Multi;
+                        solutions: USISols;
+                        variations: USIVars;
+                      }
+                  : {
+                      status: "internal-error";
+                      reason: "unexpected-search-state";
+                    }
+              : { status: "internal-error"; reason: "unexpected-search-state" }
+          : { status: "internal-error"; reason: "unexpected-search-state" }
+      : { status: "internal-error"; reason: "unexpected-search-state" }
+    : Res extends {
+          status: "solved";
+          mateIn: infer M extends number;
+          solution: infer Sol extends readonly Move[];
+          firstMoves: infer First extends readonly Move[];
+          remainingAttackerHand: infer RemHand extends Hand;
+          hasExtraPieces: infer Extra extends boolean;
+          hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
+          hasMultipleSolutions: infer Multi extends boolean;
+        }
+      ? MovesToUSI<Sol> extends infer USISol extends readonly USIMove[]
+        ? [USISol] extends [never]
+          ? { status: "internal-error"; reason: "unexpected-search-state" }
+          : MovesToUSI<First> extends infer USIFirst extends readonly USIMove[]
+            ? [USIFirst] extends [never]
+              ? { status: "internal-error"; reason: "unexpected-search-state" }
+              : {
+                  status: "solved";
+                  mateIn: M;
+                  solution: USISol;
+                  firstMoves: USIFirst;
+                  remainingAttackerHand: RemHand;
+                  hasExtraPieces: Extra;
+                  hasMultipleShortestFirstMoves: MultiFirst;
+                  hasMultipleSolutions: Multi;
+                }
+            : { status: "internal-error"; reason: "unexpected-search-state" }
+        : { status: "internal-error"; reason: "unexpected-search-state" }
+      : Res;
 
 /**
  * 公開トップレベル API: SFEN 文字列（または `Position`）を受け取り、

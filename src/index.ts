@@ -134,6 +134,7 @@ export type {
 } from "./search/budget";
 export type {
   DefenseVariation,
+  InternalErrorReason,
   SearchOptions,
   SearchRulesMode,
   SearchStatus,

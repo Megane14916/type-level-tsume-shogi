@@ -17,7 +17,7 @@ import type {
   TupleOf,
   Unshift,
 } from "../../src/core/tuple";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // TupleOf
 type _Tof1 = Expect<Equal<TupleOf<0>, []>>;
@@ -32,9 +32,9 @@ type _Tof8 = Expect<Equal<TupleOf<-1 | 2>, never>>;
 // Length & IsEmpty
 type _Len1 = Expect<Equal<Length<[]>, 0>>;
 type _Len2 = Expect<Equal<Length<[1, 2, 3]>, 3>>;
-type _Emp1 = ExpectTrue<IsEmpty<[]>>;
-type _Emp2 = ExpectFalse<IsEmpty<[1]>>;
-type _Emp3 = ExpectFalse<IsEmpty<never>>;
+type _Emp1 = Expect<IsTrue<IsEmpty<[]>>>;
+type _Emp2 = Expect<IsFalse<IsEmpty<[1]>>>;
+type _Emp3 = Expect<IsFalse<IsEmpty<never>>>;
 
 // Head / Tail / Last / Init
 type _Head1 = Expect<Equal<Head<[1, 2, 3]>, 1>>;
@@ -78,10 +78,10 @@ type _Split3 = Expect<Equal<SplitAt<[1, 2, 3], 5>, [[1, 2, 3], []]>>;
 type _Split4 = Expect<Equal<SplitAt<readonly [1, 2, 3], 0>, [[], [1, 2, 3]]>>;
 
 // Includes / FilterOut
-type _Inc1 = ExpectTrue<Includes<[1, 2, 3], 2>>;
-type _Inc2 = ExpectFalse<Includes<[1, 2, 3], 4>>;
-type _Inc3 = ExpectFalse<Includes<[1, 2 | 3], 2>>;
-type _Inc4 = ExpectTrue<Includes<[1, 2 | 3], 2 | 3>>;
+type _Inc1 = Expect<IsTrue<Includes<[1, 2, 3], 2>>>;
+type _Inc2 = Expect<IsFalse<Includes<[1, 2, 3], 4>>>;
+type _Inc3 = Expect<IsFalse<Includes<[1, 2 | 3], 2>>>;
+type _Inc4 = Expect<IsTrue<Includes<[1, 2 | 3], 2 | 3>>>;
 
 type _Filt1 = Expect<Equal<FilterOut<[1, 2, 1, 3], 1>, [2, 3]>>;
 type _Filt2 = Expect<Equal<FilterOut<[1, 2], 9>, [1, 2]>>;

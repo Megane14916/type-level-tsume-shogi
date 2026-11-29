@@ -5,14 +5,16 @@
 ## 1. 基本方針
 
 - **詰みの存在判定・最短解答の取得・作品としての完全性判定を明確に分離する**。
-  - **詰みの存在判定**（`status: "solved" | "no-mate" | "depth-limit" | "node-limit" | "invalid-position"`）：駒余りや複数初手が存在しても、詰みが成立していれば `status: "solved"` とする。
+  - **詰みの存在判定**（`status: "solved" | "no-mate" | "depth-limit" | "node-limit" | "invalid-position" | "internal-error"`）：駒余りや複数初手が存在しても、詰みが成立していれば `status: "solved"` とする。万一探索中に指し手適用失敗等の内部不整合が発生した場合は、`no-mate`・`depth-limit`・`node-limit` へ変換せず `status: "internal-error"`（`reason: "move-application-failed" | "unexpected-search-state"`）として公開 API まで伝播させる。
   - **最短解答の取得**（`mateIn`、`solution`、`firstMoves`、`remainingAttackerHand`、`hasExtraPieces`、`solutions`、`variations`）：攻め方が最短で詰ませ、玉方が最長となるように応じた手順および付随情報を返す。
   - **作品としての完全性判定**：途中手の別解（途中余詰）・非限定手・より長い別解の有無を含む詰将棋作品の完全性保証は本ソルバーの責務外とし、フィールド名・仕様上も誤解を招かないよう明確に区別する。
 - **正当性を保証できない枝刈りは行わない**。
 
 ## 2. 局面入力の共通解決と玉方残り駒の補完
 
-- SFEN 構文解析（`ParseSFEN` / `ParseSFENResult`）、局面妥当性検証（`ValidatePosition`）、および詰将棋用の玉方残り駒補完（`FillDefenderHand`）は共通パイプライン `ResolvePositionOutcome` / `ResolvePosition` に集約されている。
+- SFEN 構文解析（`ParseSFEN` / `ParseSFENResult`）、局面妥当性検証（`ValidatePosition`）、通常将棋の対局開始合法性（`mode: "standard"` での非手番側玉の王手禁止）、および詰将棋用の玉方残り駒補完（公開 `FillDefenderHand` / 検証済み内部用 `FillDefenderHandUnchecked`）は共通パイプライン `ResolvePositionOutcomeInternal` / `ResolvePosition` に集約されている。
+- 公開 API である `FillDefenderHand` は、構造検証に加えて攻め方・玉方双方の駒種上限および盤上＋双方持ち駒の総枚数上限を検証し、不正な玉方持ち駒を上書き隠蔽せず `never` を返す。`ResolvePosition` / `Solve` 内部では `ValidatePosition` 通過後に `FillDefenderHandUnchecked` を呼び出すことで重複検証を避けている。
+- 通常将棋モード（`mode: "standard"`）では、`ValidatePosition` の静的制約に加え、手番ではない側の玉（`Opponent<turn>`）が王手を受けている開始局面（双方の玉が隣接している局面・双方の玉が王手を受けている局面を含む）を拒否し、手番側の玉のみが王手を受けている正常局面は許容する。任意盤面表示用の `Render`（`mode` 未指定）には対局合法性を無条件には強制しない。
 - 玉方残り駒補完は、盤上の駒（成駒は元の基本駒種に還元）と攻め方の持ち駒を本将棋の総枚数（歩18・香4・桂4・銀4・金4・角2・飛2）から差し引いた残りを玉方（`Opponent<turn>`、先手攻め・後手攻め両対応）の持ち駒とする。
 - 各公開 API における `fillDefenderHand` のデフォルト動作と整合性：
   - `Solve<SFEN, Options>`: デフォルト `fillDefenderHand: true`（`{ fillDefenderHand: false }` で SFEN 記載どおりの持ち駒に切替可）。

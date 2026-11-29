@@ -17,7 +17,7 @@ import type {
   UpdateBoard,
   UpdateHand,
 } from "../../src/position/position";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // 1手詰の基本局面例（plan.md の 4k4/9/5B3/9/9/9/9/9/9 b G 1 に相当）
 type TsumePos = CreatePosition<
@@ -119,19 +119,19 @@ type UnnormalizedA = {
   };
   turn: "b";
 };
-type _Eq1 = ExpectTrue<PositionsEqual<UnnormalizedA, TsumePos>>;
-type _Eq2 = ExpectFalse<PositionsEqual<TsumePos, SwitchTurn<TsumePos>>>;
+type _Eq1 = Expect<IsTrue<PositionsEqual<UnnormalizedA, TsumePos>>>;
+type _Eq2 = Expect<IsFalse<PositionsEqual<TsumePos, SwitchTurn<TsumePos>>>>;
 type _Norm = Expect<Equal<NormalizePosition<UnnormalizedA>, TsumePos>>;
 
 // Move type structure
-type _MoveCheck1 = ExpectTrue<
+type _MoveCheck1 = Expect<IsTrue<
   { kind: "move"; from: "7g"; to: "7f"; promote: false } extends Move
     ? true
     : false
->;
-type _MoveCheck2 = ExpectTrue<
+>>;
+type _MoveCheck2 = Expect<IsTrue<
   { kind: "drop"; piece: "G"; to: "5b" } extends Move ? true : false
->;
+>>;
 
 // P1-1: CreatePosition must reject invalid inputs before normalization (never mask them)
 type _CP_OptBoard = Expect<
@@ -209,14 +209,14 @@ type _UpdHandUnionH = Expect<
   Equal<UpdateHand<TsumePos, "b", EmptyHand | NormalizeHand<{ G: 1 }>>, never>
 >;
 // Invalid/union positions must never compare equal to each other
-type _PosEqInvalid = ExpectFalse<PositionsEqual<UnionPos, UnionBoardPos>>;
+type _PosEqInvalid = Expect<IsFalse<PositionsEqual<UnionPos, UnionBoardPos>>>;
 // Readonly board normalizes identically to mutable board
-type _PosEqReadonly = ExpectTrue<
+type _PosEqReadonly = Expect<IsTrue<
   PositionsEqual<
     { board: { readonly "5a": "wK" }; hands: EmptyHands; turn: "b" },
     { board: { "5a": "wK" }; hands: EmptyHands; turn: "b" }
   >
->;
+>>;
 // SwitchTurn with turn: never must propagate never
 type _SwitchNeverTurn = Expect<
   Equal<

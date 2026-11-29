@@ -6,14 +6,15 @@ import type { USIMove } from "../notation/usi";
 import type { NodeBudget } from "./budget";
 
 /**
- * 探索結果の最終ステータス（docs/plan.md Section 4.4）。
+ * 探索結果の最終ステータス（docs/plan.md Section 4.4 ＋ 内部エラー伝播用 `internal-error`）。
  */
 export type SearchStatus =
   | "solved"
   | "no-mate"
   | "depth-limit"
   | "node-limit"
-  | "invalid-position";
+  | "invalid-position"
+  | "internal-error";
 
 /**
  * 詰将棋探索ルールモード。
@@ -39,8 +40,16 @@ export type SearchOptions = {
 export type UnknownReason = "depth-limit" | "node-limit";
 
 /**
- * 内部 AND/OR 探索の 3 状態結果（MATE / NO_MATE / UNKNOWN）。
- * UNKNOWN を false / no-mate と混同しない。
+ * 探索エンジン内部の不整合を表すエラー理由。
+ * `no-mate`・`depth-limit`・`node-limit` とは厳密に区別する。
+ */
+export type InternalErrorReason =
+  | "move-application-failed"
+  | "unexpected-search-state";
+
+/**
+ * 内部 AND/OR 探索の 4 状態結果（MATE / NO_MATE / UNKNOWN / INTERNAL_ERROR）。
+ * UNKNOWN や INTERNAL_ERROR を false / no-mate / node-limit と混同しない。
  */
 export type MateSearchOutcome = {
   kind: "mate";
@@ -61,10 +70,17 @@ export type UnknownSearchOutcome = {
   remainingBudget: NodeBudget;
 };
 
+export type InternalErrorOutcome = {
+  kind: "internal-error";
+  reason: InternalErrorReason;
+  remainingBudget: NodeBudget;
+};
+
 export type SearchOutcome =
   | MateSearchOutcome
   | NoMateSearchOutcome
-  | UnknownSearchOutcome;
+  | UnknownSearchOutcome
+  | InternalErrorOutcome;
 
 /**
  * 最短詰みとなる各初手の解答情報（余詰・複数解答用）。
@@ -117,6 +133,10 @@ export type SolvePositionResult =
   | {
       status: "invalid-position";
       reason: ValidationError;
+    }
+  | {
+      status: "internal-error";
+      reason: InternalErrorReason;
     };
 
 /**
@@ -170,4 +190,8 @@ export type SolveResult =
   | {
       status: "invalid-position";
       reason: SFENParseError;
+    }
+  | {
+      status: "internal-error";
+      reason: InternalErrorReason;
     };

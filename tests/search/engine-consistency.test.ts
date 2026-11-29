@@ -15,7 +15,13 @@ import type {
   FilterUselessInterpositions,
   IsUselessDropInterposition,
 } from "../../src/tsume/useless-interposition";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type {
+  Equal,
+  Expect,
+  IsFalse,
+  IsNonNever,
+  IsTrue,
+} from "../helpers";
 
 // ============================================================
 // ヘルパー: 通常の合法手生成から王手となる手だけを抽出した参照集合
@@ -157,16 +163,16 @@ type _P2_4_MidAlt_Flag = Expect<
   >
 >;
 // 実際に 3 手目が 1f1e・2f1e の双方で詰みになることを型レベルで実証
-type _P2_4_MidAlt_Line1 = ExpectTrue<
+type _P2_4_MidAlt_Line1 = Expect<IsTrue<
   IsCheckmate<
     ApplyMoves<Mate3SFEN, ["S*2d", "1c1d", "1f1e"], { fillDefenderHand: true }>
   >
->;
-type _P2_4_MidAlt_Line2 = ExpectTrue<
+>>;
+type _P2_4_MidAlt_Line2 = Expect<IsTrue<
   IsCheckmate<
     ApplyMoves<Mate3SFEN, ["S*2d", "1c1d", "2f1e"], { fillDefenderHand: true }>
   >
->;
+>>;
 
 // ============================================================
 // 4. P2-5: 無駄合判定の公開 API 違法手ガード・双玉逆王手
@@ -190,19 +196,19 @@ type CheckDropGuardPos = CreatePosition<
   "w"
 >;
 // 銀は未所持 → 違法打ち合なので false
-type _P2_5_UnownedNotUseless = ExpectFalse<
+type _P2_5_UnownedNotUseless = Expect<IsFalse<
   IsUselessDropInterposition<
     CheckDropGuardPos,
     { kind: "drop"; piece: "S"; to: "5e" }
   >
->;
+>>;
 // 歩は 5c に既に後手未成歩があるため二歩（違法）→ false
-type _P2_5_NifuNotUseless = ExpectFalse<
+type _P2_5_NifuNotUseless = Expect<IsFalse<
   IsUselessDropInterposition<
     CheckDropGuardPos,
     { kind: "drop"; piece: "P"; to: "5e" }
   >
->;
+>>;
 
 // ============================================================
 // 5. P2-6: 探索予算管理・深さ上限ちょうど・反復深化引き継ぎ・variations 枯渇
@@ -277,11 +283,14 @@ type Final1 = ApplyMoves<Mate1SFEN, Ans1["solution"], { fillDefenderHand: true }
 type Final3 = ApplyMoves<Mate3SFEN, Ans3["solution"], { fillDefenderHand: true }>;
 type Final5 = ApplyMoves<Mate5SFEN, Ans5["solution"], { fillDefenderHand: true }>;
 
-type _Final1_Check = ExpectTrue<IsInCheck<Final1, Final1["turn"]>>;
+type _Final1_NotNever = Expect<IsTrue<IsNonNever<Final1>>>;
+type _Final1_Check = Expect<IsTrue<IsInCheck<Final1, Final1["turn"]>>>;
 type _Final1_NoLegal = Expect<Equal<GenerateLegalMoves<Final1>, never>>;
-type _Final3_Check = ExpectTrue<IsInCheck<Final3, Final3["turn"]>>;
+type _Final3_NotNever = Expect<IsTrue<IsNonNever<Final3>>>;
+type _Final3_Check = Expect<IsTrue<IsInCheck<Final3, Final3["turn"]>>>;
 type _Final3_NoLegal = Expect<Equal<GenerateLegalMoves<Final3>, never>>;
-type _Final5_Check = ExpectTrue<IsInCheck<Final5, Final5["turn"]>>;
+type _Final5_NotNever = Expect<IsTrue<IsNonNever<Final5>>>;
+type _Final5_Check = Expect<IsTrue<IsInCheck<Final5, Final5["turn"]>>>;
 type _Final5_NoLegal = Expect<Equal<GenerateLegalMoves<Final5>, never>>;
 
 // 6c. 無駄合が存在する局面での all-defenses と tsume の最終局面整合性
@@ -318,7 +327,8 @@ type _AllDef_Len = Expect<
   >
 >;
 // all-defenses の最終局面には通常の合法応手が 1 つも存在しない
-type _AllDef_Check = ExpectTrue<IsInCheck<FinalAllDef, FinalAllDef["turn"]>>;
+type _AllDef_NotNever = Expect<IsTrue<IsNonNever<FinalAllDef>>>;
+type _AllDef_Check = Expect<IsTrue<IsInCheck<FinalAllDef, FinalAllDef["turn"]>>>;
 type _AllDef_NoLegal = Expect<Equal<GenerateLegalMoves<FinalAllDef>, never>>;
 
 type AnsTsume = SolvePosition<UselessPos, { rules: "tsume" }>;
@@ -336,10 +346,11 @@ type _Tsume_Len = Expect<
 >;
 // tsume の最終局面では王手がかかっており、通常の合法応手（無駄合）は残るが、
 // 無駄合判定基準で除外した後は 1 つも応手が残らない！
-type _Tsume_Check = ExpectTrue<IsInCheck<FinalTsume, FinalTsume["turn"]>>;
-type _Tsume_HasRawUseless = ExpectFalse<
+type _Tsume_NotNever = Expect<IsTrue<IsNonNever<FinalTsume>>>;
+type _Tsume_Check = Expect<IsTrue<IsInCheck<FinalTsume, FinalTsume["turn"]>>>;
+type _Tsume_HasRawUseless = Expect<IsFalse<
   Equal<GenerateLegalMoves<FinalTsume>, never>
->;
+>>;
 type _Tsume_NoEffectiveDefense = Expect<
   Equal<
     FilterUselessInterpositions<

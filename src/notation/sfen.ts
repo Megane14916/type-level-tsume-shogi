@@ -4,7 +4,7 @@ import type { IsUnion } from "../core/types";
 import type { Board, EmptyBoard } from "../position/board";
 import type { AddToHand, EmptyHand, Hand } from "../position/hand";
 import type {
-  FillDefenderHand,
+  FillDefenderHandUnchecked,
   IsInventoryWithinLimitsUnchecked,
 } from "../position/inventory";
 import type { HandKind, Opponent, Piece, Side } from "../position/piece";
@@ -20,6 +20,7 @@ import type {
   ValidationError,
   ValidationMode,
 } from "../position/validate";
+import type { IsInCheckUnchecked } from "../rules/check";
 
 /**
  * SFEN 解析エラー理由。
@@ -591,6 +592,19 @@ type ValidatePlayablePosition<P extends Position> = NormalizePosition<
         }
   : { ok: false; status: "invalid-position"; reason: "invalid-position" };
 
+/**
+ * 通常将棋モード（`mode: "standard"`）における対局局面としての合法性検証。
+ * 手番ではない側の玉（`Opponent<turn>`）が王手を受けている局面（双方の玉が隣接している局面・
+ * 双方の玉が同時に王手されている局面を含む）を拒否し、手番側の玉のみが王手されている正常局面は許容する。
+ */
+type CheckStandardTurnLegality<ValidPos extends Position> =
+  IsInCheckUnchecked<
+    ValidPos["board"],
+    Opponent<ValidPos["turn"]>
+  > extends true
+    ? { ok: false; status: "invalid-position"; reason: "invalid-position" }
+    : { ok: true; position: ValidPos };
+
 type FinalizeResolvedPosition<
   RawPos extends Position,
   Fill extends boolean,
@@ -608,22 +622,33 @@ type FinalizeResolvedPosition<
     ? Val extends { valid: false; reason: infer Reason extends ValidationError }
       ? { ok: false; status: "invalid-position"; reason: Reason }
       : Val extends { valid: true; position: infer ValidPos extends Position }
-        ? FillDefenderHand<
-            ValidPos,
-            Opponent<ValidPos["turn"]>
-          > extends infer Filled extends Position
-          ? [Filled] extends [never]
-            ? {
+        ? ([Mode] extends ["standard"]
+            ? IsInCheckUnchecked<
+                ValidPos["board"],
+                Opponent<ValidPos["turn"]>
+              >
+            : false) extends true
+          ? {
+              ok: false;
+              status: "invalid-position";
+              reason: "invalid-position";
+            }
+          : FillDefenderHandUnchecked<
+                ValidPos,
+                Opponent<ValidPos["turn"]>
+              > extends infer Filled extends Position
+            ? [Filled] extends [never]
+              ? {
+                  ok: false;
+                  status: "invalid-position";
+                  reason: "piece-limit-exceeded";
+                }
+              : { ok: true; position: Filled }
+            : {
                 ok: false;
                 status: "invalid-position";
                 reason: "piece-limit-exceeded";
               }
-            : { ok: true; position: Filled }
-          : {
-              ok: false;
-              status: "invalid-position";
-              reason: "piece-limit-exceeded";
-            }
         : { ok: false; status: "invalid-position"; reason: "invalid-position" }
     : { ok: false; status: "invalid-position"; reason: "invalid-position" }
   : [Mode] extends [ValidationMode]
@@ -645,7 +670,9 @@ type FinalizeResolvedPosition<
               valid: true;
               position: infer ValidPos extends Position;
             }
-          ? { ok: true; position: ValidPos }
+          ? [Mode] extends ["standard"]
+            ? CheckStandardTurnLegality<ValidPos>
+            : { ok: true; position: ValidPos }
           : {
               ok: false;
               status: "invalid-position";

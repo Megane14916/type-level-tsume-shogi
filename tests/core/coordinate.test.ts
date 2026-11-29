@@ -27,7 +27,7 @@ import type {
   SquaresBetween,
   StepSquare,
 } from "../../src/core/coordinate";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // FileOf / RankOf / MakeSquare
 type _F1 = Expect<Equal<FileOf<"5a">, 5>>;
@@ -41,22 +41,22 @@ type _Mk3 = Expect<Equal<MakeSquare<5, "j">, never>>;
 type _Mk4 = Expect<Equal<MakeSquare<never, "a">, never>>;
 
 // Validity predicates
-type _VF1 = ExpectTrue<IsValidFile<1>>;
-type _VF2 = ExpectTrue<IsValidFile<9>>;
-type _VF3 = ExpectFalse<IsValidFile<0>>;
-type _VF4 = ExpectFalse<IsValidFile<10>>;
-type _VF5 = ExpectFalse<IsValidFile<never>>;
+type _VF1 = Expect<IsTrue<IsValidFile<1>>>;
+type _VF2 = Expect<IsTrue<IsValidFile<9>>>;
+type _VF3 = Expect<IsFalse<IsValidFile<0>>>;
+type _VF4 = Expect<IsFalse<IsValidFile<10>>>;
+type _VF5 = Expect<IsFalse<IsValidFile<never>>>;
 
-type _VR1 = ExpectTrue<IsValidRank<"a">>;
-type _VR2 = ExpectTrue<IsValidRank<"i">>;
-type _VR3 = ExpectFalse<IsValidRank<"j">>;
+type _VR1 = Expect<IsTrue<IsValidRank<"a">>>;
+type _VR2 = Expect<IsTrue<IsValidRank<"i">>>;
+type _VR3 = Expect<IsFalse<IsValidRank<"j">>>;
 
-type _VS1 = ExpectTrue<IsValidSquare<"5e">>;
-type _VS2 = ExpectTrue<IsValidSquare<"1a">>;
-type _VS3 = ExpectTrue<IsValidSquare<"9i">>;
-type _VS4 = ExpectFalse<IsValidSquare<"0a">>;
-type _VS5 = ExpectFalse<IsValidSquare<"5j">>;
-type _VS6 = ExpectFalse<IsValidSquare<never>>;
+type _VS1 = Expect<IsTrue<IsValidSquare<"5e">>>;
+type _VS2 = Expect<IsTrue<IsValidSquare<"1a">>>;
+type _VS3 = Expect<IsTrue<IsValidSquare<"9i">>>;
+type _VS4 = Expect<IsFalse<IsValidSquare<"0a">>>;
+type _VS5 = Expect<IsFalse<IsValidSquare<"5j">>>;
+type _VS6 = Expect<IsFalse<IsValidSquare<never>>>;
 
 // RankToIndex / IndexToRank
 type _RTI1 = Expect<Equal<RankToIndex<"a">, 1>>;
@@ -100,9 +100,9 @@ type _Step5 = Expect<Equal<StepSquare<"1a", DirUp>, never>>;
 type _Step6 = Expect<Equal<StepSquare<"5e", DirUp | DirLeft>, "5d" | "6e">>;
 type _Step7 = Expect<Equal<StepSquare<"5e", never>, never>>;
 
-type _InB1 = ExpectTrue<IsOffsetInBounds<"5e", 4, 4>>;
-type _InB2 = ExpectFalse<IsOffsetInBounds<"5e", 5, 0>>;
-type _InB3 = ExpectFalse<IsOffsetInBounds<"1a", -1, -1>>;
+type _InB1 = Expect<IsTrue<IsOffsetInBounds<"5e", 4, 4>>>;
+type _InB2 = Expect<IsFalse<IsOffsetInBounds<"5e", 5, 0>>>;
+type _InB3 = Expect<IsFalse<IsOffsetInBounds<"1a", -1, -1>>>;
 
 // AbsDelta / SignDelta / FileDiff / RankDiff / Distance
 type _Abs1 = Expect<Equal<AbsDelta<-8>, 8>>;

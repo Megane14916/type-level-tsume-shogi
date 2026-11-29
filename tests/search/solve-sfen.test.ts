@@ -2,7 +2,7 @@ import type { EmptyHand, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
 import type { Solve } from "../../src/search/solve";
 import type { SolveResult } from "../../src/search/types";
-import type { Equal, Expect, ExpectTrue } from "../helpers";
+import type { Equal, Expect, ExpectExtends, IsTrue } from "../helpers";
 
 // 1. docs/plan.md Section 4.1 の代表1手詰 SFEN を Solve で直接解く
 type AnsMate1 = Solve<"4k4/9/5B3/9/9/9/9/9/9 b G 1">;
@@ -278,10 +278,8 @@ type _Solve_TemplateSFEN = Expect<
     "invalid-position"
   >
 >;
-type _Solve_Assignable1 = ExpectTrue<AnsMate1 extends SolveResult ? true : false>;
-type _Solve_Assignable2 = ExpectTrue<
-  AnsMate5Var extends SolveResult ? true : false
->;
-type _Solve_Assignable3 = ExpectTrue<
-  Solve<"not-a-valid-sfen"> extends SolveResult ? true : false
->;
+type _Solve_Assignable1 = Expect<IsTrue<ExpectExtends<AnsMate1, SolveResult>>>;
+type _Solve_Assignable2 = Expect<IsTrue<ExpectExtends<AnsMate5Var, SolveResult>>>;
+type _Solve_Assignable3 = Expect<IsTrue<
+  ExpectExtends<Solve<"not-a-valid-sfen">, SolveResult>
+>>;
