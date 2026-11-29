@@ -1,0 +1,9 @@
+id,category,expectedStatus,expectedMateIn,actualStatus,actualMateIn,processTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+eval-m5-003,compiler-limit,solved,5,,,13720,13.193,13.252,20913272,325240,473835,false,false,TS2589,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,TypeScript compiler limit reached (TS2589)
+eval-m5-004,compiler-limit,solved,5,,,12455,11.745,11.829,23364653,366963,528030,false,false,TS2589,corridor-chase|extra-pieces|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m7-001,compiler-limit,solved,7,,,9411,8.88,8.957,10607463,257459,377772,false,false,TS2589,distant-interposition|high-attack-branching|interposition|major-piece|move-interposition|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m7-003,compiler-limit,solved,7,,,16913,16.209,16.308,15853010,308219,425697,false,false,TS2589,high-attack-branching|major-piece|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m9-001,compiler-limit,solved,9,,,20369,19.555,19.66,25798724,464215,593125,false,false,TS2589,counter-check|dual-king|interposition|promotion-choice,TypeScript compiler limit reached (TS2589)
+eval-m11-001,compiler-limit,solved,11,,,13698,13.163,13.218,21584225,398185,533655,false,false,TS2589,dual-king|interposition|major-piece|promotion-choice,TypeScript compiler limit reached (TS2589)
+eval-m19-001,compiler-limit,solved,19,,,7697,7.255,7.326,14659181,285098,412833,false,false,TS2589,corridor-chase|distant-interposition|interposition|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-nomate-005,compiler-limit,no-mate,,,,15705,15.048,15.114,29988378,414981,581431,false,false,TS2589,corridor-chase|extra-pieces|major-piece|no-mate|single-king,TypeScript compiler limit reached (TS2589)

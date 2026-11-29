@@ -1,0 +1,183 @@
+id,category,expectedStatus,expectedMateIn,actualStatus,actualMateIn,processTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+eval-m1-001,correct,solved,1,solved,1,1530,1.284,1.349,806671,116457,203152,false,false,,corridor-chase|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-002,correct,solved,1,solved,1,1367,1.142,1.191,659169,113806,198956,false,false,,dual-king|high-attack-branching|multiple-first-moves|short-wide,Verified shortest mateIn=1
+eval-m1-003,correct,solved,1,solved,1,1420,1.22,1.27,826913,116321,201869,false,false,,extra-pieces|high-attack-branching|long-chase|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-004,correct,solved,1,solved,1,1503,1.272,1.326,927207,117037,202990,false,false,,extra-pieces|high-attack-branching|long-chase|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-005,correct,solved,1,solved,1,1461,1.233,1.287,622189,113281,198261,false,false,,dual-king|major-piece|multiple-first-moves|short-wide,Verified shortest mateIn=1
+eval-m1-006,correct,solved,1,solved,1,1255,1.059,1.1,602219,112818,197763,false,false,,dual-king|multiple-first-moves,Verified shortest mateIn=1
+eval-m1-007,correct,solved,1,solved,1,1316,1.1,1.15,609646,112757,197820,false,false,,dual-king|single-line,Verified shortest mateIn=1
+eval-m1-008,correct,solved,1,solved,1,1372,1.141,1.198,762254,115527,200791,false,false,,corridor-chase|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-009,correct,solved,1,solved,1,1415,1.178,1.232,724874,114851,199841,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-010,correct,solved,1,solved,1,1253,1.03,1.081,557586,112318,197420,false,false,,dual-king|major-piece|multiple-first-moves,Verified shortest mateIn=1
+eval-m1-011,correct,solved,1,solved,1,1221,1.007,1.054,673487,114067,198539,false,false,,corridor-chase|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-012,correct,solved,1,solved,1,1310,1.096,1.141,663365,114283,199480,false,false,,corridor-chase|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-013,correct,solved,1,solved,1,1460,1.229,1.28,779835,115377,200280,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-014,correct,solved,1,solved,1,1429,1.188,1.238,631061,113546,197487,false,false,,drop-pawn-mate-avoidance|high-attack-branching|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-015,correct,solved,1,solved,1,1345,1.114,1.173,594368,112897,197509,false,false,,drop-pawn-mate-avoidance|high-attack-branching|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-016,correct,solved,1,solved,1,1431,1.208,1.259,665208,113903,198429,false,false,,corridor-chase|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=1
+eval-m1-017,correct,solved,1,solved,1,1320,1.104,1.149,616866,113337,197498,false,false,,drop-pawn-mate-avoidance|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-018,correct,solved,1,solved,1,1425,1.196,1.25,620763,113503,198130,false,false,,drop-pawn-mate-avoidance|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-019,correct,solved,1,solved,1,1442,1.205,1.255,624191,113441,198985,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=1
+eval-m1-020,correct,solved,1,solved,1,1432,1.104,1.157,650246,114166,199527,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-021,correct,solved,1,solved,1,1407,1.168,1.219,593745,113122,197669,false,false,,corridor-chase|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-022,correct,solved,1,solved,1,1478,1.228,1.276,638726,113842,198549,false,false,,corridor-chase|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-023,correct,solved,1,solved,1,1394,1.165,1.215,612248,113735,198707,false,false,,corridor-chase|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-024,correct,solved,1,solved,1,1368,1.127,1.171,562059,112229,196809,false,false,,drop-pawn-mate-avoidance|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-025,correct,solved,1,solved,1,1332,1.107,1.153,585560,112554,197373,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=1
+eval-m1-026,correct,solved,1,solved,1,1554,1.275,1.339,610778,113422,198173,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-027,correct,solved,1,solved,1,1349,1.123,1.172,562429,112506,196972,false,false,,corridor-chase|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=1
+eval-m1-028,correct,solved,1,solved,1,1493,1.255,1.308,565903,112294,196763,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=1
+eval-m3-001,correct,solved,3,solved,3,3824,3.426,3.472,6770552,189251,296709,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-002,correct,solved,3,solved,3,3590,3.254,3.305,6500935,189553,291565,false,false,,high-attack-branching|interposition|major-piece|move-interposition|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-003,correct,solved,3,solved,3,2933,2.626,2.678,5376281,185603,288612,false,false,,high-attack-branching|interposition|major-piece|multiple-first-moves|short-wide|single-king|white-attacker,Verified shortest mateIn=3
+eval-m3-004,compiler-limit,solved,3,,,8102,7.688,7.733,10829700,253302,362441,false,false,TS2589,high-attack-branching|major-piece|multiple-first-moves|promotion-choice|short-wide|single-king,TypeScript compiler limit reached (TS2589)
+eval-m3-005,correct,solved,3,solved,3,5156,4.761,4.81,8962148,214087,332922,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-006,compiler-limit,solved,3,,,11208,10.786,10.832,14032313,273515,402407,false,false,TS2589,high-attack-branching|major-piece|short-wide|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m3-007,correct,solved,3,solved,3,2213,1.963,2.01,3856620,156433,256570,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-008,correct,solved,3,solved,3,1784,1.528,1.571,3359785,148151,244842,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-009,correct,solved,3,solved,3,1706,1.46,1.512,2925853,141924,239048,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-010,correct,solved,3,solved,3,2167,1.913,1.958,3771508,153614,253000,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-011,correct,solved,3,solved,3,2343,2.037,2.093,4463930,161827,259911,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-012,correct,solved,3,solved,3,2221,1.93,1.981,3385896,154919,248212,false,false,,major-piece|promotion-choice|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-013,correct,solved,3,solved,3,2367,2.088,2.147,3710408,152207,247521,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-014,correct,solved,3,solved,3,1729,1.478,1.533,2664610,140381,233167,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-015,correct,solved,3,solved,3,1713,1.486,1.531,2574094,139037,230557,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-016,correct,solved,3,solved,3,1959,1.7,1.75,2766661,141853,233400,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|short-wide|single-king|single-line,Verified shortest mateIn=3
+eval-m3-017,correct,solved,3,solved,3,2006,1.749,1.796,3164026,147328,244528,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-018,correct,solved,3,solved,3,1587,1.335,1.389,2318157,136297,226813,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+eval-m3-019,correct,solved,3,solved,3,1637,1.388,1.439,2404868,136044,227041,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-020,correct,solved,3,solved,3,1767,1.497,1.554,2404843,136046,227175,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-021,correct,solved,3,solved,3,1909,1.649,1.695,3109104,146451,242761,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-022,correct,solved,3,solved,3,1710,1.46,1.513,2582588,140990,234711,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-023,correct,solved,3,solved,3,1869,1.505,1.565,1800960,129372,217862,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-024,correct,solved,3,solved,3,1951,1.693,1.741,2489595,139603,232889,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-025,correct,solved,3,solved,3,1602,1.35,1.397,2050136,132039,222477,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-026,correct,solved,3,solved,3,1575,1.317,1.374,1981770,130723,219033,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-027,correct,solved,3,solved,3,1638,1.389,1.432,1877703,129551,218103,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-028,correct,solved,3,solved,3,1647,1.403,1.453,1817278,128748,216651,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-029,correct,solved,3,solved,3,1538,1.281,1.336,2097710,132927,222800,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-030,correct,solved,3,solved,3,1562,1.308,1.353,1791932,128377,217485,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-031,correct,solved,3,solved,3,1477,1.244,1.294,1523260,125136,212981,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-032,correct,solved,3,solved,3,1497,1.262,1.311,1854422,130200,220279,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-033,correct,solved,3,solved,3,1455,1.234,1.282,1375979,123069,210529,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-034,correct,solved,3,solved,3,1533,1.279,1.328,1432100,123747,211005,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=3
+eval-m3-035,correct,solved,3,solved,3,1644,1.399,1.445,1328248,122289,209309,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-036,correct,solved,3,solved,3,1609,1.276,1.347,1823665,130252,220061,false,false,,corridor-chase|extra-pieces|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m3-037,correct,solved,3,solved,3,1566,1.341,1.394,1643000,129421,217848,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=3
+eval-m5-001,compiler-limit,solved,5,,,9807,9.261,9.308,13516812,274146,383210,false,false,TS2589,high-attack-branching|major-piece|multi-sacrifice|short-wide|single-king,TypeScript compiler limit reached (TS2589)
+eval-m5-002,compiler-limit,solved,5,,,8399,7.971,8.023,12243464,241171,367233,false,false,TS2589,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|promotion-choice|short-wide|single-king,TypeScript compiler limit reached (TS2589)
+eval-m5-003,node-limit,solved,5,node-limit,,9467,8.977,9.036,18348121,299458,434893,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Solver reached maxNodes
+eval-m5-004,node-limit,solved,5,node-limit,,9312,8.858,8.914,15075933,274862,402213,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-005,node-limit,solved,5,node-limit,,7613,7.172,7.226,13281292,268096,380319,false,false,,corridor-chase|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-006,compiler-limit,solved,5,,,4085,3.715,3.755,9703497,208592,319082,false,false,TS2589,corridor-chase|extra-pieces|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-007,compiler-limit,solved,5,,,6132,5.791,5.835,12304904,244697,362308,false,false,TS2589,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m5-008,node-limit,solved,5,node-limit,,6351,5.945,5.987,12543802,250131,356933,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-009,compiler-limit,solved,5,,,4885,4.475,4.516,10639736,218489,331414,false,false,TS2589,corridor-chase|extra-pieces|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-010,node-limit,solved,5,node-limit,,8789,8.408,8.452,15376757,282980,409971,false,false,,corridor-chase|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-011,correct,solved,5,solved,5,4346,4.014,4.057,10043513,211170,322430,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-012,compiler-limit,solved,5,,,6211,5.792,5.834,12625635,244038,357684,false,false,TS2589,corridor-chase|extra-pieces|long-narrow|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-013,correct,solved,5,solved,5,4850,4.489,4.534,10469230,224648,338903,false,false,,corridor-chase|extra-pieces|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-014,correct,solved,5,solved,5,6213,5.816,5.864,12231891,241967,355441,false,false,,corridor-chase|extra-pieces|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-015,compiler-limit,solved,5,,,5912,5.553,5.595,12139351,244218,354591,false,false,TS2589,corridor-chase|long-narrow|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-016,correct,solved,5,solved,5,4677,4.325,4.368,10048910,223806,333935,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-017,correct,solved,5,solved,5,5738,5.372,5.417,11724342,240973,350496,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-018,correct,solved,5,solved,5,4208,3.865,3.911,9474007,221796,326563,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-019,correct,solved,5,solved,5,5234,4.904,4.95,11038583,238662,344913,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-020,node-limit,solved,5,node-limit,,7929,7.504,7.546,15369596,273229,398904,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-021,compiler-limit,solved,5,,,6099,5.746,5.793,12565851,246221,361940,false,false,TS2589,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m5-022,compiler-limit,solved,5,,,7336,6.924,6.966,13874123,257670,379132,false,false,TS2589,corridor-chase|extra-pieces|long-narrow|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-023,compiler-limit,solved,5,,,6951,6.618,6.669,13322930,257547,371424,false,false,TS2589,corridor-chase|long-narrow|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-024,node-limit,solved,5,node-limit,,6813,6.399,6.444,12966006,270633,383038,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-025,compiler-limit,solved,5,,,7535,7.115,7.154,13967091,265982,377927,false,false,TS2589,corridor-chase|major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m5-026,node-limit,solved,5,node-limit,,6454,6.105,6.149,12665192,259155,368765,false,false,,corridor-chase|major-piece|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m5-027,compiler-limit,solved,5,,,5159,4.738,4.78,10992920,237265,346513,false,false,TS2589,corridor-chase|major-piece|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m5-028,correct,solved,5,solved,5,3084,2.818,2.862,8128691,191708,300071,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-029,correct,solved,5,solved,5,4455,4.094,4.138,9087554,199878,310261,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-030,node-limit,solved,5,node-limit,,7856,7.442,7.503,13248318,270702,373687,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-031,node-limit,solved,5,node-limit,,6587,6.234,6.277,13028069,268354,367641,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-032,correct,solved,5,solved,5,2621,2.377,2.417,6212255,187312,279760,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m5-033,node-limit,solved,5,node-limit,,7117,6.737,6.781,12917196,267465,368197,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m5-034,correct,solved,5,solved,5,1800,1.578,1.622,4093265,150463,245144,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=5
+eval-m5-035,correct,solved,5,solved,5,2359,2.119,2.162,5857036,168310,265881,false,false,,corridor-chase|extra-pieces|major-piece|multiple-first-moves|single-king,Verified shortest mateIn=5
+eval-m5-036,correct,solved,5,solved,5,1352,1.136,1.18,2443993,133329,223567,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Verified shortest mateIn=5
+eval-m7-001,node-limit,solved,7,node-limit,,5282,4.92,4.962,10578668,254575,358665,false,false,,distant-interposition|high-attack-branching|interposition|major-piece|move-interposition|promotion-choice|single-king,Solver reached maxNodes
+eval-m7-002,compiler-limit,solved,7,,,5573,5.206,5.251,11391258,243764,352739,false,false,TS2589,high-attack-branching|major-piece|promotion-choice|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m7-003,node-limit,solved,7,node-limit,,6981,6.649,6.691,13142133,274068,371739,false,false,,high-attack-branching|major-piece|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m7-004,node-limit,solved,7,node-limit,,6497,6.13,6.174,11041432,271899,376692,false,false,,high-attack-branching|major-piece|single-king,Solver reached maxNodes
+eval-m7-005,compiler-limit,solved,7,,,7151,6.781,6.823,13407105,257929,372989,false,false,TS2589,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m7-006,node-limit,solved,7,node-limit,,9729,9.329,9.37,16911432,290637,424816,false,false,,extra-pieces|high-attack-branching|major-piece|multi-sacrifice|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m7-007,node-limit,solved,7,node-limit,,9088,8.718,8.76,16782090,286778,418731,false,false,,extra-pieces|high-attack-branching|major-piece|multi-sacrifice|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m7-008,compiler-limit,solved,7,,,8121,7.788,7.83,15132605,278416,403586,false,false,TS2589,high-attack-branching|major-piece|multi-sacrifice|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m7-009,node-limit,solved,7,node-limit,,8570,8.133,8.176,15065754,276926,406715,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-010,node-limit,solved,7,node-limit,,7257,6.869,6.911,13250743,270366,387886,false,false,,corridor-chase|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-011,node-limit,solved,7,node-limit,,8334,7.944,7.987,14898882,271233,393063,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-012,node-limit,solved,7,node-limit,,8594,8.205,8.253,14991940,271877,391988,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-013,node-limit,solved,7,node-limit,,8163,7.8,7.845,14787778,268828,389142,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-014,node-limit,solved,7,node-limit,,9271,8.874,8.918,16160577,277772,401566,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-015,node-limit,solved,7,node-limit,,7613,7.238,7.288,13884136,267178,378181,false,false,,corridor-chase|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-016,node-limit,solved,7,node-limit,,9429,9.01,9.057,13815796,266420,374730,false,false,,corridor-chase|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-017,node-limit,solved,7,node-limit,,11628,11.223,11.272,15185949,274072,388882,false,false,,corridor-chase|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-018,node-limit,solved,7,node-limit,,9074,8.648,8.708,12952937,263967,370586,false,false,,corridor-chase|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m7-019,node-limit,solved,7,node-limit,,13578,13.153,13.198,16929585,287633,415802,false,false,,extra-pieces|major-piece|multi-sacrifice|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m7-020,node-limit,solved,7,node-limit,,10033,9.603,9.65,15756076,287027,405415,false,false,,major-piece|multi-sacrifice|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m7-021,node-limit,solved,7,node-limit,,11369,10.867,10.931,13801002,278951,381022,false,false,,major-piece|multi-sacrifice|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m7-022,compiler-limit,solved,7,,,13094,12.684,12.745,15740008,276592,400628,false,false,TS2589,extra-pieces|major-piece|multi-sacrifice|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m7-023,compiler-limit,solved,7,,,8880,8.433,8.484,15294407,283522,400991,false,false,TS2589,major-piece|multi-sacrifice|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m7-024,compiler-limit,solved,7,,,6896,6.544,6.59,13414443,274878,378154,false,false,TS2589,major-piece|multi-sacrifice|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m7-025,node-limit,solved,7,node-limit,,3566,3.251,3.295,8499314,222487,310442,false,false,,major-piece|multiple-first-moves|promotion-choice|single-king|white-attacker,Solver reached maxNodes
+eval-m7-026,node-limit,solved,7,node-limit,,9585,9.179,9.231,15760260,268168,378861,false,false,,corridor-chase|extra-pieces|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m7-027,node-limit,solved,7,node-limit,,9443,9.012,9.053,14012148,270690,395054,false,false,,corridor-chase|long-narrow|major-piece|single-king|single-line,Solver reached maxNodes
+eval-m7-028,compiler-limit,solved,7,,,6320,5.965,6.012,8504910,227436,333528,false,false,TS2589,major-piece|single-king|single-line,TypeScript compiler limit reached (TS2589)
+eval-m9-001,node-limit,solved,9,node-limit,,6002,5.644,5.71,9046946,235592,328379,false,false,,counter-check|dual-king|interposition|promotion-choice,Solver reached maxNodes
+eval-m9-002,compiler-limit,solved,9,,,10048,9.673,9.721,15963682,272146,410458,false,false,TS2589,corridor-chase|extra-pieces|high-attack-branching|interposition|major-piece|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m9-003,node-limit,solved,9,node-limit,,4692,4.308,4.353,9688125,242731,337073,false,false,,counter-check|dual-king|interposition|promotion-choice,Solver reached maxNodes
+eval-m9-004,node-limit,solved,9,node-limit,,7212,6.736,6.781,12045599,274386,390233,false,false,,dual-king|major-piece|multiple-first-moves|promotion-choice,Solver reached maxNodes
+eval-m9-005,node-limit,solved,9,node-limit,,7063,6.645,6.691,11601720,271427,375405,false,false,,high-defense-branching|interposition|major-piece|move-interposition|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m9-006,compiler-limit,solved,9,,,5792,5.334,5.392,9528014,207325,319749,false,false,TS2589,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|multiple-first-moves|single-king,TypeScript compiler limit reached (TS2589)
+eval-m9-007,node-limit,solved,9,node-limit,,13087,12.644,12.687,15543663,280013,408523,false,false,,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m9-008,node-limit,solved,9,node-limit,,10264,9.623,9.676,10698882,263093,366318,false,false,,dual-king|long-narrow|major-piece|multiple-first-moves|promotion-choice,Solver reached maxNodes
+eval-m9-009,node-limit,solved,9,node-limit,,15603,14.836,14.894,15692246,275966,397004,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m9-010,compiler-limit,solved,9,,,6513,6.11,6.156,12264631,238246,348328,false,false,TS2589,corridor-chase|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m9-011,node-limit,solved,9,node-limit,,5351,4.973,5.02,10624005,258336,360675,false,false,,major-piece|promotion-choice|single-king,Solver reached maxNodes
+eval-m9-012,node-limit,solved,9,node-limit,,9050,8.597,8.645,15315416,287880,408009,false,false,,high-attack-branching|major-piece|multi-sacrifice|single-king|single-line,Solver reached maxNodes
+eval-m9-013,compiler-limit,solved,9,,,5413,5.079,5.122,10586368,258152,351722,false,false,TS2589,interposition|long-narrow|major-piece|multiple-first-moves|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m9-014,node-limit,solved,9,node-limit,,8049,7.649,7.694,14415611,279476,384159,false,false,,major-piece|multi-sacrifice|multiple-first-moves|single-king,Solver reached maxNodes
+eval-m9-015,node-limit,solved,9,node-limit,,9171,8.645,8.687,14852766,283210,387561,false,false,,long-narrow|major-piece|multi-sacrifice|single-king|single-line,Solver reached maxNodes
+eval-m11-001,node-limit,solved,11,node-limit,,10232,9.756,9.801,12159365,273582,385354,false,false,,dual-king|interposition|major-piece|promotion-choice,Solver reached maxNodes
+eval-m11-002,node-limit,solved,11,node-limit,,9296,8.943,8.986,11436232,258582,349829,false,false,,dual-king|interposition|long-narrow|move-interposition|promotion-choice|single-line,Solver reached maxNodes
+eval-m11-003,node-limit,solved,11,node-limit,,5451,5.047,5.106,11205320,256964,348158,false,false,,dual-king|interposition|long-narrow|move-interposition|promotion-choice|single-line,Solver reached maxNodes
+eval-m11-004,compiler-limit,solved,11,,,7454,6.971,7.04,10175297,215346,328294,false,false,TS2589,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m11-005,compiler-limit,solved,11,,,6814,6.364,6.462,10081059,214426,327369,false,false,TS2589,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m11-006,node-limit,solved,11,node-limit,,12612,12.118,12.169,16260098,284479,412264,false,false,,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m11-007,compiler-limit,solved,11,,,11946,11.531,11.577,15334931,270082,394437,false,false,TS2589,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m11-008,compiler-limit,solved,11,,,12250,11.841,11.903,15410541,269929,394267,false,false,TS2589,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m11-009,compiler-limit,solved,11,,,10040,9.622,9.667,13652365,250764,363264,false,false,TS2589,corridor-chase|distant-interposition|extra-pieces|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m11-010,node-limit,solved,11,node-limit,,12359,11.913,11.965,14517181,288207,396497,false,false,,interposition|major-piece|promotion-choice|single-king,Solver reached maxNodes
+eval-m11-011,compiler-limit,solved,11,,,13494,12.849,12.98,11886803,239125,345303,false,false,TS2589,corridor-chase|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m11-012,compiler-limit,solved,11,,,6193,5.704,5.76,8856540,200891,310413,false,false,TS2589,corridor-chase|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m13-001,compiler-limit,solved,13,,,6214,5.837,5.883,9269892,208237,316869,false,false,TS2589,corridor-chase|distant-interposition|high-defense-branching|interposition|long-narrow|major-piece|promotion-choice|single-king,TypeScript compiler limit reached (TS2589)
+eval-m13-002,node-limit,solved,13,node-limit,,11393,10.963,11.021,14061615,259635,367929,false,false,,corridor-chase|extra-pieces|interposition|major-piece|promotion-choice|single-king,Solver reached maxNodes
+eval-m13-003,node-limit,solved,13,node-limit,,8883,8.46,8.516,15782616,284608,408387,false,false,,corridor-chase|distant-interposition|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m13-004,compiler-limit,solved,13,,,11844,11.33,11.377,13687532,257036,368617,false,false,TS2589,corridor-chase|distant-interposition|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m13-005,node-limit,solved,13,node-limit,,12019,11.424,11.48,14288470,277635,392160,false,false,,corridor-chase|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-m13-006,node-limit,solved,13,node-limit,,9936,9.465,9.515,13567962,259005,375276,false,false,,corridor-chase|extra-pieces|interposition|long-narrow|major-piece|promotion-choice|single-king|single-line,Solver reached maxNodes
+eval-m15-001,compiler-limit,solved,15,,,10657,10.166,10.221,13636385,266166,371525,false,false,TS2589,corridor-chase|distant-interposition|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m19-001,node-limit,solved,19,node-limit,,10545,10.093,10.157,13229491,265892,372317,false,false,,corridor-chase|distant-interposition|interposition|major-piece|single-king,Solver reached maxNodes
+eval-m19-002,compiler-limit,solved,19,,,9840,9.428,9.481,12641266,256848,359326,false,false,TS2589,corridor-chase|distant-interposition|interposition|long-narrow|major-piece|single-king,TypeScript compiler limit reached (TS2589)
+eval-m19-003,node-limit,solved,19,node-limit,,9667,9.249,9.307,12799008,262499,364970,false,false,,corridor-chase|distant-interposition|interposition|long-narrow|major-piece|single-king,Solver reached maxNodes
+eval-nomate-001,correct,no-mate,,no-mate,,4116,3.757,3.819,6590247,206455,289538,false,false,,distant-interposition|interposition|major-piece|no-mate|single-king,Verified proven no-mate
+eval-nomate-002,correct,no-mate,,no-mate,,1704,1.459,1.511,2667750,147705,234519,false,false,,distant-interposition|interposition|major-piece|no-mate|single-king,Verified proven no-mate
+eval-nomate-003,correct,no-mate,,no-mate,,3233,2.897,2.953,5983014,197323,279480,false,false,,distant-interposition|interposition|major-piece|no-mate|single-king,Verified proven no-mate
+eval-nomate-004,correct,no-mate,,no-mate,,2333,2.058,2.117,4494178,174990,259048,false,false,,distant-interposition|interposition|major-piece|no-mate|single-king,Verified proven no-mate
+eval-nomate-005,node-limit,no-mate,,node-limit,,11918,11.409,11.478,15563979,269784,384392,false,false,,corridor-chase|extra-pieces|major-piece|no-mate|single-king,Solver reached maxNodes
+eval-nomate-006,correct,no-mate,,no-mate,,1229,1.025,1.079,510601,110518,194818,false,false,,interposition|no-mate|single-king,Verified proven no-mate
+eval-nomate-007,node-limit,no-mate,,node-limit,,8773,8.345,8.398,13105942,264258,370902,false,false,,corridor-chase|extra-pieces|major-piece|no-mate|single-king,Solver reached maxNodes
+eval-nomate-008,compiler-limit,no-mate,,,,10394,9.958,10.02,11034687,226772,336771,false,false,TS2589,corridor-chase|extra-pieces|major-piece|no-mate|single-king,TypeScript compiler limit reached (TS2589)
+eval-nomate-009,compiler-limit,no-mate,,,,11320,10.859,10.911,14105373,266008,364549,false,false,TS2589,corridor-chase|extra-pieces|major-piece|no-mate|single-king,TypeScript compiler limit reached (TS2589)
+eval-nomate-010,compiler-limit,no-mate,,,,10589,10.116,10.176,14139271,256428,367684,false,false,TS2589,corridor-chase|extra-pieces|long-narrow|major-piece|no-mate|single-king,TypeScript compiler limit reached (TS2589)
+eval-nomate-011,node-limit,no-mate,,node-limit,,8622,8.241,8.297,10799142,243771,333005,false,false,,corridor-chase|major-piece|no-mate|single-king,Solver reached maxNodes
+eval-nomate-012,node-limit,no-mate,,node-limit,,6810,6.18,6.235,10067691,245684,330302,false,false,,corridor-chase|major-piece|no-mate|single-king,Solver reached maxNodes
+eval-nomate-013,node-limit,no-mate,,node-limit,,13055,12.575,12.625,16260343,277887,398668,false,false,,corridor-chase|extra-pieces|major-piece|no-mate|single-king,Solver reached maxNodes
+eval-nomate-014,correct,no-mate,,no-mate,,5278,4.858,4.917,7815956,207212,304761,false,false,,corridor-chase|extra-pieces|major-piece|no-mate|single-king,Verified proven no-mate
+eval-nomate-015,compiler-error,no-mate,,,,12346,11.555,11.627,13194453,265299,364243,false,false,,corridor-chase|extra-pieces|major-piece|no-mate|single-king,Declaration extraction failed
+eval-nomate-016,node-limit,no-mate,,node-limit,,8175,7.779,7.86,9372803,230853,316874,false,false,,corridor-chase|major-piece|no-mate|single-king,Solver reached maxNodes
