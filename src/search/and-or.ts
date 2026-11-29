@@ -504,25 +504,31 @@ export type DefendNode<
     : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
       ? [RemainingPly] extends [0]
         ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends infer LeafState
-          ? [LeafState] extends ["mate"]
+          ? [LeafState] extends [never]
             ? {
-                kind: "mate";
-                length: 0;
-                line: readonly [];
+                kind: "internal-error";
+                reason: "move-generation-failed";
                 remainingBudget: NextBudget;
-                remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
               }
-            : [LeafState] extends ["has-defense"]
+            : [LeafState] extends ["mate"]
               ? {
-                  kind: "unknown";
-                  reason: "depth-limit";
+                  kind: "mate";
+                  length: 0;
+                  line: readonly [];
                   remainingBudget: NextBudget;
+                  remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
                 }
-              : {
-                  kind: "internal-error";
-                  reason: "move-generation-failed";
-                  remainingBudget: NextBudget;
-                }
+              : [LeafState] extends ["has-defense"]
+                ? {
+                    kind: "unknown";
+                    reason: "depth-limit";
+                    remainingBudget: NextBudget;
+                  }
+                : {
+                    kind: "internal-error";
+                    reason: "move-generation-failed";
+                    remainingBudget: NextBudget;
+                  }
           : {
               kind: "internal-error";
               reason: "move-generation-failed";
@@ -733,26 +739,32 @@ type RootDefendNode<
       : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
         ? [RemainingPly] extends [0]
           ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends infer LeafState
-            ? [LeafState] extends ["mate"]
+            ? [LeafState] extends [never]
               ? {
-                  kind: "mate";
-                  length: 0;
-                  line: readonly [];
-                  variations: readonly [];
+                  kind: "internal-error";
+                  reason: "move-generation-failed";
                   remainingBudget: NextBudget;
-                  remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
                 }
-              : [LeafState] extends ["has-defense"]
+              : [LeafState] extends ["mate"]
                 ? {
-                    kind: "unknown";
-                    reason: "depth-limit";
+                    kind: "mate";
+                    length: 0;
+                    line: readonly [];
+                    variations: readonly [];
                     remainingBudget: NextBudget;
+                    remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
                   }
-                : {
-                    kind: "internal-error";
-                    reason: "move-generation-failed";
-                    remainingBudget: NextBudget;
-                  }
+                : [LeafState] extends ["has-defense"]
+                  ? {
+                      kind: "unknown";
+                      reason: "depth-limit";
+                      remainingBudget: NextBudget;
+                    }
+                  : {
+                      kind: "internal-error";
+                      reason: "move-generation-failed";
+                      remainingBudget: NextBudget;
+                    }
             : {
                 kind: "internal-error";
                 reason: "move-generation-failed";

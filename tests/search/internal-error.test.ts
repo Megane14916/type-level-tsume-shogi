@@ -325,7 +325,7 @@ type _IE_GenFail_Propagate = Expect<
   >
 >;
 
-// 8. 正常な詰将棋（1手詰・3手詰・5手詰）の探索結果が変わらないことの確認
+// 10. 正常な詰将棋（1手詰・3手詰・5手詰）の探索結果が変わらないことの確認
 type _IE_Normal1 = Expect<
   Equal<Solve<"4k4/9/5B3/9/9/9/9/9/9 b G 1">["status"], "solved">
 >;

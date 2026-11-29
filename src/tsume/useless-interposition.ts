@@ -317,8 +317,12 @@ export type FilterUselessInterpositionsUnchecked<
           ...infer Rest extends readonly Move[],
         ]
       ? [M] extends [DropMove]
-        ? [IsUselessDropInterpositionUnchecked<P, M>] extends [true]
-          ? FilterUselessInterpositionsUnchecked<P, Rest, Acc>
+        ? IsUselessDropInterpositionUnchecked<P, M> extends infer IsUseless
+          ? [IsUseless] extends [never]
+            ? FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
+            : [IsUseless] extends [true]
+              ? FilterUselessInterpositionsUnchecked<P, Rest, Acc>
+              : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
           : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
         : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
       : never;
@@ -337,8 +341,12 @@ type FilterUselessInterpositionsSafe<
       ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
       : IsUnion<M> extends true
         ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
-        : [IsUselessDropInterposition<P, M>] extends [true]
-          ? FilterUselessInterpositionsSafe<P, Rest, Acc>
+        : IsUselessDropInterposition<P, M> extends infer IsUseless
+          ? [IsUseless] extends [never]
+            ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+            : [IsUseless] extends [true]
+              ? FilterUselessInterpositionsSafe<P, Rest, Acc>
+              : FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
           : FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
     : never;
 
