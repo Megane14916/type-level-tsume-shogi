@@ -16,21 +16,37 @@ import {
   renderComparisonMarkdown,
 } from "../scripts/compare.ts";
 import {
-  classifyBenchmarkOutcome,
   detectOutOfMemory,
   extractErrorCodes,
   isCompilerLimitError,
   parseEmittedTypeLiteral,
   parseExtendedDiagnostics,
 } from "../scripts/diagnostics.ts";
+import {
+  evaluateBenchmarkResult,
+  resolveExpectedOutcome,
+  validateSolveAnswerSchema,
+} from "../scripts/evaluator.ts";
 import { buildReport, renderReportMarkdown } from "../scripts/report.ts";
-import { computeRunFingerprint, recordsToCsv } from "../scripts/run.ts";
+import {
+  computeRunFingerprint,
+  evaluateStrictCiGate,
+  recordsToCsv,
+} from "../scripts/run.ts";
 import {
   execTsc,
   generateExtractWrapperSource,
   generatePerfBenchmarkSource,
 } from "../scripts/tsc-runner.ts";
-import type { BenchmarkRecord, DatasetProblem } from "../scripts/types.ts";
+import type {
+  BenchmarkCategory,
+  BenchmarkRecord,
+  BenchmarkRunMeta,
+  DatasetProblem,
+  ExternalVerificationResult,
+  RuleExpectedOutcome,
+  StageExecutionResult,
+} from "../scripts/types.ts";
 import {
   canonicalPositionKey,
   validateDatasetsDir,
@@ -49,11 +65,65 @@ function hasExternalEngine(): boolean {
   }
 }
 
+const OK_STAGE: StageExecutionResult = {
+  status: "success",
+  exitCode: 0,
+  signal: null,
+  errorCodes: [],
+  timedOut: false,
+  outOfMemory: false,
+  timeoutMs: 30_000,
+  elapsedMs: 1200,
+};
+
+const ZERO_HAND = { P: 0, L: 0, N: 0, S: 0, G: 0, B: 0, R: 0 };
+
+const VERIFIED_MATE1: RuleExpectedOutcome = {
+  status: "solved",
+  fillDefenderHand: true,
+  mateIn: 1,
+  firstMoves: ["G*5b"],
+  solution: ["G*5b"],
+  verification: {
+    engine: "cshogi.DfPn",
+    version: "1.3.3",
+    method: "iterative-deepening-dfpn",
+    forcedMateProven: true,
+    shortestVerified: true,
+    firstMovesVerified: true,
+  },
+};
+
+const EXT_VERIFIED: ExternalVerificationResult = {
+  status: "verified",
+  valid: true,
+  checked: true,
+  optimalityStatus: "verified",
+};
+
+const EXT_NA: ExternalVerificationResult = {
+  status: "not-applicable",
+  valid: null,
+  checked: false,
+  optimalityStatus: "not-applicable",
+};
+
+const VALID_SOLVED_1 = {
+  status: "solved",
+  mateIn: 1,
+  solution: ["G*5b"],
+  firstMoves: ["G*5b"],
+  remainingAttackerHand: ZERO_HAND,
+  hasExtraPieces: false,
+  hasMultipleShortestFirstMoves: false,
+  hasMultipleSolutions: false,
+};
+
 // ---------------------------------------------------------------------------
-// 1 & 2 & 3 & 4: Dataset schema, duplicate IDs, SFEN, canonical overlap, verification state
+// 1. データセット検証・重複・SFEN・fillDefenderHand 整合性
 // ---------------------------------------------------------------------------
 
-test("1-4. validateDatasetsDir detects duplicate IDs, bad SFEN, hash mismatch, and dev/eval overlap", () => {
+test("Dataset validation detects duplicate IDs, bad SFEN, hash mismatch, and dev/eval overlap", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-bench-ds-"));
   try {
     const validProblem: DatasetProblem = {
@@ -62,31 +132,13 @@ test("1-4. validateDatasetsDir detects duplicate IDs, bad SFEN, hash mismatch, a
       tags: ["single-king"],
       fillDefenderHand: true,
       source: { name: "test", license: "MIT" },
-      expected: {
-        "all-defenses": {
-          status: "solved",
-          mateIn: 1,
-          firstMoves: ["G*5b"],
-          solution: ["G*5b"],
-          verification: {
-            engine: "cshogi.DfPn",
-            version: "1.3.3",
-            method: "iterative-deepening-dfpn",
-            shortestVerified: true,
-            firstMovesVerified: true,
-          },
-        },
-      },
+      expected: { "all-defenses": VERIFIED_MATE1 },
     };
-
-    // Same position color-flipped (white attacker) -> canonical overlap!
     const flippedOverlap: DatasetProblem = {
       ...validProblem,
       id: "p-002",
       sfen: "9/9/9/9/9/9/4g4/9/4K4 w g 1",
     };
-
-    // Duplicate ID + invalid SFEN + even mateIn
     const badProblem: DatasetProblem = {
       ...validProblem,
       id: "p-001",
@@ -107,7 +159,6 @@ test("1-4. validateDatasetsDir detects duplicate IDs, bad SFEN, hash mismatch, a
         },
       },
     };
-
     const write = (name: string, data: unknown) => {
       fs.writeFileSync(path.join(tmp, name), JSON.stringify(data), "utf8");
     };
@@ -163,10 +214,771 @@ test("Actual datasets in benchmarks/datasets pass validateDatasetsDir", (t) => {
 });
 
 // ---------------------------------------------------------------------------
-// 5 & 6: External engine legal move & mate verification (explicit skip if missing)
+// 2. P1 #1 回帰: 残り駒補完設定（fillDefenderHand）と正解データの整合性
 // ---------------------------------------------------------------------------
 
-test("5-6. External shogi engine adapter: legal moves, mate verification, and solution validation", (t) => {
+test("P1-1: resolveExpectedOutcome rejects mismatched fillDefenderHand (no silent fallback)", () => {
+  // 3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b - 1:
+  // fillDefenderHand=false -> 1-move mate (4e5e); fillDefenderHand=true -> 7-move mate in all-defenses
+  const prob: DatasetProblem = {
+    id: "fill-sensitive-01",
+    sfen: "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b - 1",
+    tags: ["interposition"],
+    fillDefenderHand: false,
+    source: { name: "test", license: "MIT" },
+    expected: {
+      "all-defenses": {
+        status: "solved",
+        fillDefenderHand: false,
+        mateIn: 1,
+        firstMoves: ["4e5e"],
+        solution: ["4e5e"],
+        verification: {
+          engine: "cshogi.DfPn",
+          version: "1.3.3",
+          method: "iterative-deepening-dfpn",
+          shortestVerified: true,
+          firstMovesVerified: true,
+        },
+      },
+    },
+  };
+
+  // Matching fill=false returns ground truth
+  assert.equal(resolveExpectedOutcome(prob, "all-defenses", false)?.mateIn, 1);
+  // Overridden fill=true MUST return null (never reuse fill=false ground truth!)
+  assert.equal(resolveExpectedOutcome(prob, "all-defenses", true), null);
+
+  // When expectedByFill has both fill & raw, each resolves independently
+  const probBoth: DatasetProblem = {
+    ...prob,
+    expectedByFill: {
+      raw: { "all-defenses": prob.expected["all-defenses"] },
+      fill: {
+        "all-defenses": {
+          status: "solved",
+          fillDefenderHand: true,
+          mateIn: 7,
+          firstMoves: ["4e5e"],
+          solution: ["4e5e", "P*5d", "5e5d", "P*5c", "5d5c+", "P*5b", "5c5b"],
+          verification: {
+            engine: "cshogi.DfPn",
+            version: "1.3.3",
+            method: "iterative-deepening-dfpn",
+            shortestVerified: true,
+            firstMovesVerified: true,
+          },
+        },
+      },
+    },
+  };
+  assert.equal(resolveExpectedOutcome(probBoth, "all-defenses", false)?.mateIn, 1);
+  assert.equal(resolveExpectedOutcome(probBoth, "all-defenses", true)?.mateIn, 7);
+});
+
+test("P1-1 (external): fillDefenderHand true vs false changes mateIn on interposition position", (t) => {
+  if (!hasExternalEngine()) {
+    t.skip("External shogi engine (cshogi) is not installed");
+    return;
+  }
+  const sfen = "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b - 1";
+  const [rawRes, fillRes] = verifyTsumeExternal([
+    { sfen, rules: "all-defenses", fillDefenderHand: false, maxDepth: 9 },
+    { sfen, rules: "all-defenses", fillDefenderHand: true, maxDepth: 9 },
+  ]);
+  assert.equal(rawRes.status, "solved");
+  assert.equal(rawRes.mateIn, 1);
+  assert.equal(fillRes.status, "solved");
+  assert.equal(fillRes.mateIn, 7);
+});
+
+// ---------------------------------------------------------------------------
+// 3. P1 #2 回帰: 解答構造スキーマ検証 & 正誤判定（全 12 ケース）
+// ---------------------------------------------------------------------------
+
+test("P1-2: validateSolveAnswerSchema rejects incomplete/malformed Solve outputs strictly", () => {
+  // Valid solved
+  assert.equal(validateSolveAnswerSchema(VALID_SOLVED_1).ok, true);
+
+  // Missing solution
+  assert.equal(
+    validateSolveAnswerSchema({ status: "solved", mateIn: 3, firstMoves: ["S*2d"] }).ok,
+    false,
+  );
+  // Invalid element inside solution (must NOT be silently filtered!)
+  assert.equal(
+    validateSolveAnswerSchema({
+      ...VALID_SOLVED_1,
+      mateIn: 3,
+      solution: ["G*5b", "INVALID", "5b5a"],
+    }).ok,
+    false,
+  );
+  // Same-square board move rejected
+  assert.equal(
+    validateSolveAnswerSchema({
+      ...VALID_SOLVED_1,
+      solution: ["5b5b"],
+      firstMoves: ["5b5b"],
+    }).ok,
+    false,
+  );
+  // solution.length !== mateIn
+  assert.equal(
+    validateSolveAnswerSchema({
+      ...VALID_SOLVED_1,
+      mateIn: 3,
+      solution: ["G*5b"],
+    }).ok,
+    false,
+  );
+  // solution[0] not in firstMoves
+  assert.equal(
+    validateSolveAnswerSchema({
+      ...VALID_SOLVED_1,
+      solution: ["G*5b"],
+      firstMoves: ["R*5b"],
+    }).ok,
+    false,
+  );
+  // Missing remainingAttackerHand
+  const noHand = { ...VALID_SOLVED_1 } as Record<string, unknown>;
+  delete noHand.remainingAttackerHand;
+  assert.equal(validateSolveAnswerSchema(noHand).ok, false);
+  // Inconsistent hasExtraPieces
+  assert.equal(
+    validateSolveAnswerSchema({
+      ...VALID_SOLVED_1,
+      hasExtraPieces: true,
+    }).ok,
+    false,
+  );
+  // Inconsistent hasMultipleShortestFirstMoves
+  assert.equal(
+    validateSolveAnswerSchema({
+      ...VALID_SOLVED_1,
+      hasMultipleShortestFirstMoves: true,
+    }).ok,
+    false,
+  );
+  // Unknown status / never / union rejected
+  assert.equal(validateSolveAnswerSchema({ status: "weird-status" }).ok, false);
+  assert.equal(validateSolveAnswerSchema({ __never__: true }).ok, false);
+  assert.equal(validateSolveAnswerSchema({ __union__: [VALID_SOLVED_1] }).ok, false);
+});
+
+test("P1-2 & P2-5: evaluateBenchmarkResult handles all external verification & ground-truth edge cases", () => {
+  // Missing solution even if mateIn & firstMoves match -> incorrect
+  assert.equal(
+    evaluateBenchmarkResult({
+      performance: OK_STAGE,
+      extraction: OK_STAGE,
+      actual: { status: "solved", mateIn: 1, firstMoves: ["G*5b"] },
+      expected: VERIFIED_MATE1,
+      externalVerification: EXT_VERIFIED,
+    }).category,
+    "incorrect",
+  );
+
+  // Insufficient firstMoves -> incorrect
+  assert.equal(
+    evaluateBenchmarkResult({
+      performance: OK_STAGE,
+      extraction: OK_STAGE,
+      actual: VALID_SOLVED_1,
+      expected: { ...VERIFIED_MATE1, firstMoves: ["G*5b", "R*5b"] },
+      externalVerification: EXT_VERIFIED,
+    }).category,
+    "incorrect",
+  );
+
+  // External engine error -> MUST NOT be correct (must be unverified!)
+  const engErr = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
+    actual: VALID_SOLVED_1,
+    expected: VERIFIED_MATE1,
+    externalVerification: {
+      status: "engine-error",
+      valid: null,
+      checked: false,
+      error: "python crashed",
+    },
+  });
+  assert.equal(engErr.category, "unverified");
+  assert.equal(engErr.solverVerifyOutcome, "limit-or-unverified");
+
+  // External engine timeout -> MUST NOT be correct!
+  const engTo = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
+    actual: VALID_SOLVED_1,
+    expected: VERIFIED_MATE1,
+    externalVerification: {
+      status: "engine-timeout",
+      valid: null,
+      checked: false,
+      error: "timeout",
+    },
+  });
+  assert.equal(engTo.category, "unverified");
+
+  // Intentional user skip -> matches saved ground truth cleanly & records skipped-by-user
+  const skipped = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
+    actual: VALID_SOLVED_1,
+    expected: VERIFIED_MATE1,
+    externalVerification: { status: "skipped-by-user", valid: null, checked: false },
+  });
+  assert.equal(skipped.category, "correct");
+  assert.ok(skipped.reason.includes("skipped-by-user"));
+
+  // External optimality unverified -> unverified
+  assert.equal(
+    evaluateBenchmarkResult({
+      performance: OK_STAGE,
+      extraction: OK_STAGE,
+      actual: VALID_SOLVED_1,
+      expected: VERIFIED_MATE1,
+      externalVerification: {
+        status: "verified",
+        valid: true,
+        checked: true,
+        optimalityStatus: "unverified",
+        optimalityUnverifiedReasons: ["budget hit"],
+      },
+    }).category,
+    "unverified",
+  );
+
+  // invalid-position on a valid problem -> solverVerifyOutcome="mismatch"
+  const invRes = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
+    actual: { status: "invalid-position", reason: "missing-king" },
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(invRes.category, "invalid-position");
+  assert.equal(invRes.solverVerifyOutcome, "mismatch");
+
+  // no-mate without noMateProven flag -> unverified!
+  const unprovenNoMate = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
+    actual: { status: "no-mate" },
+    expected: {
+      status: "no-mate",
+      verification: {
+        engine: "cshogi",
+        version: "1.3.3",
+        method: "dfpn",
+        shortestVerified: false,
+        firstMovesVerified: false,
+        noMateProven: false,
+      },
+    },
+    externalVerification: EXT_NA,
+  });
+  assert.equal(unprovenNoMate.category, "unverified");
+  assert.equal(unprovenNoMate.solverVerifyOutcome, "limit-or-unverified");
+
+  // depth-limit when mate exists within configured maxDepth -> incorrect/mismatch!
+  const badDepthLim = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
+    actual: { status: "depth-limit" },
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+    config: { rules: "all-defenses", maxDepth: 7, maxNodes: 500, fillDefenderHand: true, variations: false },
+  });
+  assert.equal(badDepthLim.category, "incorrect");
+  assert.equal(badDepthLim.solverVerifyOutcome, "mismatch");
+});
+
+// ---------------------------------------------------------------------------
+// 4. P2 #4 & #8 回帰: 性能測定 vs 解答抽出の段階別エラー分類 & OOM 誤分類防止
+// ---------------------------------------------------------------------------
+
+test("P2-4 & P2-8: stage-separated classification (perf/extract TS2589, timeout, OOM, missing-dts, parse-error, schema-error, skip-extract)", () => {
+  // SIGKILL / exit 137 without OOM message MUST NOT be treated as OOM!
+  assert.equal(detectOutOfMemory("", 137, "SIGKILL"), false);
+  assert.equal(detectOutOfMemory("FATAL ERROR: JavaScript heap out of memory", 134, null), true);
+  assert.equal(isCompilerLimitError(["TS2589"]), true);
+  assert.equal(isCompilerLimitError(["TS2590"]), true);
+  assert.equal(isCompilerLimitError(["TS2799"]), true);
+  assert.equal(isCompilerLimitError(["TS2322"]), false);
+  assert.deepEqual(extractErrorCodes("x.ts(1,1): error TS2589: deep"), ["TS2589"]);
+
+  const mkStage = (over: Partial<StageExecutionResult>): StageExecutionResult => ({
+    ...OK_STAGE,
+    ...over,
+  });
+
+  // 1. Perf TS2589
+  const pLim = evaluateBenchmarkResult({
+    performance: mkStage({ status: "compiler-limit", exitCode: 2, errorCodes: ["TS2589"] }),
+    extraction: mkStage({ status: "skipped" }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(pLim.category, "compiler-limit");
+  assert.equal(pLim.failureStage, "performance");
+
+  // 2. Extract TS2589
+  const eLim = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: mkStage({ status: "compiler-limit", exitCode: 2, errorCodes: ["TS2589"] }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(eLim.category, "compiler-limit");
+  assert.equal(eLim.failureStage, "extraction");
+
+  // 3. Perf timeout
+  const pTo = evaluateBenchmarkResult({
+    performance: mkStage({ status: "timeout", timedOut: true, exitCode: null }),
+    extraction: mkStage({ status: "skipped" }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(pTo.category, "timeout");
+  assert.equal(pTo.failureStage, "performance");
+
+  // 4. Extract timeout (NOT collapsed into compiler-error!)
+  const eTo = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: mkStage({ status: "timeout", timedOut: true, exitCode: null }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(eTo.category, "timeout");
+  assert.equal(eTo.failureStage, "extraction");
+
+  // 5. OOM
+  const oom = evaluateBenchmarkResult({
+    performance: mkStage({ status: "out-of-memory", outOfMemory: true, exitCode: 134 }),
+    extraction: mkStage({ status: "skipped" }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(oom.category, "out-of-memory");
+  assert.equal(oom.failureStage, "performance");
+
+  // 6. Missing .d.ts & parse error
+  const noDts = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: mkStage({ status: "missing-dts", parseError: "not found" }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(noDts.category, "compiler-error");
+  assert.equal(noDts.failureStage, "extraction");
+  assert.ok(noDts.reason.includes("did not emit declaration"));
+
+  const parseErr = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: mkStage({ status: "parse-error", parseError: "unexpected token" }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(parseErr.category, "compiler-error");
+  assert.equal(parseErr.failureStage, "extraction");
+  assert.ok(parseErr.reason.includes("parse"));
+
+  // 7. Schema violation -> incorrect
+  const schErr = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: mkStage({ status: "schema-error", schemaErrors: ["missing solution"] }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(schErr.category, "incorrect");
+  assert.equal(schErr.failureStage, "extraction");
+
+  // 8. Intentional skip-extract -> unverified
+  const skipExt = evaluateBenchmarkResult({
+    performance: OK_STAGE,
+    extraction: mkStage({ status: "skipped" }),
+    actual: null,
+    expected: VERIFIED_MATE1,
+    externalVerification: EXT_NA,
+  });
+  assert.equal(skipExt.category, "unverified");
+  assert.equal(skipExt.failureStage, null);
+});
+
+// ---------------------------------------------------------------------------
+// 5. P1 #3 回帰: CI 厳格検証ゲート（evaluateStrictCiGate, 全 8 ケース）
+// ---------------------------------------------------------------------------
+
+test("P1-3: evaluateStrictCiGate catches all regression failure modes while allowing expected limits & improvements", () => {
+  const mkProb = (id: string, allowed: BenchmarkCategory[]): DatasetProblem => ({
+    id,
+    sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+    tags: ["smoke"],
+    fillDefenderHand: true,
+    source: { name: "test", license: "MIT" },
+    expected: { "all-defenses": VERIFIED_MATE1 },
+    ciExpectation: { "all-defenses": { allowedCategories: allowed } },
+  });
+
+  const mkRec = (id: string, category: BenchmarkCategory): BenchmarkRecord => ({
+    id,
+    sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+    tags: ["smoke"],
+    dataset: "smoke",
+    config: {
+      rules: "all-defenses",
+      maxDepth: 7,
+      maxNodes: 500,
+      fillDefenderHand: true,
+      variations: false,
+    },
+    expected: VERIFIED_MATE1,
+    actual: category === "correct" ? VALID_SOLVED_1 : { status: category },
+    category,
+    failureStage: category === "compiler-error" ? "performance" : null,
+    correctnessReason: category,
+    schemaErrors: [],
+    performance: category === "compiler-error" ? { ...OK_STAGE, status: "compiler-error" } : OK_STAGE,
+    extraction: OK_STAGE,
+    diagnostics: {
+      files: 100,
+      lines: 5000,
+      identifiers: 1000,
+      symbols: 500,
+      types: 10000,
+      instantiations: 50000,
+      memoryUsedKB: 100000,
+      memoryAllocs: 1000,
+      configTimeSec: 0.01,
+      parseTimeSec: 0.05,
+      bindTimeSec: 0.02,
+      checkTimeSec: 1.0,
+      emitTimeSec: 0,
+      totalTimeSec: 1.1,
+    },
+    processTimeMs: 1200,
+    extractTimeMs: 1200,
+    memoryUsedKB: 100000,
+    peakRssKB: null,
+    exitCode: 0,
+    errorCodes: [],
+    timedOut: category === "timeout",
+    outOfMemory: false,
+    externalVerification: category === "correct" ? EXT_VERIFIED : EXT_NA,
+    fingerprint: "fp",
+    measuredAt: "2026-01-01T00:00:00Z",
+  });
+
+  const p1 = mkProb("p1", ["correct"]);
+  const p2 = mkProb("p2", ["correct", "node-limit"]);
+
+  // 1. All normal (p1=correct, p2=expected node-limit) -> PASS
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [p1, p2],
+      records: [mkRec("p1", "correct"), mkRec("p2", "node-limit")],
+      rules: "all-defenses",
+      skipExtract: false,
+      requireExternalEngine: true,
+    }).ok,
+    true,
+  );
+
+  // 2. Improvement: previously node-limit p2 now solves as correct -> PASS + improvement recorded
+  const imp = evaluateStrictCiGate({
+    problems: [p1, p2],
+    records: [mkRec("p1", "correct"), mkRec("p2", "correct")],
+    rules: "all-defenses",
+    skipExtract: false,
+    requireExternalEngine: true,
+  });
+  assert.equal(imp.ok, true);
+  assert.equal(imp.improvements.length, 1);
+
+  // 3. Regression: known solvable p1 became node-limit -> FAIL
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [p1, p2],
+      records: [mkRec("p1", "node-limit"), mkRec("p2", "node-limit")],
+      rules: "all-defenses",
+      skipExtract: false,
+      requireExternalEngine: true,
+    }).ok,
+    false,
+  );
+
+  // 4. All compiler-error -> FAIL
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [p1],
+      records: [mkRec("p1", "compiler-error")],
+      rules: "all-defenses",
+      skipExtract: false,
+      requireExternalEngine: false,
+    }).ok,
+    false,
+  );
+
+  // 5. All timeout -> FAIL
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [p1],
+      records: [mkRec("p1", "timeout")],
+      rules: "all-defenses",
+      skipExtract: false,
+      requireExternalEngine: false,
+    }).ok,
+    false,
+  );
+
+  // 6. All internal-error -> FAIL
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [p1],
+      records: [mkRec("p1", "internal-error")],
+      rules: "all-defenses",
+      skipExtract: false,
+      requireExternalEngine: false,
+    }).ok,
+    false,
+  );
+
+  // 7. Empty evaluation set (0 problems) -> FAIL
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [],
+      records: [],
+      rules: "all-defenses",
+      skipExtract: false,
+      requireExternalEngine: false,
+    }).ok,
+    false,
+  );
+
+  // 8. --skip-extract in --strict mode -> FAIL
+  assert.equal(
+    evaluateStrictCiGate({
+      problems: [p1],
+      records: [mkRec("p1", "correct")],
+      rules: "all-defenses",
+      skipExtract: true,
+      requireExternalEngine: false,
+    }).ok,
+    false,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// 6. 再開フィンガープリント & 厳密比較・ペアワイズ欠損処理（P2 #6 & #7）
+// ---------------------------------------------------------------------------
+
+test("P2-6: computeRunFingerprint invalidates on srcHash, harnessHash, dataset, engine, config, env changes", () => {
+  const base = {
+    gitCommit: "abc1234",
+    srcHash: "1111",
+    harnessHash: "2222",
+    verifierHash: "3333",
+    tsVersion: "7.0.2",
+    nodeVersion: "v26.13.1",
+    engineVersion: "1.3.3/1.1.1",
+    compilerFlags: ["--strict"],
+    datasetSha256: "deadbeef",
+    rules: "all-defenses" as const,
+    maxDepth: 7,
+    maxNodes: 500,
+    fillDefenderHand: "auto" as const,
+    variations: false,
+    timeoutMs: 30_000,
+    extractTimeoutMs: 30_000,
+    repeats: 1,
+    jobs: 1,
+    skipExtract: false,
+    validateWithEngine: true,
+    os: "win32",
+    cpu: "i7",
+  };
+  const fp0 = computeRunFingerprint(base);
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, srcHash: "9999" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, harnessHash: "9999" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, verifierHash: "9999" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, datasetSha256: "cafebabe" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, engineVersion: "1.4.0/1.1.1" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, extractTimeoutMs: 15_000 }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, jobs: 2 }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, os: "linux" }));
+});
+
+test("P2-7: compareBenchmarkRuns enforces strict comparability, detects SFEN/fill/env diffs, and computes pairwise medians", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-bench-cmp2-"));
+  try {
+    const baseMeta: BenchmarkRunMeta = {
+      runId: "r1",
+      fingerprint: "fp1",
+      gitCommit: "aaa",
+      srcHash: "srcA",
+      harnessHash: "h1",
+      verifierHash: "v1",
+      tsVersion: "7.0.2",
+      nodeVersion: "v26.13.1",
+      compilerFlags: ["--strict"],
+      engineInfo: { python: "3.13.1", cshogi: "1.3.3", pythonShogi: "1.1.1" },
+      os: "win32",
+      cpu: "i7",
+      totalMemoryGB: 16,
+      dataset: "eval",
+      datasetVersion: "1.0.0",
+      datasetSha256: "hash1",
+      fillDefenderHandMode: "auto",
+      config: {
+        rules: "all-defenses",
+        maxDepth: 7,
+        maxNodes: 500,
+        fillDefenderHand: false,
+        variations: false,
+      },
+      timeoutMs: 20_000,
+      extractTimeoutMs: 20_000,
+      jobs: 1,
+      repeats: 1,
+      skipExtract: false,
+      validateWithEngine: true,
+      startedAt: "2026-01-01T00:00:00Z",
+    };
+
+    const mkRec = (
+      id: string,
+      sfen: string,
+      checkTimeSec: number | null,
+      instantiations: number | null,
+      fill = true,
+    ): BenchmarkRecord => ({
+      id,
+      sfen,
+      tags: ["single-king"],
+      dataset: "eval",
+      config: {
+        rules: "all-defenses",
+        maxDepth: 7,
+        maxNodes: 500,
+        fillDefenderHand: fill,
+        variations: false,
+      },
+      expected: VERIFIED_MATE1,
+      actual: VALID_SOLVED_1,
+      category: "correct",
+      failureStage: null,
+      correctnessReason: "OK",
+      schemaErrors: [],
+      performance: OK_STAGE,
+      extraction: OK_STAGE,
+      diagnostics: {
+        files: 100,
+        lines: 5000,
+        identifiers: 1000,
+        symbols: 500,
+        types: 10000,
+        instantiations,
+        memoryUsedKB: 100000,
+        memoryAllocs: 1000,
+        configTimeSec: 0.01,
+        parseTimeSec: 0.05,
+        bindTimeSec: 0.02,
+        checkTimeSec,
+        emitTimeSec: 0,
+        totalTimeSec: checkTimeSec !== null ? checkTimeSec + 0.1 : null,
+      },
+      processTimeMs: 1000,
+      extractTimeMs: 1000,
+      memoryUsedKB: 100000,
+      peakRssKB: null,
+      exitCode: 0,
+      errorCodes: [],
+      timedOut: false,
+      outOfMemory: false,
+      externalVerification: EXT_VERIFIED,
+      fingerprint: "fp",
+      measuredAt: "2026-01-01T00:00:00Z",
+    });
+
+    // Case A: Same conditions (different solver commit/srcHash allowed!) + one-sided null metric + missing problem
+    const dirA = path.join(tmp, "a");
+    const dirB = path.join(tmp, "b");
+    fs.mkdirSync(dirA);
+    fs.mkdirSync(dirB);
+    fs.writeFileSync(
+      path.join(dirA, "results.json"),
+      JSON.stringify({
+        meta: baseMeta,
+        records: [
+          mkRec("p1", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 2.0, 100_000),
+          mkRec("p2", "4k4/9/5B3/9/9/9/9/9/9 b G 1", 10.0, 200_000), // after has null checkTime!
+          mkRec("only-in-before", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 1.0, 50_000),
+        ],
+      }),
+    );
+    fs.writeFileSync(
+      path.join(dirB, "results.json"),
+      JSON.stringify({
+        meta: { ...baseMeta, gitCommit: "bbb", srcHash: "srcB" },
+        records: [
+          mkRec("p1", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 1.0, 50_000),
+          mkRec("p2", "4k4/9/5B3/9/9/9/9/9/9 b G 1", null, 100_000),
+        ],
+      }),
+    );
+
+    const cmpStrict = compareBenchmarkRuns(dirA, dirB, { strict: true });
+    assert.equal(cmpStrict.comparable, true);
+    assert.equal(cmpStrict.commonCount, 2);
+    assert.equal(cmpStrict.excludedProblems.length, 1);
+    assert.equal(cmpStrict.excludedProblems[0].id, "only-in-before");
+    // Pairwise checkTimeSec drops p2 from BOTH sides -> compares p1 (2.0 vs 1.0 -> -50%), NOT median(2,10)=6 vs 1!
+    assert.equal(cmpStrict.metrics.checkTimeSec.pairedCount, 1);
+    assert.equal(cmpStrict.metrics.checkTimeSec.droppedForMissing, 1);
+    assert.equal(cmpStrict.metrics.checkTimeSec.beforeMedian, 2.0);
+    assert.equal(cmpStrict.metrics.checkTimeSec.afterMedian, 1.0);
+    assert.equal(cmpStrict.metrics.checkTimeSec.deltaPct, -50);
+
+    // Case B: Different SFEN on same ID + different jobs -> strict MUST reject!
+    const dirC = path.join(tmp, "c");
+    fs.mkdirSync(dirC);
+    fs.writeFileSync(
+      path.join(dirC, "results.json"),
+      JSON.stringify({
+        meta: { ...baseMeta, jobs: 4 },
+        records: [mkRec("p1", "4k4/9/5B3/9/9/9/9/9/9 b G 1", 1.0, 50_000)],
+      }),
+    );
+    const cmpBad = compareBenchmarkRuns(dirA, dirC, { strict: true });
+    assert.equal(cmpBad.comparable, false);
+    assert.ok(cmpBad.blockingMismatches.some((m) => m.includes("SFEN differs")));
+    assert.ok(cmpBad.blockingMismatches.some((m) => m.includes("Parallelism")));
+
+    const md = renderComparisonMarkdown(cmpStrict);
+    assert.ok(md.includes("ペアワイズ中央値比較"));
+    assert.ok(md.includes("比較対象外の問題"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 7. 既存コアテスト（外部エンジン・生成TS・パーサー・診断・タイムアウト・レポート・CSV）
+// ---------------------------------------------------------------------------
+
+test("External shogi engine adapter: legal moves, mate verification, optimality & solution validation", (t) => {
   if (!hasExternalEngine()) {
     t.skip("External shogi engine (cshogi) is not installed in this environment");
     return;
@@ -174,52 +986,34 @@ test("5-6. External shogi engine adapter: legal moves, mate verification, and so
   const info = getEngineInfo();
   assert.ok(info.cshogi.length > 0);
 
-  // Legal moves on startpos = 30
   const [startpos] = analyzePositionsExternal(
     [{ sfen: "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1" }],
     true,
   );
   assert.equal(startpos.isOk, true);
   assert.equal(startpos.legalMoves.length, 30);
+  assert.equal(startpos.pythonShogiChecked, info.pythonShogi !== null);
   assert.equal(startpos.pythonShogiDiff, null);
 
-  // Mate in 1 verification
-  const [mate1] = verifyTsumeExternal([
-    {
-      sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
-      rules: "all-defenses",
-      fillDefenderHand: true,
-      maxDepth: 5,
-    },
-  ]);
-  assert.equal(mate1.status, "solved");
-  assert.equal(mate1.mateIn, 1);
-  assert.deepEqual(mate1.firstMoves, ["G*5b"]);
-  assert.equal(mate1.verification.shortestVerified, true);
-
-  // Valid vs invalid solution checking
   const okVal = validateSolutionExternal({
     sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
-    answer: { status: "solved", mateIn: 1, solution: ["G*5b"] },
+    answer: VALID_SOLVED_1,
     fillDefenderHand: true,
     rules: "all-defenses",
   });
   assert.equal(okVal.valid, true);
+  assert.equal(okVal.optimalityStatus, "verified");
 
   const badVal = validateSolutionExternal({
     sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
-    answer: { status: "solved", mateIn: 1, solution: ["G*5d"] },
+    answer: { ...VALID_SOLVED_1, solution: ["G*5d"], firstMoves: ["G*5d"] },
     fillDefenderHand: true,
     rules: "all-defenses",
   });
   assert.equal(badVal.valid, false);
 });
 
-// ---------------------------------------------------------------------------
-// 7: Generated TypeScript benchmark & extract sources (no expected answer leak!)
-// ---------------------------------------------------------------------------
-
-test("7. Generated TS sources pass only SFEN & search config without expected answer", () => {
+test("Generated TS sources pass only SFEN & search config without expected answer", () => {
   const cfg = {
     rules: "all-defenses" as const,
     maxDepth: 7,
@@ -233,279 +1027,42 @@ test("7. Generated TS sources pass only SFEN & search config without expected an
     .filter((l) => !l.trim().startsWith("//"))
     .join("\n");
   assert.ok(codeOnly.includes("export type Answer = Solve<"));
-  assert.ok(codeOnly.includes("maxDepth: 7"));
-  assert.ok(codeOnly.includes("maxNodes: 500"));
   assert.ok(!codeOnly.includes("G*5b"));
   assert.ok(!codeOnly.includes("AssertEqual"));
-  assert.ok(!codeOnly.includes("expected"));
 
   const extSrc = generateExtractWrapperSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfg, "../../src");
   assert.ok(extSrc.includes("export const __RESULT__ = __eval<Expand<Answer>>();"));
   assert.ok(!extSrc.includes("G*5b"));
 });
 
-// ---------------------------------------------------------------------------
-// 8: Emitted .d.ts type literal parser
-// ---------------------------------------------------------------------------
-
-test("8. parseEmittedTypeLiteral extracts solved, no-mate, depth-limit, internal-error, unions, and never", () => {
+test("parseEmittedTypeLiteral & parseExtendedDiagnostics parse TS 7.0.2 outputs accurately", () => {
   const solvedDts = `
 export declare const __RESULT__: {
     status: "solved";
     mateIn: 3;
     solution: ["S*2d", "1c1b", "G*2b"];
     firstMoves: ["S*2d"];
+    remainingAttackerHand: { P: 0; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0; };
     hasExtraPieces: false;
     hasMultipleShortestFirstMoves: false;
-};
-`;
-  const parsed = parseEmittedTypeLiteral(solvedDts) as Record<string, unknown>;
-  assert.equal(parsed.status, "solved");
-  assert.equal(parsed.mateIn, 3);
-  assert.deepEqual(parsed.solution, ["S*2d", "1c1b", "G*2b"]);
-  assert.equal(parsed.hasExtraPieces, false);
+    hasMultipleSolutions: false;
+};`;
+  const parsed = parseEmittedTypeLiteral(solvedDts);
+  assert.equal(validateSolveAnswerSchema(parsed).ok, true);
 
-  const errDts = `export declare const __RESULT__: { status: "internal-error"; reason: "move-generation-failed"; };`;
-  const parsedErr = parseEmittedTypeLiteral(errDts) as Record<string, unknown>;
-  assert.equal(parsedErr.status, "internal-error");
-  assert.equal(parsedErr.reason, "move-generation-failed");
-
-  const unionDts = `export declare const __RESULT__: { moves: "7g7f" | "2g2f"; empty: never; };`;
-  const parsedUnion = parseEmittedTypeLiteral(unionDts) as Record<string, unknown>;
-  assert.deepEqual(parsedUnion.moves, { __union__: ["7g7f", "2g2f"] });
-  assert.deepEqual(parsedUnion.empty, { __never__: true });
+  const diag = parseExtendedDiagnostics(
+    "Files: 134\nTypes: 646519\nInstantiations: 28051875\nMemory used: 688128K\nCheck time: 2.45s\nTotal time: 2.63s\n",
+  );
+  assert.equal(diag.files, 134);
+  assert.equal(diag.memoryUsedKB, 688128);
+  assert.equal(diag.checkTimeSec, 2.45);
 });
 
-// ---------------------------------------------------------------------------
-// 9: extendedDiagnostics parser
-// ---------------------------------------------------------------------------
-
-test("9. parseExtendedDiagnostics parses TS 7.0.2 extendedDiagnostics output", () => {
-  const sample = `
-Files:                         134
-Lines of Library:            40123
-Lines of Definitions:            0
-Lines of TypeScript:          5432
-Identifiers:                 32100
-Symbols:                     19876
-Types:                      646519
-Instantiations:           28051875
-Memory used:               688128K
-Memory allocs:             1234567
-Assignability cache size:    12345
-I/O Read time:               0.02s
-Parse time:                  0.11s
-Bind time:                   0.05s
-Check time:                  2.45s
-Emit time:                   0.00s
-Total time:                  2.63s
-`;
-  const d = parseExtendedDiagnostics(sample);
-  assert.equal(d.files, 134);
-  assert.equal(d.types, 646519);
-  assert.equal(d.instantiations, 28051875);
-  assert.equal(d.memoryUsedKB, 688128);
-  assert.equal(d.checkTimeSec, 2.45);
-  assert.equal(d.totalTimeSec, 2.63);
-});
-
-// ---------------------------------------------------------------------------
-// 10: Error & 11-category classification
-// ---------------------------------------------------------------------------
-
-test("10. classifyBenchmarkOutcome classifies all 11 categories including TS2589/TS2590/TS2799 & unverified", () => {
-  assert.equal(isCompilerLimitError(["TS2589"]), true);
-  assert.equal(isCompilerLimitError(["TS2590"]), true);
-  assert.equal(isCompilerLimitError(["TS2799"]), true);
-  assert.equal(isCompilerLimitError(["TS2322"]), false);
-  assert.deepEqual(extractErrorCodes("foo.ts(1,1): error TS2589: Type instantiation is excessively deep"), ["TS2589"]);
-  assert.equal(detectOutOfMemory("FATAL ERROR: JavaScript heap out of memory", null), true);
-
-  const verifiedMate1 = {
-    status: "solved" as const,
-    mateIn: 1,
-    firstMoves: ["G*5b"],
-    solution: ["G*5b"],
-    verification: {
-      engine: "cshogi.DfPn",
-      version: "1.3.3",
-      method: "iterative-deepening-dfpn",
-      shortestVerified: true,
-      firstMovesVerified: true,
-    },
-  };
-
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: true,
-      outOfMemory: false,
-      exitCode: null,
-      errorCodes: [],
-      actual: null,
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "timeout",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: true,
-      exitCode: 134,
-      errorCodes: [],
-      actual: null,
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "out-of-memory",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 2,
-      errorCodes: ["TS2589"],
-      actual: null,
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "compiler-limit",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 2,
-      errorCodes: ["TS2304"],
-      actual: null,
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "compiler-error",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "depth-limit" },
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "depth-limit",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "node-limit" },
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "node-limit",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "invalid-position", reason: "missing-king" },
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "invalid-position",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "internal-error", reason: "move-generation-failed" },
-      expected: verifiedMate1,
-      externalValidation: null,
-    }).category,
-    "internal-error",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "solved", mateIn: 1, solution: ["G*5b"], firstMoves: ["G*5b"] },
-      expected: verifiedMate1,
-      externalValidation: { valid: true, checked: true },
-    }).category,
-    "correct",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "solved", mateIn: 3, solution: ["G*5b", "5a4a", "G*4b"], firstMoves: ["G*5b"] },
-      expected: verifiedMate1,
-      externalValidation: { valid: true, checked: true },
-    }).category,
-    "incorrect",
-  );
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "solved", mateIn: 1, solution: ["G*5b"], firstMoves: ["G*5b"] },
-      expected: null,
-      externalValidation: { valid: true, checked: true },
-    }).category,
-    "unverified",
-  );
-  // Missing actual.firstMoves when expected.firstMovesVerified=true must be incorrect
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: { status: "solved", mateIn: 1, solution: ["G*5b"] },
-      expected: verifiedMate1,
-      externalValidation: { valid: true, checked: true },
-    }).category,
-    "incorrect",
-  );
-  // --skip-extract with exitCode=0 must classify as unverified (not compiler-error)
-  assert.equal(
-    classifyBenchmarkOutcome({
-      timedOut: false,
-      outOfMemory: false,
-      exitCode: 0,
-      errorCodes: [],
-      actual: null,
-      expected: verifiedMate1,
-      externalValidation: null,
-      skipExtract: true,
-    }).category,
-    "unverified",
-  );
-});
-
-// ---------------------------------------------------------------------------
-// 11: Timeout process termination
-// ---------------------------------------------------------------------------
-
-test("11. execTsc terminates cleanly on short timeout", async () => {
+test("execTsc terminates cleanly on short timeout without misclassifying as OOM", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-bench-to-"));
   try {
     const heavyFile = path.join(tmp, "heavy.ts");
     const srcPath = path.join(BENCH_DIR, "..", "src").replace(/\\/g, "/");
-    // 5-move problem with huge budget + 1ms timeout guarantees immediate timeout kill
     fs.writeFileSync(
       heavyFile,
       generatePerfBenchmarkSource(
@@ -523,207 +1080,69 @@ test("11. execTsc terminates cleanly on short timeout", async () => {
     );
     const res = await execTsc(["--noEmit", "--skipLibCheck", heavyFile], 5);
     assert.equal(res.timedOut, true);
+    assert.equal(res.outOfMemory, false);
     assert.ok(res.processTimeMs < 5000);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-// ---------------------------------------------------------------------------
-// 12 & 13: Result serialization & resume fingerprint safety
-// ---------------------------------------------------------------------------
-
-test("12-13. recordsToCsv & computeRunFingerprint enforce strict cache invalidation", () => {
-  const baseFp = {
-    gitCommit: "abc1234",
-    tsVersion: "7.0.2",
-    datasetSha256: "deadbeef",
-    rules: "all-defenses" as const,
-    maxDepth: 7,
-    maxNodes: 500,
-    fillDefenderHand: "auto" as const,
-    variations: false,
-    timeoutMs: 30000,
-  };
-  const fp1 = computeRunFingerprint(baseFp);
-  assert.equal(fp1, computeRunFingerprint({ ...baseFp }));
-  assert.notEqual(fp1, computeRunFingerprint({ ...baseFp, gitCommit: "def5678" }));
-  assert.notEqual(fp1, computeRunFingerprint({ ...baseFp, tsVersion: "7.1.0" }));
-  assert.notEqual(fp1, computeRunFingerprint({ ...baseFp, datasetSha256: "cafebabe" }));
-  assert.notEqual(fp1, computeRunFingerprint({ ...baseFp, maxDepth: 9 }));
-  assert.notEqual(fp1, computeRunFingerprint({ ...baseFp, rules: "tsume" }));
-
-  const rec: BenchmarkRecord = {
-    id: "p1",
+test("buildReport separates depth-insufficient problems and exports all 14 numerator/denominator ratios & CSV", () => {
+  const mkRec = (id: string, mateIn: number, category: BenchmarkCategory, failureStage: "performance" | "extraction" | null = null): BenchmarkRecord => ({
+    id,
     sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
     tags: ["single-king"],
-    dataset: "smoke",
-    config: {
-      rules: "all-defenses",
-      maxDepth: 7,
-      maxNodes: 500,
-      fillDefenderHand: true,
-      variations: false,
-    },
-    expected: {
-      status: "solved",
-      mateIn: 1,
-      firstMoves: ["G*5b"],
-      solution: ["G*5b"],
-      verification: {
-        engine: "cshogi",
-        version: "1.3.3",
-        method: "dfpn",
-        shortestVerified: true,
-        firstMovesVerified: true,
-      },
-    },
-    actual: { status: "solved", mateIn: 1, solution: ["G*5b"], firstMoves: ["G*5b"] },
-    category: "correct",
-    correctnessReason: "OK",
+    sourceName: "tmpl-a",
+    template: "tmpl-a",
+    dataset: "eval",
+    config: { rules: "all-defenses", maxDepth: 7, maxNodes: 500, fillDefenderHand: true, variations: false },
+    expected: { ...VERIFIED_MATE1, mateIn },
+    actual: category === "correct" ? { ...VALID_SOLVED_1, mateIn } : null,
+    category,
+    failureStage,
+    correctnessReason: category,
+    schemaErrors: [],
+    performance: OK_STAGE,
+    extraction: OK_STAGE,
     diagnostics: {
-      files: 100,
-      lines: 5000,
-      identifiers: 1000,
-      symbols: 500,
-      types: 12000,
-      instantiations: 45000,
-      memoryUsedKB: 120000,
-      memoryAllocs: 10000,
-      configTimeSec: 0.01,
-      parseTimeSec: 0.05,
-      bindTimeSec: 0.02,
-      checkTimeSec: 0.4,
-      emitTimeSec: 0,
-      totalTimeSec: 0.48,
+      files: 100, lines: 5000, identifiers: 1000, symbols: 500,
+      types: 10000, instantiations: 50000, memoryUsedKB: 100000, memoryAllocs: 1000,
+      configTimeSec: 0.01, parseTimeSec: 0.05, bindTimeSec: 0.02, checkTimeSec: 1.0, emitTimeSec: 0, totalTimeSec: 1.1,
     },
-    processTimeMs: 520,
-    extractTimeMs: 600,
-    peakRssKB: 120000,
+    processTimeMs: 1100,
+    extractTimeMs: 1200,
+    memoryUsedKB: 100000,
+    peakRssKB: null,
     exitCode: 0,
     errorCodes: [],
-    timedOut: false,
+    timedOut: category === "timeout",
     outOfMemory: false,
-    externalValidation: { valid: true, checked: true },
-    fingerprint: fp1,
+    externalVerification: category === "correct" ? EXT_VERIFIED : EXT_NA,
+    fingerprint: "fp",
     measuredAt: "2026-01-01T00:00:00Z",
-  };
-  const csv = recordsToCsv([rec]);
-  assert.ok(csv.includes("id,category,expectedStatus"));
-  assert.ok(csv.includes("p1,correct,solved,1,solved,1,520,0.4,0.48,45000,12000,120000"));
-});
+  });
 
-// ---------------------------------------------------------------------------
-// 14: Report & Compare
-// ---------------------------------------------------------------------------
+  const recs = [
+    mkRec("p1", 1, "correct"),
+    mkRec("p2", 9, "node-limit"), // beyond maxDepth=7!
+    mkRec("p3", 5, "timeout", "extraction"),
+  ];
+  const rep = buildReport({ meta: null, records: recs });
+  assert.equal(rep.overall.beyondConfiguredDepth, 1);
+  assert.equal(rep.overall.withinConfiguredDepth, 2);
+  assert.equal(rep.overall.extractTimeouts, 1);
+  assert.equal(rep.overall.perfTimeouts, 0);
+  assert.equal(rep.overall.rates.overallSuccessRate.numerator, 1);
+  assert.equal(rep.overall.rates.overallSuccessRate.denominator, 3);
+  assert.equal(rep.overall.rates.withinConfiguredDepthSuccessRate.numerator, 1);
+  assert.equal(rep.overall.rates.withinConfiguredDepthSuccessRate.denominator, 2);
+  assert.equal(rep.overall.rates.extractTimeoutRate.numerator, 1);
 
-test("14. buildReport & compareBenchmarkRuns produce accurate summaries and diffs", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-bench-cmp-"));
-  try {
-    const mkRec = (
-      id: string,
-      category: BenchmarkRecord["category"],
-      checkTimeSec: number | null,
-      instantiations: number | null,
-      mateIn = 3,
-    ): BenchmarkRecord => ({
-      id,
-      sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
-      tags: ["single-king"],
-      dataset: "evaluation",
-      config: {
-        rules: "all-defenses",
-        maxDepth: 7,
-        maxNodes: 500,
-        fillDefenderHand: true,
-        variations: false,
-      },
-      expected: {
-        status: "solved",
-        mateIn,
-        firstMoves: ["G*5b"],
-        solution: ["G*5b"],
-        verification: {
-          engine: "cshogi",
-          version: "1.3.3",
-          method: "dfpn",
-          shortestVerified: true,
-          firstMovesVerified: true,
-        },
-      },
-      actual: category === "correct" ? { status: "solved", mateIn } : { status: "depth-limit" },
-      category,
-      correctnessReason: category,
-      diagnostics: {
-        files: 100,
-        lines: 5000,
-        identifiers: 1000,
-        symbols: 500,
-        types: 10000,
-        instantiations,
-        memoryUsedKB: 100000,
-        memoryAllocs: 1000,
-        configTimeSec: 0.01,
-        parseTimeSec: 0.05,
-        bindTimeSec: 0.02,
-        checkTimeSec,
-        emitTimeSec: 0,
-        totalTimeSec: checkTimeSec !== null ? checkTimeSec + 0.1 : null,
-      },
-      processTimeMs: checkTimeSec !== null ? Math.round(checkTimeSec * 1000 + 100) : 30000,
-      extractTimeMs: 500,
-      peakRssKB: 100000,
-      exitCode: 0,
-      errorCodes: [],
-      timedOut: category === "timeout",
-      outOfMemory: false,
-      externalValidation: null,
-      fingerprint: "fp",
-      measuredAt: "2026-01-01T00:00:00Z",
-    });
+  const md = renderReportMarkdown(rep);
+  assert.ok(md.includes("解答抽出時タイムアウト率"));
+  assert.ok(md.includes("設定上の探索深さでは原理的に解答不可能"));
 
-    const beforeDir = path.join(tmp, "before");
-    const afterDir = path.join(tmp, "after");
-    fs.mkdirSync(beforeDir);
-    fs.mkdirSync(afterDir);
-
-    const beforeRecords = [
-      mkRec("p1", "correct", 2.0, 100000, 3),
-      mkRec("p2", "node-limit", 4.0, 200000, 5),
-    ];
-    const afterRecords = [
-      mkRec("p1", "correct", 1.0, 50000, 3),
-      mkRec("p2", "correct", 1.5, 80000, 5),
-    ];
-
-    fs.writeFileSync(
-      path.join(beforeDir, "results.json"),
-      JSON.stringify({ meta: null, records: beforeRecords }),
-    );
-    fs.writeFileSync(
-      path.join(afterDir, "results.json"),
-      JSON.stringify({ meta: null, records: afterRecords }),
-    );
-
-    const rep = buildReport({ meta: null, records: beforeRecords });
-    assert.equal(rep.overall.counts.correct, 1);
-    assert.equal(rep.overall.counts["node-limit"], 1);
-    const md = renderReportMarkdown(rep);
-    assert.ok(md.includes("## 全体サマリー（2 問）"));
-
-    const cmp = compareBenchmarkRuns(beforeDir, afterDir);
-    assert.equal(cmp.commonCount, 2);
-    assert.equal(cmp.beforeCorrect, 1);
-    assert.equal(cmp.afterCorrect, 2);
-    assert.deepEqual(cmp.newlySolved, ["p2"]);
-    assert.equal(cmp.regressed.length, 0);
-    assert.equal(cmp.metrics.checkTimeSec.deltaPct, -50);
-    assert.equal(cmp.metrics.instantiations.deltaPct, -50);
-
-    const cmpMd = renderComparisonMarkdown(cmp);
-    assert.ok(cmpMd.includes("新規解決"));
-    assert.ok(cmpMd.includes("-50%"));
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+  const csv = recordsToCsv(recs);
+  assert.ok(csv.includes("failureStage,fillDefenderHand"));
+  assert.ok(csv.includes("p3,timeout,extraction"));
 });

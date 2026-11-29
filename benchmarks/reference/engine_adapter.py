@@ -699,6 +699,55 @@ class ExactAndOrVerifier:
         }
 
 
+def reconstruct_optimal_pv(
+    effective_sfen: str,
+    mate_in: int,
+    rules: str = "all-defenses",
+    max_nodes: int = 80_000,
+) -> list[str] | None:
+    """
+    指定手数 mate_in の強制詰み局面について、攻め方最短・玉方最長の代表手順を再構築する。
+    cshogi.DfPn.get_pv() は手数一致でも途中応手が最長でない場合があるため、各手番で最適手を選択する。
+    """
+    b = cshogi.Board(effective_sfen)
+    line: list[str] = []
+    for idx in range(mate_in):
+        rem = mate_in - idx
+        if idx % 2 == 0:
+            chosen: str | None = None
+            for m in b.legal_moves:
+                b.push(m)
+                if b.is_check():
+                    st = _check_mate_within(
+                        b, rem - 1, rules, is_defender_turn=True, max_nodes=max_nodes
+                    )
+                    if st == "mate":
+                        chosen = cshogi.move_to_usi(m)
+                        break
+                b.pop()
+            if chosen is None:
+                return None
+            line.append(chosen)
+        else:
+            chosen = None
+            for m in get_effective_defense_moves(b, rules):
+                b.push(m)
+                if rem <= 3:
+                    chosen = cshogi.move_to_usi(m)
+                    break
+                st = _check_mate_within(
+                    b, rem - 3, rules, is_defender_turn=False, max_nodes=max_nodes
+                )
+                if st == "no-mate-within":
+                    chosen = cshogi.move_to_usi(m)
+                    break
+                b.pop()
+            if chosen is None:
+                return None
+            line.append(chosen)
+    return line
+
+
 def verify_tsume_dfpn(
     sfen: str,
     max_depth: int = 21,
@@ -707,7 +756,15 @@ def verify_tsume_dfpn(
 ) -> dict[str, Any]:
     """
     cshogi.DfPn の反復深化（depth = 1, 3, 5, ..., max_depth）により、
-    all-defenses ルールでの最短詰み手数・全最短初手・不詰を高速かつ厳密に検証する。
+    all-defenses ルールでの最短詰み手数・全最短初手・不詰を検証する。
+
+    cshogi 1.3.3 の DfPn 仕様（実機検証済み）:
+      - `result == MATE (1)`: `max_depth` 以内の強制詰みを証明。
+      - `result == NO_MATE (2)`: 深さ上限・ノード上限に一度も到達せず反証木が閉じた完全な不詰証明。
+      - `result == UNKNOWN (0)`: 深さ上限到達、または `searched_node >= max_search_node` による未確定。
+      - 単一の深い `max_depth` 呼び出しでは `get_pv` が最短手数より長い手順を返すことがあるため、
+        `d = 1, 3, ..., max_depth` の反復深化が必須。
+      - `d <= 5` でノード上限に収まる場合は `ExactAndOrVerifier` の方が最短・最長・全初手を厳密保証できる。
     """
     t0 = time.perf_counter()
     board = cshogi.Board(sfen)
@@ -721,6 +778,7 @@ def verify_tsume_dfpn(
 
     total_nodes = 0
     shortest_certain = True
+    notes: list[str] = []
 
     for d in range(1, max_depth + 1, 2):
         dp = cshogi.DfPn()
@@ -731,8 +789,18 @@ def verify_tsume_dfpn(
 
         if found and dp.result == dp.MATE:
             pv = [cshogi.move_to_usi(m) for m in dp.get_pv(board)]
+            # Reconstruct minimax-optimal (attacker-shortest / defender-longest) PV when d >= 3
+            if d >= 3 and len(pv) == d:
+                opt_pv = reconstruct_optimal_pv(sfen, d, "all-defenses", max_nodes=min(max_nodes, 80_000))
+                if opt_pv is not None:
+                    pv = opt_pv
+            # If PV length < d, an earlier depth failed to find this shorter mate -> shortest not proven!
+            if len(pv) != d:
+                shortest_certain = False
+                notes.append(f"pv length {len(pv)} != iterative depth {d}")
             first_moves: list[str] = []
             fm_verified = False
+            depth_limited_unknowns = 0
 
             if find_all_first_moves:
                 fm_verified = True
@@ -750,12 +818,29 @@ def verify_tsume_dfpn(
                             total_nodes += dp_sub.searched_node
                             if r_sub and dp_sub.result == dp_sub.MATE:
                                 first_moves.append(cshogi.move_to_usi(m))
-                            elif dp_sub.searched_node >= max_nodes:
-                                fm_verified = False
+                            elif dp_sub.result == dp_sub.NO_MATE:
+                                # Unconditionally disproven (no mate at any depth)
+                                pass
+                            else:
+                                # result == UNKNOWN (depth-limit or node-limit)
+                                if dp_sub.searched_node >= max_nodes:
+                                    fm_verified = False
+                                    notes.append(
+                                        f"child {cshogi.move_to_usi(m)} hit node limit ({dp_sub.searched_node}/{max_nodes})"
+                                    )
+                                else:
+                                    depth_limited_unknowns += 1
                     board.pop()
                 first_moves = sorted(set(first_moves))
-                if not first_moves and pv:
-                    first_moves = [pv[0]]
+                if not first_moves:
+                    # Never claim firstMovesVerified=True when falling back to PV!
+                    fm_verified = False
+                    if pv:
+                        first_moves = [pv[0]]
+                        notes.append("firstMoves fallback to pv[0]; not fully verified")
+                elif pv and pv[0] not in first_moves:
+                    fm_verified = False
+                    notes.append(f"pv[0] ({pv[0]}) missing from enumerated firstMoves")
             elif pv:
                 first_moves = [pv[0]]
 
@@ -768,11 +853,14 @@ def verify_tsume_dfpn(
                     "engine": "cshogi.DfPn",
                     "version": ver,
                     "method": "iterative-deepening-dfpn",
+                    "forcedMateProven": True,
                     "shortestVerified": shortest_certain,
                     "firstMovesVerified": fm_verified and shortest_certain,
                     "noMateProven": False,
                     "searchedNodes": total_nodes,
+                    "depthLimitedUnknownChildren": depth_limited_unknowns,
                     "elapsedMs": round((time.perf_counter() - t0) * 1000, 3),
+                    **({"note": "; ".join(notes)} if notes else {}),
                 },
             }
 
@@ -783,6 +871,7 @@ def verify_tsume_dfpn(
                     "engine": "cshogi.DfPn",
                     "version": ver,
                     "method": "iterative-deepening-dfpn",
+                    "forcedMateProven": False,
                     "shortestVerified": True,
                     "firstMovesVerified": True,
                     "noMateProven": True,
@@ -802,6 +891,7 @@ def verify_tsume_dfpn(
             "engine": "cshogi.DfPn",
             "version": ver,
             "method": "iterative-deepening-dfpn",
+            "forcedMateProven": False,
             "shortestVerified": False,
             "firstMovesVerified": False,
             "noMateProven": False,
@@ -843,63 +933,358 @@ def verify_tsume_position(
     return res
 
 
+def _attacker_hand_dict(board: cshogi.Board, attacker: int) -> dict[str, int]:
+    h = board.pieces_in_hand[attacker]
+    return {
+        "P": int(h[cshogi.HPAWN]),
+        "L": int(h[cshogi.HLANCE]),
+        "N": int(h[cshogi.HKNIGHT]),
+        "S": int(h[cshogi.HSILVER]),
+        "G": int(h[cshogi.HGOLD]),
+        "B": int(h[cshogi.HBISHOP]),
+        "R": int(h[cshogi.HROOK]),
+    }
+
+
+def _check_mate_within(
+    board: cshogi.Board,
+    rem_ply: int,
+    rules: str,
+    is_defender_turn: bool,
+    max_nodes: int = 50_000,
+) -> str:
+    """
+    外部エンジンで残手数 rem_ply 以内の強制詰みの有無を判定する。
+    返り値: "mate" | "no-mate-within" | "unverified"
+    """
+    if rem_ply == 0:
+        if not is_defender_turn:
+            return "no-mate-within"
+        if not board.is_check():
+            return "no-mate-within"
+        return "mate" if len(get_effective_defense_moves(board, rules)) == 0 else "no-mate-within"
+
+    if rules == "tsume" or rem_ply <= 4:
+        v = ExactAndOrVerifier(rules=rules, max_nodes=max_nodes)
+        b_copy = board.copy()
+        if is_defender_turn:
+            st, _, _ = v._defend(b_copy, rem_ply, set())
+        else:
+            st, _, _ = v._attack(b_copy, rem_ply, set())
+        if st == "mate":
+            return "mate"
+        if st in ("no-mate", "depth-limit"):
+            return "no-mate-within"
+        return "unverified"
+
+    dp = cshogi.DfPn()
+    dp.set_max_depth(rem_ply)
+    dp.set_max_search_node(max_nodes)
+    ok = dp.search_andnode(board) if is_defender_turn else dp.search(board)
+    if ok and dp.result == dp.MATE:
+        return "mate"
+    if dp.result == dp.NO_MATE:
+        return "no-mate-within"
+    if dp.searched_node >= max_nodes:
+        return "unverified"
+    return "no-mate-within"
+
+
+def _validate_line(
+    start_board: cshogi.Board,
+    line: list[str],
+    expected_len: int,
+    rules: str,
+    label: str,
+    expected_hand: dict[str, int] | None = None,
+) -> list[str]:
+    issues: list[str] = []
+    if len(line) != expected_len:
+        issues.append(f"{label}: line length {len(line)} != mateIn {expected_len}")
+    if expected_len % 2 != 1 or expected_len <= 0:
+        issues.append(f"{label}: mateIn must be positive odd integer, got {expected_len}")
+    board = start_board.copy()
+    attacker_turn = board.turn
+    for idx, usi in enumerate(line):
+        legal_set = set(get_legal_moves_usi(board))
+        if usi not in legal_set:
+            issues.append(f"{label} ply {idx + 1}: illegal move {usi}")
+            return issues
+        board.push_usi(usi)
+        if idx % 2 == 0:
+            if not board.is_check():
+                issues.append(f"{label} ply {idx + 1}: attacker move {usi} is not a check")
+        else:
+            if board.turn != attacker_turn:
+                issues.append(f"{label} ply {idx + 1}: unexpected turn after defender move")
+    if not issues:
+        if not board.is_check():
+            issues.append(f"{label}: final position is not in check")
+        else:
+            rem_def = get_effective_defense_moves(board, rules)
+            if len(rem_def) != 0:
+                issues.append(
+                    f"{label}: final position has {len(rem_def)} remaining effective defenses: "
+                    f"{[cshogi.move_to_usi(m) for m in rem_def[:5]]}"
+                )
+        if expected_hand is not None:
+            actual_hand = _attacker_hand_dict(board, attacker_turn)
+            if actual_hand != expected_hand:
+                issues.append(
+                    f"{label}: remainingAttackerHand mismatch: actual={actual_hand}, claimed={expected_hand}"
+                )
+    return issues
+
+
 def validate_solver_answer(
     sfen: str,
     answer: dict[str, Any],
     fill_defender_hand: bool = True,
     rules: str = "all-defenses",
+    check_optimality: bool = True,
+    optimality_max_nodes: int = 40_000,
 ) -> dict[str, Any]:
     """
-    TS ソルバーが出力した解答（status, mateIn, solution, firstMoves 等）を
-    外部エンジン（cshogi）上で独立検証する。
+    TS ソルバーが出力した解答（status, mateIn, solution, firstMoves, remainingAttackerHand,
+    solutions, variations 等）を外部エンジン（cshogi）上で独立検証する（Section 2.3 & 2.4）。
     """
     status = answer.get("status")
     if status != "solved":
-        return {"valid": True, "checked": False, "note": f"non-solved status: {status}"}
+        return {
+            "valid": True,
+            "checked": False,
+            "optimalityStatus": "not-applicable",
+            "note": f"non-solved status: {status}",
+        }
 
     effective_sfen = fill_defender_hand_sfen(sfen) if fill_defender_hand else sfen
     board = cshogi.Board(effective_sfen)
-    solution: list[str] = answer.get("solution", [])
-    mate_in: int = answer.get("mateIn", -1)
+    if not safe_is_ok(board):
+        return {
+            "valid": False,
+            "checked": True,
+            "issues": [f"invalid effective SFEN: {effective_sfen}"],
+            "optimalityStatus": "mismatch",
+            "effectiveSfen": effective_sfen,
+        }
+
+    solution = answer.get("solution")
+    mate_in = answer.get("mateIn")
+    first_moves = answer.get("firstMoves")
+    rem_hand = answer.get("remainingAttackerHand")
     issues: list[str] = []
 
-    if len(solution) != mate_in:
-        issues.append(f"solution length {len(solution)} != mateIn {mate_in}")
-    if mate_in % 2 != 1 or mate_in <= 0:
-        issues.append(f"mateIn must be positive odd integer, got {mate_in}")
+    if not isinstance(solution, list) or not all(isinstance(x, str) for x in solution):
+        issues.append("solution must be a list of USI strings")
+        return {
+            "valid": False,
+            "checked": True,
+            "issues": issues,
+            "optimalityStatus": "mismatch",
+            "effectiveSfen": effective_sfen,
+        }
+    if not isinstance(mate_in, int):
+        issues.append(f"mateIn must be integer, got {mate_in!r}")
+        return {
+            "valid": False,
+            "checked": True,
+            "issues": issues,
+            "optimalityStatus": "mismatch",
+            "effectiveSfen": effective_sfen,
+        }
 
-    attacker_turn = board.turn
-    for idx, usi in enumerate(solution):
-        legal_set = set(get_legal_moves_usi(board))
-        if usi not in legal_set:
-            issues.append(f"ply {idx + 1}: illegal move {usi}")
-            break
-        board.push_usi(usi)
-        if idx % 2 == 0:
-            # Attacker's move must give check
-            if not board.is_check():
-                issues.append(f"ply {idx + 1}: attacker move {usi} is not a check")
-        else:
-            # Defender's move must resolve check (guaranteed by legal_moves)
-            if board.turn != attacker_turn:
-                issues.append(f"ply {idx + 1}: unexpected turn after defender move")
+    if isinstance(first_moves, list) and solution:
+        if solution[0] not in first_moves:
+            issues.append(f"solution[0] ({solution[0]}) is not in firstMoves ({first_moves})")
 
-    if not issues:
-        # Final position must be in check with zero effective defenses
-        if not board.is_check():
-            issues.append("final position is not in check")
-        else:
-            rem_def = get_effective_defense_moves(board, rules)
-            if len(rem_def) != 0:
-                issues.append(
-                    f"final position has {len(rem_def)} remaining effective defenses: "
-                    f"{[cshogi.move_to_usi(m) for m in rem_def[:5]]}"
+    expected_hand = rem_hand if isinstance(rem_hand, dict) else None
+    issues.extend(_validate_line(board, solution, mate_in, rules, "solution", expected_hand))
+
+    # 2.3 Intermediate minimax optimality (attacker-shortest & defender-longest)
+    optimality_status = "unverified"
+    optimality_issues: list[str] = []
+    optimality_unverified_reasons: list[str] = []
+
+    if not issues and check_optimality:
+        b_walk = board.copy()
+        any_unverified = False
+        for idx, usi in enumerate(solution):
+            rem_ply = mate_in - idx
+            if idx % 2 == 0:
+                # Attacker node: verify no shorter mate in rem_ply - 2
+                if rem_ply >= 3:
+                    shorter = _check_mate_within(
+                        b_walk, rem_ply - 2, rules, is_defender_turn=False, max_nodes=optimality_max_nodes
+                    )
+                    if shorter == "mate":
+                        optimality_issues.append(
+                            f"ply {idx + 1}: shorter mate exists within {rem_ply - 2} ply before {usi}"
+                        )
+                    elif shorter == "unverified":
+                        any_unverified = True
+                        optimality_unverified_reasons.append(
+                            f"ply {idx + 1}: could not disprove shorter mate in {rem_ply - 2} ply within budget"
+                        )
+                b_walk.push_usi(usi)
+                # After attacker move: verify forced mate within rem_ply - 1
+                forced = _check_mate_within(
+                    b_walk, rem_ply - 1, rules, is_defender_turn=True, max_nodes=optimality_max_nodes
                 )
+                if forced == "no-mate-within":
+                    optimality_issues.append(
+                        f"ply {idx + 1}: move {usi} does not force mate within {rem_ply - 1} ply"
+                    )
+                elif forced == "unverified":
+                    any_unverified = True
+                    optimality_unverified_reasons.append(
+                        f"ply {idx + 1}: forced-mate check after {usi} hit budget"
+                    )
+            else:
+                # Defender node: verify chosen reply survives at least rem_ply - 1 (no faster mate in rem_ply - 3)
+                # (Since forced mate within rem_ply was just checked above, no reply can survive > rem_ply - 1)
+                b_walk.push_usi(usi)
+                if rem_ply >= 4:
+                    faster = _check_mate_within(
+                        b_walk, rem_ply - 3, rules, is_defender_turn=False, max_nodes=optimality_max_nodes
+                    )
+                    if faster == "mate":
+                        optimality_issues.append(
+                            f"ply {idx + 1}: defender reply {usi} is not longest (allows mate in {rem_ply - 3} ply)"
+                        )
+                    elif faster == "unverified":
+                        any_unverified = True
+                        optimality_unverified_reasons.append(
+                            f"ply {idx + 1}: defender-longest check after {usi} hit budget"
+                        )
+
+        if optimality_issues:
+            optimality_status = "mismatch"
+            issues.extend(optimality_issues)
+        elif any_unverified:
+            optimality_status = "unverified"
+        else:
+            optimality_status = "verified"
+
+    # 2.4 Validate `solutions` & `variations` if present
+    variations_validation: dict[str, Any] | None = None
+    has_solutions = "solutions" in answer and answer.get("solutions") is not None
+    has_variations = "variations" in answer and answer.get("variations") is not None
+    if has_solutions or has_variations:
+        var_issues: list[str] = []
+        unverified_parts: list[str] = []
+        checked_solutions = 0
+        checked_variations = 0
+
+        if has_solutions:
+            sols = answer["solutions"]
+            if not isinstance(sols, list) or len(sols) == 0:
+                var_issues.append("solutions must be a non-empty list")
+            else:
+                seen_fms: list[str] = []
+                for si, entry in enumerate(sols):
+                    if not isinstance(entry, dict):
+                        var_issues.append(f"solutions[{si}] must be object")
+                        continue
+                    fm = entry.get("firstMove")
+                    em = entry.get("mateIn")
+                    el = entry.get("line")
+                    eh = entry.get("remainingAttackerHand")
+                    if not isinstance(fm, str) or not isinstance(em, int) or not isinstance(el, list):
+                        var_issues.append(f"solutions[{si}] missing required fields")
+                        continue
+                    if em != mate_in:
+                        var_issues.append(f"solutions[{si}].mateIn ({em}) != mateIn ({mate_in})")
+                    if not el or el[0] != fm:
+                        var_issues.append(f"solutions[{si}].line[0] != firstMove ({fm})")
+                    seen_fms.append(fm)
+                    var_issues.extend(
+                        _validate_line(
+                            board,
+                            el,
+                            em,
+                            rules,
+                            f"solutions[{si}]",
+                            eh if isinstance(eh, dict) else None,
+                        )
+                    )
+                    checked_solutions += 1
+                if isinstance(first_moves, list) and sorted(set(seen_fms)) != sorted(set(first_moves)):
+                    var_issues.append(
+                        f"solutions firstMoves {sorted(set(seen_fms))} != firstMoves {sorted(set(first_moves))}"
+                    )
+
+        if has_variations and solution:
+            vars_list = answer["variations"]
+            if not isinstance(vars_list, list):
+                var_issues.append("variations must be a list")
+            else:
+                b_after1 = board.copy()
+                try:
+                    b_after1.push_usi(solution[0])
+                    expected_replies = sorted(
+                        cshogi.move_to_usi(m) for m in get_effective_defense_moves(b_after1, rules)
+                    )
+                except Exception as e:
+                    expected_replies = []
+                    var_issues.append(f"could not apply solution[0] for variations check: {e}")
+
+                actual_replies: list[str] = []
+                for vi, v_entry in enumerate(vars_list):
+                    if not isinstance(v_entry, dict):
+                        var_issues.append(f"variations[{vi}] must be object")
+                        continue
+                    rep = v_entry.get("reply")
+                    vm = v_entry.get("mateIn")
+                    vl = v_entry.get("line")
+                    vh = v_entry.get("remainingAttackerHand")
+                    if not isinstance(rep, str) or not isinstance(vm, int) or not isinstance(vl, list):
+                        var_issues.append(f"variations[{vi}] missing required fields")
+                        continue
+                    actual_replies.append(rep)
+                    if vm > mate_in:
+                        var_issues.append(f"variations[{vi}].mateIn ({vm}) > top mateIn ({mate_in})")
+                    if len(vl) < 2 or vl[0] != solution[0] or vl[1] != rep:
+                        var_issues.append(
+                            f"variations[{vi}].line must start with [{solution[0]}, {rep}], got {vl[:2]}"
+                        )
+                    var_issues.extend(
+                        _validate_line(
+                            board,
+                            vl,
+                            vm,
+                            rules,
+                            f"variations[{vi}]",
+                            vh if isinstance(vh, dict) else None,
+                        )
+                    )
+                    checked_variations += 1
+
+                if sorted(set(actual_replies)) != expected_replies:
+                    var_issues.append(
+                        f"variations replies mismatch: expected={expected_replies}, actual={sorted(set(actual_replies))}"
+                    )
+                if len(actual_replies) != len(set(actual_replies)):
+                    var_issues.append("variations contains duplicate replies")
+
+        if var_issues:
+            issues.extend(var_issues)
+        unverified_parts.append("deeper-ply sub-variations beyond root defender replies are not emitted by Solve")
+        variations_validation = {
+            "checked": True,
+            "valid": len(var_issues) == 0,
+            "checkedSolutions": checked_solutions,
+            "checkedVariations": checked_variations,
+            "unverifiedParts": unverified_parts,
+            "issues": var_issues,
+        }
 
     return {
         "valid": len(issues) == 0,
         "checked": True,
         "issues": issues,
+        "optimalityStatus": optimality_status,
+        "optimalityUnverifiedReasons": optimality_unverified_reasons,
+        "variationsValidation": variations_validation,
         "effectiveSfen": effective_sfen,
     }
 
@@ -945,6 +1330,7 @@ def analyze_position(sfen: str, moves: list[str] | None = None, cross_check_pysh
         "checkingMoves": checking_moves,
         "defenseMoves": defense_moves,
         "applied": applied,
+        "pythonShogiChecked": bool(cross_check_pyshogi and python_shogi is not None),
         "pythonShogiDiff": pyshogi_diff,
     }
 

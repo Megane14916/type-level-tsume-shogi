@@ -154,7 +154,7 @@ export async function execTsc(
   });
 }
 
-const BASE_TSC_FLAGS = [
+export const BASE_TSC_FLAGS = [
   "--ignoreConfig",
   "--strict",
   "--skipLibCheck",
@@ -269,6 +269,7 @@ export async function extractEvaluatedType(
   ok: boolean;
   value: unknown;
   exec: TscExecResult;
+  missingDts?: boolean;
   parseError?: string;
 }> {
   fs.rmSync(outDir, { recursive: true, force: true });
@@ -298,6 +299,7 @@ export async function extractEvaluatedType(
       ok: false,
       value: null,
       exec,
+      missingDts: true,
       parseError: `Emitted declaration ${baseName}.d.ts not found in ${outDir}`,
     };
   }
@@ -311,6 +313,7 @@ export async function extractEvaluatedType(
       ok: false,
       value: null,
       exec,
+      missingDts: false,
       parseError: err instanceof Error ? err.message : String(err),
     };
   }

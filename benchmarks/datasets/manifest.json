@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generatedAt": "2026-11-29T06:55:23Z",
   "seed": 42,
   "generator": "benchmarks/scripts/generate_datasets.py",
@@ -13,7 +13,7 @@
     "smoke": {
       "file": "smoke.json",
       "count": 16,
-      "sha256": "914009d2862ee6e8a9c738075612eafb298352c2946e68d59d4b0ccb25614e1f",
+      "sha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e",
       "byMateIn": {
         "1": 7,
         "3": 3,
@@ -45,7 +45,7 @@
     "development": {
       "file": "development.json",
       "count": 180,
-      "sha256": "cce42b58c280cf1db18bde3c8cf3b4bb0733104b1ea366538172f0858eaf7c97",
+      "sha256": "669e5a27880d9d726471d8f7db6f5d9afdcfe018098c6535dea55464a3bae0b2",
       "byMateIn": {
         "1": 27,
         "3": 36,
@@ -85,7 +85,7 @@
     "evaluation": {
       "file": "evaluation.json",
       "count": 182,
-      "sha256": "aa98e16b785886544ab9b2a8e3b49bbdfc1752b5568dd5e46b5ecf14db9eef2a",
+      "sha256": "cbb386687cb7e483311520e777ac99379cdb6827f3772164cfde3a85b23d361a",
       "byMateIn": {
         "1": 28,
         "3": 37,
@@ -125,7 +125,7 @@
     "stress": {
       "file": "stress.json",
       "count": 40,
-      "sha256": "c523f0589f1413a34f0e90b4dc1813712f2e31187f521ff0e36d9ac5ef15756e",
+      "sha256": "a1d9243a193f47a65ff3503f3fa0d471e75f8781d240bc1245f9b6237d720c84",
       "byMateIn": {
         "3": 2,
         "5": 3,
@@ -161,8 +161,76 @@
       "file": "rules.json",
       "count": 67,
       "sha256": "565f1dac1da9c8541153076308ec9740c84fb8df9c8b118d88f981644be3823f"
+    },
+    "standard-dev": {
+      "file": "standard-dev.json",
+      "count": 100,
+      "sha256": "787cdec46d29fbd81a383acad41c7d458789523170233e84fe03a0c0bf58555a",
+      "tsumeVerifiedCount": 58,
+      "tsumeUnverifiedCount": 42,
+      "byMateIn": {
+        "1": 15,
+        "3": 25,
+        "5": 25,
+        "7": 15,
+        "9": 10,
+        "11": 6,
+        "13": 3,
+        "15": 1
+      },
+      "topTags": {
+        "standard-tsume": 100,
+        "major-piece": 95,
+        "single-king": 93,
+        "high-attack-branching": 62,
+        "short-wide": 41,
+        "multiple-first-moves": 40,
+        "promotion-choice": 32,
+        "single-line": 30,
+        "interposition": 22,
+        "high-defense-branching": 21,
+        "corridor-chase": 19,
+        "dual-king": 7,
+        "extra-pieces": 6,
+        "move-interposition": 6,
+        "white-attacker": 5,
+        "distant-interposition": 3,
+        "discovered-check": 1
+      }
+    },
+    "standard-eval": {
+      "file": "standard-eval.json",
+      "count": 93,
+      "sha256": "e8ebafc2e31e94c98e90b7602c6bafa741fbbd38e4ac73fdf3155754d86d7b55",
+      "tsumeVerifiedCount": 51,
+      "tsumeUnverifiedCount": 42,
+      "byMateIn": {
+        "1": 15,
+        "3": 25,
+        "5": 25,
+        "7": 15,
+        "9": 10,
+        "11": 2,
+        "13": 1
+      },
+      "topTags": {
+        "single-king": 93,
+        "standard-tsume": 93,
+        "major-piece": 87,
+        "high-attack-branching": 60,
+        "short-wide": 53,
+        "multiple-first-moves": 45,
+        "promotion-choice": 32,
+        "interposition": 30,
+        "single-line": 27,
+        "high-defense-branching": 23,
+        "multi-sacrifice": 17,
+        "move-interposition": 5,
+        "long-narrow": 4,
+        "distant-interposition": 2
+      }
     }
   },
-  "totalProblems": 418,
+  "totalProblems": 611,
   "elapsedSec": 350.73
 }

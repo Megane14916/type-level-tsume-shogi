@@ -1,0 +1,2538 @@
+{
+  "verifiedAt": "2026-11-29T11:25:20Z",
+  "note": "Both ExactAndOrVerifier and cshogi.DfPn share cshogi.Board.legal_moves; this validates search semantics, shortest mate, firstMoves enumeration, no-mate proof, PV optimality, and limit handling.",
+  "totalCases": 71,
+  "agreementsOrConsistent": 71,
+  "disagreements": 0,
+  "limitAsymmetries": 6,
+  "dfpnSolvedPvValidCount": 51,
+  "byCategory": {
+    "mate-1": {
+      "agree": 8
+    },
+    "mate-3": {
+      "agree": 10
+    },
+    "mate-5": {
+      "agree": 10
+    },
+    "mate-7": {
+      "agree": 4,
+      "one-limited": 2
+    },
+    "multiple-first-moves": {
+      "agree": 8
+    },
+    "no-mate": {
+      "agree": 3,
+      "one-limited": 4,
+      "both-limited": 1
+    },
+    "depth-limit-probe": {
+      "both-limited": 6
+    },
+    "node-limit-probe": {
+      "both-limited": 6
+    },
+    "dual-king": {
+      "agree": 6
+    },
+    "white-attacker": {
+      "agree": 3
+    }
+  },
+  "elapsedSec": 1.19,
+  "records": [
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-head-gold",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 8
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-double-check",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 10
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-drop-pawn-avoid",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 8
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-white-attacker",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 8
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-multi-first",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 14
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-dual-king",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "smoke-m1-corner-rook",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 7
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      }
+    },
+    {
+      "category": "mate-1",
+      "id": "eval-m1-001",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*8a",
+          "G*8b",
+          "G*9b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 16
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*8a",
+          "G*8b",
+          "G*9b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "k8/2ppppppp/1+R7/9/9/9/9/9/9 b BG 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "smoke-m3-example",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 1
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "smoke-m3-white-attacker",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 1
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "smoke-interpose-useless",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 32
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 11
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-001",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "8d9d"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 233
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "8d9d"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 20
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "k7l/1pppppppp/9/1R7/9/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-002",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "2a2b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 183
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "2a2b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 12
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "5s1+R1/4Sk3/4L4/6n2/6+B2/9/9/9/9 b Nl 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-003",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "L*9g",
+          "L*9h"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 251
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "L*9g",
+          "L*9h"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/9/9/9/1g7/1+b7/2P6/K1G6 w Lnl 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-004",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "1b2a+",
+          "2c2a+",
+          "B*4b",
+          "B*5c"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 1181
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "1b2a+",
+          "2c2a+",
+          "B*4b",
+          "B*5c"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 12
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "6kg1/4+S3S/7L1/7G1/9/9/9/9/9 b BNP2rb2g2s3n3l17p 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-005",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "G*7b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 314
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "G*7b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 13
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1p1pppppp/2+B5G/9/9/9/9/9/9 b BG 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-006",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "G*4c"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 701
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "G*4c"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 13
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "2+P6/2nnk4/3l5/4nP3/2N3L2/9/9/9/9 b 2RG2b3g4s2l16p 1"
+      }
+    },
+    {
+      "category": "mate-3",
+      "id": "eval-m3-007",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "G*7a",
+          "G*7b",
+          "R*1a",
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a",
+          "R*7a"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 135
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "G*7a",
+          "G*7b",
+          "R*1a",
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a",
+          "R*7a"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 5
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1p1pppppp/2+R6/9/9/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "smoke-m5-example",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 81
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 18
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "smoke-interpose-distant",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 210
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 59
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-001",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "N*3c"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 3567
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "N*3c"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 183
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "5k2l/5psp1/5+B3/7+R1/9/9/9/9/9 b G2N 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-002",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 2415
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 145
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk6l/1pppppppp/2+B5G/9/9/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-003",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 1833
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 102
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk6l/1pppppppp/9/2R6/9/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-004",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 1252
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 87
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "2lk5/2PpPpPpP/4+R4/9/9/9/9/9/9 b GN 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-005",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "3b3a+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 1252
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "3b3a+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 87
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "4lk3/4PpPpP/6+R2/9/9/9/9/9/9 b GN 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-006",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 775
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 93
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1pPpPpPpP/2+B5G/9/9/9/9/9/9 b G2S 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-007",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "G*7a",
+          "G*7b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 1803
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "G*7a",
+          "G*7b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 103
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1p1pppppp/9/2R6/9/9/9/9/9 b 2GL 1"
+      }
+    },
+    {
+      "category": "mate-5",
+      "id": "eval-m5-008",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "G*7a"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 608
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "G*7a"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 61
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1p1pppppp/9/2R6/9/9/9/9/9 b 3G 1"
+      }
+    },
+    {
+      "category": "mate-7",
+      "id": "smoke-m7-corridor-gold",
+      "maxDepth": 7,
+      "maxNodes": 120000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 22892
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 545
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
+      }
+    },
+    {
+      "category": "mate-7",
+      "id": "eval-m7-002",
+      "maxDepth": 7,
+      "maxNodes": 120000,
+      "outcome": "one-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 120000
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "3f6c+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 8089
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/2+S1k4/2r6/9/6B2/9/1+B5L1/9 b RP4g3s4n3l17p 1"
+      }
+    },
+    {
+      "category": "mate-7",
+      "id": "eval-m7-026",
+      "maxDepth": 7,
+      "maxNodes": 120000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 4331
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 435
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1pPpPpPpP/2+B5G/9/9/9/9/9/9 b 2GP 1"
+      }
+    },
+    {
+      "category": "mate-7",
+      "id": "eval-m7-027",
+      "maxDepth": 7,
+      "maxNodes": 120000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 17563
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "6b6a+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 430
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lk4/3PpPpPp/9/4+B4/9/9/9/9/9 b GS 1"
+      }
+    },
+    {
+      "category": "mate-7",
+      "id": "eval-m7-028",
+      "maxDepth": 7,
+      "maxNodes": 120000,
+      "outcome": "one-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 120000
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "R*1b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 106
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "6plk/7b1/7+Pr/8+S/9/9/9/9/9 b RSb4g2s4n3l16p 1"
+      }
+    },
+    {
+      "category": "mate-7",
+      "id": "dev-m7-025",
+      "maxDepth": 7,
+      "maxNodes": 120000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 3453
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "7b7a+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 354
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "lk7/1pPpPpPpP/2+B5G/9/9/9/9/9/9 b 2G 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "smoke-m1-drop-pawn-avoid",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 8
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "smoke-m1-multi-first",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 14
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "smoke-m1-corner-rook",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 7
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "eval-m1-001",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*8a",
+          "G*8b",
+          "G*9b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 16
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*8a",
+          "G*8b",
+          "G*9b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "k8/2ppppppp/1+R7/9/9/9/9/9/9 b BG 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "eval-m1-002",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*3b",
+          "S*3b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*3b",
+          "S*3b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "5pkl1/9/6G2/9/4b1K2/9/9/9/9 b GS 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "eval-m1-003",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "3c4b",
+          "4c4b+",
+          "5c4b",
+          "5c5b",
+          "G*4b",
+          "G*5b",
+          "S*4b",
+          "S*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 13
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "3c4b",
+          "4c4b+",
+          "5c4b",
+          "5c5b",
+          "G*4b",
+          "G*5b",
+          "S*4b",
+          "S*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3pk4/8L/3P+PP+PP+P/4+R4/9/9/9/9/9 b GS 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "eval-m1-004",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "7c8b",
+          "8c8b+",
+          "9c8b",
+          "G*7b",
+          "G*8b",
+          "S*7b",
+          "S*8b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 13
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "7c8b",
+          "8c8b+",
+          "9c8b",
+          "G*7b",
+          "G*8b",
+          "S*7b",
+          "S*8b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "pk7/8L/+PP+PP+PP+PP+P/1+R7/9/9/9/9/9 b GS 1"
+      }
+    },
+    {
+      "category": "multiple-first-moves",
+      "id": "eval-m1-005",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 7
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3pkl3/9/4G4/9/2g1K4/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "no-mate",
+      "id": "smoke-nomate-uchifuzume",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 67
+      },
+      "dfpn": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": true,
+        "searchedNodes": 58
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "smoke-nomate-escape",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 22
+      },
+      "dfpn": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": true,
+        "searchedNodes": 23
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "smoke-nomate-no-check",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 0
+      },
+      "dfpn": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": true,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "eval-nomate-001",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "one-limited",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 347
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 66
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "eval-nomate-002",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "one-limited",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 140
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 51
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "eval-nomate-003",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "one-limited",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 320
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 59
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "eval-nomate-004",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "one-limited",
+      "issues": [],
+      "andor": {
+        "status": "no-mate",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": true,
+        "searchedNodes": 237
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 55
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "no-mate",
+      "id": "eval-nomate-005",
+      "maxDepth": 7,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 4651
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 512
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "depth-limit-probe",
+      "id": "smoke-m5-example",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 19
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 4
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "depth-limit-probe",
+      "id": "smoke-m7-corridor-gold",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 83
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 14
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "depth-limit-probe",
+      "id": "smoke-interpose-distant",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 37
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 8
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "depth-limit-probe",
+      "id": "eval-m5-001",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 152
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 17
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "depth-limit-probe",
+      "id": "eval-m5-002",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 152
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 22
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "depth-limit-probe",
+      "id": "eval-m5-003",
+      "maxDepth": 3,
+      "maxNodes": 80000,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 120
+      },
+      "dfpn": {
+        "status": "depth-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 19
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "node-limit-probe",
+      "id": "smoke-m5-example",
+      "maxDepth": 7,
+      "maxNodes": 3,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpn": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "node-limit-probe",
+      "id": "smoke-m7-corridor-gold",
+      "maxDepth": 7,
+      "maxNodes": 3,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpn": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "node-limit-probe",
+      "id": "smoke-interpose-distant",
+      "maxDepth": 7,
+      "maxNodes": 3,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpn": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "node-limit-probe",
+      "id": "eval-m5-001",
+      "maxDepth": 7,
+      "maxNodes": 3,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpn": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "node-limit-probe",
+      "id": "eval-m5-002",
+      "maxDepth": 7,
+      "maxNodes": 3,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpn": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "node-limit-probe",
+      "id": "eval-m5-003",
+      "maxDepth": 7,
+      "maxNodes": 3,
+      "outcome": "both-limited",
+      "issues": [],
+      "andor": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpn": {
+        "status": "node-limit",
+        "mateIn": null,
+        "firstMoves": null,
+        "shortestVerified": false,
+        "firstMovesVerified": false,
+        "noMateProven": false,
+        "searchedNodes": 3
+      },
+      "dfpnPvValidation": null
+    },
+    {
+      "category": "dual-king",
+      "id": "smoke-m1-dual-king",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      }
+    },
+    {
+      "category": "dual-king",
+      "id": "eval-m1-002",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*3b",
+          "S*3b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*3b",
+          "S*3b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "5pkl1/9/6G2/9/4b1K2/9/9/9/9 b GS 1"
+      }
+    },
+    {
+      "category": "dual-king",
+      "id": "eval-m1-005",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 7
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3pkl3/9/4G4/9/2g1K4/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "dual-king",
+      "id": "eval-m1-006",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b",
+          "G*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 6
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b",
+          "G*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3pkl3/9/1+b1KG4/9/9/9/9/9/9 b G 1"
+      }
+    },
+    {
+      "category": "dual-king",
+      "id": "eval-m1-007",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 6
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "3pkl3/9/4G4/9/2b1K4/9/9/9/9 b G 1"
+      }
+    },
+    {
+      "category": "dual-king",
+      "id": "eval-m1-010",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c1b",
+          "G*1b",
+          "R*1b"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 5
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c1b",
+          "G*1b",
+          "R*1b"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "7pk/9/5g1KG/9/9/9/9/9/9 b RG 1"
+      }
+    },
+    {
+      "category": "white-attacker",
+      "id": "smoke-m1-white-attacker",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 8
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 0
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      }
+    },
+    {
+      "category": "white-attacker",
+      "id": "smoke-m3-white-attacker",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 1
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      }
+    },
+    {
+      "category": "white-attacker",
+      "id": "eval-m3-003",
+      "maxDepth": 5,
+      "maxNodes": 80000,
+      "outcome": "agree",
+      "issues": [],
+      "andor": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "L*9g",
+          "L*9h"
+        ],
+        "noMateProven": false,
+        "searchedNodes": 251
+      },
+      "dfpn": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "L*9g",
+          "L*9h"
+        ],
+        "shortestVerified": true,
+        "firstMovesVerified": true,
+        "noMateProven": false,
+        "searchedNodes": 9
+      },
+      "dfpnPvValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": [],
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "effectiveSfen": "9/9/9/9/9/1g7/1+b7/2P6/K1G6 w Lnl 1"
+      }
+    }
+  ]
+}

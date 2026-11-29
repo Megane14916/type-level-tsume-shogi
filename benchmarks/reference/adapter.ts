@@ -6,6 +6,20 @@ import type { ExtractedSolveAnswer, RulesMode } from "../scripts/types.ts";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ADAPTER_PY = path.join(__dirname, "engine_adapter.py");
 
+export class EngineTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EngineTimeoutError";
+  }
+}
+
+export class EngineExecutionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EngineExecutionError";
+  }
+}
+
 export type EngineInfo = {
   python: string;
   cshogi: string;
@@ -31,6 +45,7 @@ export type PositionAnalysis = {
       }
     | { move: string; legal: false }
   >;
+  pythonShogiChecked: boolean;
   pythonShogiDiff: {
     onlyInCshogi?: string[];
     onlyInPythonShogi?: string[];
@@ -48,30 +63,54 @@ export type TsumeVerifyResult = {
     engine: string;
     version: string;
     method: string;
+    forcedMateProven?: boolean;
     shortestVerified: boolean;
     firstMovesVerified: boolean;
     noMateProven: boolean;
     searchedNodes: number;
+    depthLimitedUnknownChildren?: number;
     elapsedMs: number;
+    note?: string;
   };
 };
 
 export type SolutionValidationResult = {
   valid: boolean;
   checked: boolean;
+  optimalityStatus?: "verified" | "mismatch" | "unverified" | "not-applicable";
+  optimalityUnverifiedReasons?: string[];
+  variationsValidation?: {
+    checked: boolean;
+    valid: boolean;
+    checkedSolutions: number;
+    checkedVariations: number;
+    unverifiedParts: string[];
+    issues: string[];
+  } | null;
   issues?: string[];
   note?: string;
   effectiveSfen?: string;
 };
 
-function runPythonAdapter(args: string[], stdinJson?: unknown): unknown {
+function runPythonAdapter(args: string[], stdinJson?: unknown, timeoutMs = 60_000): unknown {
   const input = stdinJson !== undefined ? JSON.stringify(stdinJson) : undefined;
-  const stdout = execFileSync("python", [ADAPTER_PY, ...args], {
-    input,
-    encoding: "utf8",
-    maxBuffer: 50 * 1024 * 1024,
-  });
-  return JSON.parse(stdout);
+  try {
+    const stdout = execFileSync("python", [ADAPTER_PY, ...args], {
+      input,
+      encoding: "utf8",
+      timeout: timeoutMs,
+      maxBuffer: 50 * 1024 * 1024,
+    });
+    return JSON.parse(stdout);
+  } catch (err) {
+    const e = err as NodeJS.ErrnoException & { killed?: boolean; signal?: string; stderr?: string };
+    if (e.code === "ETIMEDOUT" || (e.killed && e.signal === "SIGTERM")) {
+      throw new EngineTimeoutError(`External engine adapter timed out after ${timeoutMs}ms`);
+    }
+    throw new EngineExecutionError(
+      `External engine adapter failed: ${e.stderr ? String(e.stderr).trim() : e.message}`,
+    );
+  }
 }
 
 export function isExternalEngineAvailable(): boolean {

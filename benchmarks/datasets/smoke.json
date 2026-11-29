@@ -35,7 +35,9 @@
         ],
         "solution": [
           "G*5b"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
       },
       "tsume": {
         "status": "solved",
@@ -55,7 +57,9 @@
         ],
         "solution": [
           "G*5b"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
       }
     },
     "features": {
@@ -64,6 +68,18 @@
       "rootCheckingMoves": 8,
       "rootLegalMoves": 85,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -106,7 +122,9 @@
         ],
         "solution": [
           "5c5b+"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
       },
       "tsume": {
         "status": "solved",
@@ -126,7 +144,9 @@
         ],
         "solution": [
           "5c5b+"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
       }
     },
     "features": {
@@ -135,6 +155,18 @@
       "rootCheckingMoves": 10,
       "rootLegalMoves": 23,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -177,7 +209,9 @@
         ],
         "solution": [
           "G*5b"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
       },
       "tsume": {
         "status": "solved",
@@ -199,7 +233,9 @@
         ],
         "solution": [
           "G*5b"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
       }
     },
     "features": {
@@ -208,6 +244,18 @@
       "rootCheckingMoves": 8,
       "rootLegalMoves": 174,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -247,7 +295,9 @@
         ],
         "solution": [
           "G*5h"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
       },
       "tsume": {
         "status": "solved",
@@ -267,7 +317,9 @@
         ],
         "solution": [
           "G*5h"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
       }
     },
     "features": {
@@ -276,6 +328,18 @@
       "rootCheckingMoves": 8,
       "rootLegalMoves": 85,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -316,7 +380,9 @@
         ],
         "solution": [
           "R*5b"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
       },
       "tsume": {
         "status": "solved",
@@ -337,7 +403,9 @@
         ],
         "solution": [
           "G*5b"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
       }
     },
     "features": {
@@ -346,6 +414,18 @@
       "rootCheckingMoves": 14,
       "rootLegalMoves": 249,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -385,7 +465,9 @@
         ],
         "solution": [
           "G*2b"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
       },
       "tsume": {
         "status": "solved",
@@ -405,7 +487,9 @@
         ],
         "solution": [
           "G*2b"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
       }
     },
     "features": {
@@ -414,6 +498,18 @@
       "rootCheckingMoves": 9,
       "rootLegalMoves": 105,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -454,7 +550,9 @@
         ],
         "solution": [
           "2d2b+"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
       },
       "tsume": {
         "status": "solved",
@@ -475,7 +573,9 @@
         ],
         "solution": [
           "2d2b+"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
       }
     },
     "features": {
@@ -484,6 +584,18 @@
       "rootCheckingMoves": 7,
       "rootLegalMoves": 97,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -522,7 +634,9 @@
           "S*2d",
           "1c1d",
           "2f1e"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
       },
       "tsume": {
         "status": "solved",
@@ -544,7 +658,9 @@
           "S*2d",
           "1c1d",
           "1f1e"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
       }
     },
     "features": {
@@ -553,6 +669,18 @@
       "rootCheckingMoves": 2,
       "rootLegalMoves": 79,
       "maxDefenseBranchingOnPv": 1
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -592,7 +720,9 @@
           "S*8f",
           "9g9f",
           "8d9e"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
       },
       "tsume": {
         "status": "solved",
@@ -614,7 +744,9 @@
           "S*8f",
           "9g9f",
           "9d9e"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
       }
     },
     "features": {
@@ -623,6 +755,18 @@
       "rootCheckingMoves": 2,
       "rootLegalMoves": 79,
       "maxDefenseBranchingOnPv": 1
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -664,7 +808,9 @@
           "S*1e",
           "1d2e",
           "2g1f"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
       },
       "tsume": {
         "status": "solved",
@@ -688,7 +834,9 @@
           "S*1e",
           "1d2e",
           "2g1f"
-        ]
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
       }
     },
     "features": {
@@ -697,6 +845,18 @@
       "rootCheckingMoves": 2,
       "rootLegalMoves": 80,
       "maxDefenseBranchingOnPv": 2
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -740,7 +900,9 @@
           "4b3b",
           "2a1b",
           "G*1c"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
       },
       "tsume": {
         "status": "solved",
@@ -766,7 +928,9 @@
           "4b3b",
           "2a1b",
           "G*1c"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
       }
     },
     "features": {
@@ -775,6 +939,22 @@
       "rootCheckingMoves": 6,
       "rootLegalMoves": 94,
       "maxDefenseBranchingOnPv": 1
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct",
+          "node-limit"
+        ],
+        "note": "7-move wide corridor; node-limit at default maxNodes=500 is expected baseline, improving to correct is allowed"
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct",
+          "node-limit"
+        ],
+        "note": "7-move wide corridor; node-limit at default maxNodes=500 is expected baseline, improving to correct is allowed"
+      }
     }
   },
   {
@@ -817,7 +997,9 @@
           "4e5e",
           "P*5b",
           "5e5b+"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
       },
       "tsume": {
         "status": "solved",
@@ -837,7 +1019,9 @@
         ],
         "solution": [
           "4e5e"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
       }
     },
     "features": {
@@ -846,6 +1030,18 @@
       "rootCheckingMoves": 4,
       "rootLegalMoves": 29,
       "maxDefenseBranchingOnPv": 3
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -890,7 +1086,9 @@
           "5f5c+",
           "P*5b",
           "5c5b"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
       },
       "tsume": {
         "status": "solved",
@@ -910,7 +1108,9 @@
         ],
         "solution": [
           "4f5f"
-        ]
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
       }
     },
     "features": {
@@ -919,6 +1119,18 @@
       "rootCheckingMoves": 4,
       "rootLegalMoves": 34,
       "maxDefenseBranchingOnPv": 4
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -949,7 +1161,9 @@
           "noMateProven": true,
           "searchedNodes": 58,
           "elapsedMs": 43.356
-        }
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
       },
       "tsume": {
         "status": "no-mate",
@@ -962,7 +1176,9 @@
           "noMateProven": true,
           "searchedNodes": 67,
           "elapsedMs": 15.738
-        }
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
       }
     },
     "features": {
@@ -971,6 +1187,18 @@
       "rootCheckingMoves": 3,
       "rootLegalMoves": 76,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -1000,7 +1228,9 @@
           "noMateProven": true,
           "searchedNodes": 23,
           "elapsedMs": 94.111
-        }
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
       },
       "tsume": {
         "status": "no-mate",
@@ -1013,7 +1243,9 @@
           "noMateProven": true,
           "searchedNodes": 22,
           "elapsedMs": 299.151
-        }
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
       }
     },
     "features": {
@@ -1022,6 +1254,18 @@
       "rootCheckingMoves": 5,
       "rootLegalMoves": 80,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   },
   {
@@ -1051,7 +1295,9 @@
           "noMateProven": true,
           "searchedNodes": 0,
           "elapsedMs": 81.105
-        }
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
       },
       "tsume": {
         "status": "no-mate",
@@ -1064,7 +1310,9 @@
           "noMateProven": true,
           "searchedNodes": 0,
           "elapsedMs": 183.496
-        }
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
       }
     },
     "features": {
@@ -1073,6 +1321,18 @@
       "rootCheckingMoves": 0,
       "rootLegalMoves": 1,
       "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
     }
   }
 ]

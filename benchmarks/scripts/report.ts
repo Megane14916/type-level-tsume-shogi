@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * ベンチマーク結果集計・Markdown/JSON レポート生成 CLI（`npm run bench:report`）
+ * ベンチマーク結果集計・Markdown/JSON レポート生成 CLI（`npm run bench:report`、Phase 6-A Section 11）
+ *
+ * 分母・分子を明示した 13 指標、探索深さ不足問題の分離、および
+ * 手数別・ルール別・残り駒補完有無別・出典別・テンプレート別・特徴別・探索設定別の集計を出力する。
  */
 
 import fs from "node:fs";
@@ -75,11 +78,49 @@ export function summarizeNumbers(values: number[]): MetricSummary {
   };
 }
 
+export type RatioMetric = {
+  numerator: number;
+  denominator: number;
+  pct: number | null;
+};
+
+function makeRatio(numerator: number, denominator: number): RatioMetric {
+  return {
+    numerator,
+    denominator,
+    pct: denominator > 0 ? Number(((numerator / denominator) * 100).toFixed(1)) : null,
+  };
+}
+
+export type DetailedRates = {
+  overallSuccessRate: RatioMetric;
+  verifiedExpectedSuccessRate: RatioMetric;
+  withinConfiguredDepthSuccessRate: RatioMetric;
+  decidedAccuracyRate: RatioMetric;
+  incorrectRate: RatioMetric;
+  unverifiedRate: RatioMetric;
+  depthLimitRate: RatioMetric;
+  nodeLimitRate: RatioMetric;
+  compilerLimitRate: RatioMetric;
+  perfTimeoutRate: RatioMetric;
+  extractTimeoutRate: RatioMetric;
+  internalErrorRate: RatioMetric;
+  shortestVerifiedRate: RatioMetric;
+  firstMovesVerifiedRate: RatioMetric;
+};
+
 export type BucketSummary = {
   label: string;
   total: number;
   counts: Record<BenchmarkCategory, number>;
+  perfTimeouts: number;
+  extractTimeouts: number;
+  perfCompilerLimits: number;
+  extractCompilerLimits: number;
+  beyondConfiguredDepth: number;
+  withinConfiguredDepth: number;
   correctRate: number;
+  rates: DetailedRates;
   correctOnly: {
     processTimeMs: MetricSummary;
     checkTimeSec: MetricSummary;
@@ -110,14 +151,80 @@ const ALL_CATEGORIES: BenchmarkCategory[] = [
   "unverified",
 ];
 
+function isExpectedVerified(r: BenchmarkRecord): boolean {
+  if (!r.expected) return false;
+  if (r.expected.status === "solved") return Boolean(r.expected.verification?.shortestVerified);
+  if (r.expected.status === "no-mate") return Boolean(r.expected.verification?.noMateProven);
+  return false;
+}
+
+function isBeyondConfiguredDepth(r: BenchmarkRecord): boolean {
+  return (
+    r.expected?.status === "solved" &&
+    r.expected.mateIn !== undefined &&
+    r.expected.mateIn > r.config.maxDepth
+  );
+}
+
 function summarizeBucket(label: string, records: BenchmarkRecord[]): BucketSummary {
   const counts = Object.fromEntries(ALL_CATEGORIES.map((c) => [c, 0])) as Record<
     BenchmarkCategory,
     number
   >;
+  let perfTimeouts = 0;
+  let extractTimeouts = 0;
+  let perfCompilerLimits = 0;
+  let extractCompilerLimits = 0;
+  let beyondConfiguredDepth = 0;
+  let withinConfiguredDepth = 0;
+  let withinConfiguredDepthCorrect = 0;
+  let verifiedExpectedCount = 0;
+  let expectedSolvedCount = 0;
+  let shortestVerifiedCount = 0;
+  let firstMovesVerifiedCount = 0;
+
   for (const r of records) {
     counts[r.category] = (counts[r.category] ?? 0) + 1;
+    if (r.category === "timeout") {
+      if (r.failureStage === "extraction") extractTimeouts++;
+      else perfTimeouts++;
+    }
+    if (r.category === "compiler-limit") {
+      if (r.failureStage === "extraction") extractCompilerLimits++;
+      else perfCompilerLimits++;
+    }
+    if (isExpectedVerified(r)) verifiedExpectedCount++;
+    if (r.expected?.status === "solved") {
+      expectedSolvedCount++;
+      if (r.expected.verification?.shortestVerified) shortestVerifiedCount++;
+      if (r.expected.verification?.firstMovesVerified) firstMovesVerifiedCount++;
+    }
+    if (isBeyondConfiguredDepth(r)) {
+      beyondConfiguredDepth++;
+    } else {
+      withinConfiguredDepth++;
+      if (r.category === "correct") withinConfiguredDepthCorrect++;
+    }
   }
+
+  const total = records.length;
+  const decided = counts.correct + counts.incorrect;
+  const rates: DetailedRates = {
+    overallSuccessRate: makeRatio(counts.correct, total),
+    verifiedExpectedSuccessRate: makeRatio(counts.correct, verifiedExpectedCount),
+    withinConfiguredDepthSuccessRate: makeRatio(withinConfiguredDepthCorrect, withinConfiguredDepth),
+    decidedAccuracyRate: makeRatio(counts.correct, decided),
+    incorrectRate: makeRatio(counts.incorrect, total),
+    unverifiedRate: makeRatio(counts.unverified, total),
+    depthLimitRate: makeRatio(counts["depth-limit"], total),
+    nodeLimitRate: makeRatio(counts["node-limit"], total),
+    compilerLimitRate: makeRatio(counts["compiler-limit"], total),
+    perfTimeoutRate: makeRatio(perfTimeouts, total),
+    extractTimeoutRate: makeRatio(extractTimeouts, total),
+    internalErrorRate: makeRatio(counts["internal-error"], total),
+    shortestVerifiedRate: makeRatio(shortestVerifiedCount, expectedSolvedCount),
+    firstMovesVerifiedRate: makeRatio(firstMovesVerifiedCount, expectedSolvedCount),
+  };
 
   const correctRecs = records.filter((r) => r.category === "correct");
   const nonTimeoutRecs = records.filter((r) => !r.timedOut && !r.outOfMemory);
@@ -125,18 +232,27 @@ function summarizeBucket(label: string, records: BenchmarkRecord[]): BucketSumma
   const pickNums = (list: BenchmarkRecord[], fn: (r: BenchmarkRecord) => number | null) =>
     list.map(fn).filter((v): v is number => v !== null && Number.isFinite(v));
 
+  const memOf = (r: BenchmarkRecord) => r.memoryUsedKB ?? r.diagnostics.memoryUsedKB;
+
   return {
     label,
-    total: records.length,
+    total,
     counts,
-    correctRate: records.length > 0 ? Number(((counts.correct / records.length) * 100).toFixed(1)) : 0,
+    perfTimeouts,
+    extractTimeouts,
+    perfCompilerLimits,
+    extractCompilerLimits,
+    beyondConfiguredDepth,
+    withinConfiguredDepth,
+    correctRate: total > 0 ? Number(((counts.correct / total) * 100).toFixed(1)) : 0,
+    rates,
     correctOnly: {
       processTimeMs: summarizeNumbers(pickNums(correctRecs, (r) => r.processTimeMs)),
       checkTimeSec: summarizeNumbers(pickNums(correctRecs, (r) => r.diagnostics.checkTimeSec)),
       totalTimeSec: summarizeNumbers(pickNums(correctRecs, (r) => r.diagnostics.totalTimeSec)),
       instantiations: summarizeNumbers(pickNums(correctRecs, (r) => r.diagnostics.instantiations)),
       types: summarizeNumbers(pickNums(correctRecs, (r) => r.diagnostics.types)),
-      memoryUsedKB: summarizeNumbers(pickNums(correctRecs, (r) => r.diagnostics.memoryUsedKB)),
+      memoryUsedKB: summarizeNumbers(pickNums(correctRecs, memOf)),
     },
     allCompleted: {
       processTimeMs: summarizeNumbers(pickNums(nonTimeoutRecs, (r) => r.processTimeMs)),
@@ -144,7 +260,7 @@ function summarizeBucket(label: string, records: BenchmarkRecord[]): BucketSumma
       instantiations: summarizeNumbers(
         pickNums(nonTimeoutRecs, (r) => r.diagnostics.instantiations),
       ),
-      memoryUsedKB: summarizeNumbers(pickNums(nonTimeoutRecs, (r) => r.diagnostics.memoryUsedKB)),
+      memoryUsedKB: summarizeNumbers(pickNums(nonTimeoutRecs, memOf)),
     },
   };
 }
@@ -158,10 +274,33 @@ function mateBucketOf(r: BenchmarkRecord): string {
   return r.expected.status;
 }
 
+function groupByKey(
+  records: BenchmarkRecord[],
+  keyFn: (r: BenchmarkRecord) => string,
+  sortFn?: (a: string, b: string) => number,
+): BucketSummary[] {
+  const m = new Map<string, BenchmarkRecord[]>();
+  for (const r of records) {
+    const k = keyFn(r);
+    const arr = m.get(k) ?? [];
+    arr.push(r);
+    m.set(k, arr);
+  }
+  const keys = Array.from(m.keys());
+  if (sortFn) keys.sort(sortFn);
+  else keys.sort();
+  return keys.map((k) => summarizeBucket(k, m.get(k)!));
+}
+
 export type ReportData = {
   meta: BenchmarkRunMeta | null;
   overall: BucketSummary;
   byMateIn: BucketSummary[];
+  byRules: BucketSummary[];
+  byFillDefenderHand: BucketSummary[];
+  bySource: BucketSummary[];
+  byTemplate: BucketSummary[];
+  byPreset: BucketSummary[];
   byTag: BucketSummary[];
   incorrectIds: string[];
   compilerLimitIds: string[];
@@ -191,13 +330,6 @@ const KEY_TAGS = [
 export function buildReport(run: LoadedBenchmarkRun): ReportData {
   const overall = summarizeBucket("ALL", run.records);
 
-  const mateGroups = new Map<string, BenchmarkRecord[]>();
-  for (const r of run.records) {
-    const bk = mateBucketOf(r);
-    const arr = mateGroups.get(bk) ?? [];
-    arr.push(r);
-    mateGroups.set(bk, arr);
-  }
   const mateOrder = (k: string) => {
     if (k === "17+") return 17;
     if (k === "no-mate") return 900;
@@ -205,9 +337,17 @@ export function buildReport(run: LoadedBenchmarkRun): ReportData {
     const n = Number(k);
     return Number.isNaN(n) ? 950 : n;
   };
-  const byMateIn = Array.from(mateGroups.entries())
-    .sort((a, b) => mateOrder(a[0]) - mateOrder(b[0]))
-    .map(([k, recs]) => summarizeBucket(k, recs));
+  const byMateIn = groupByKey(run.records, mateBucketOf, (a, b) => mateOrder(a) - mateOrder(b));
+  const byRules = groupByKey(run.records, (r) => r.config.rules);
+  const byFillDefenderHand = groupByKey(run.records, (r) =>
+    r.config.fillDefenderHand ? "fillDefenderHand=true" : "fillDefenderHand=false",
+  );
+  const bySource = groupByKey(run.records, (r) => r.sourceName ?? "unknown");
+  const byTemplate = groupByKey(run.records, (r) => r.template ?? r.sourceName ?? "unknown");
+  const byPreset = groupByKey(
+    run.records,
+    (r) => `${r.config.preset ?? "custom"}(d=${r.config.maxDepth},n=${r.config.maxNodes})`,
+  );
 
   const byTag: BucketSummary[] = [];
   for (const tag of KEY_TAGS) {
@@ -221,6 +361,11 @@ export function buildReport(run: LoadedBenchmarkRun): ReportData {
     meta: run.meta,
     overall,
     byMateIn,
+    byRules,
+    byFillDefenderHand,
+    bySource,
+    byTemplate,
+    byPreset,
     byTag,
     incorrectIds: run.records.filter((r) => r.category === "incorrect").map((r) => r.id),
     compilerLimitIds: run.records.filter((r) => r.category === "compiler-limit").map((r) => r.id),
@@ -233,6 +378,11 @@ function fmtNum(v: number | null, digits = 2): string {
   return digits === 0 ? Math.round(v).toLocaleString("en-US") : v.toFixed(digits);
 }
 
+function fmtRatio(r: RatioMetric): string {
+  const pct = r.pct === null ? "-" : `${r.pct.toFixed(1)}%`;
+  return `${r.numerator}/${r.denominator} (${pct})`;
+}
+
 export function renderReportMarkdown(report: ReportData): string {
   const lines: string[] = [];
   const m = report.meta;
@@ -241,14 +391,14 @@ export function renderReportMarkdown(report: ReportData): string {
   if (m) {
     lines.push(`- **Dataset**: \`${m.dataset}\` (SHA-256: \`${m.datasetSha256.slice(0, 12)}\`)`);
     lines.push(
-      `- **Config**: preset=\`${m.config.preset ?? "custom"}\`, rules=\`${m.config.rules}\`, maxDepth=\`${m.config.maxDepth}\`, maxNodes=\`${m.config.maxNodes}\`, variations=\`${m.config.variations}\`, timeout=\`${m.timeoutMs}ms\`, jobs=\`${m.jobs}\``,
+      `- **Config**: preset=\`${m.config.preset ?? "custom"}\`, rules=\`${m.config.rules}\`, fillMode=\`${String(m.fillDefenderHandMode ?? m.config.fillDefenderHand)}\`, maxDepth=\`${m.config.maxDepth}\`, maxNodes=\`${m.config.maxNodes}\`, variations=\`${m.config.variations}\`, timeout=\`${m.timeoutMs}ms\`, extractTimeout=\`${m.extractTimeoutMs ?? m.timeoutMs}ms\`, jobs=\`${m.jobs}\`, repeats=\`${m.repeats ?? 1}\``,
     );
     lines.push(
-      `- **Environment**: TS \`${m.tsVersion}\`, Node \`${m.nodeVersion}\`, OS \`${m.os}\`, CPU \`${m.cpu}\`, RAM \`${m.totalMemoryGB} GB\`, commit \`${m.gitCommit}\``,
+      `- **Environment**: TS \`${m.tsVersion}\`, Node \`${m.nodeVersion}\`, OS \`${m.os}\`, CPU \`${m.cpu}\`, RAM \`${m.totalMemoryGB} GB\`, commit \`${m.gitCommit}\` (srcHash=\`${m.srcHash ?? "-"}\`)`,
     );
     if (m.overhead) {
       lines.push(
-        `- **Overhead Baselines**: 空ファイル \`${m.overhead.emptyFile.processTimeMs}ms\` (total=\`${fmtNum(m.overhead.emptyFile.diagnostics.totalTimeSec)}s\`), import のみ \`${m.overhead.importOnlyFile.processTimeMs}ms\` (total=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.totalTimeSec)}s\`, types=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.types, 0)}\`)`,
+        `- **Overhead Baselines**: 空ファイル \`${m.overhead.emptyFile.processTimeMs}ms\` (total=\`${fmtNum(m.overhead.emptyFile.diagnostics.totalTimeSec)}s\`, types=\`${fmtNum(m.overhead.emptyFile.diagnostics.types, 0)}\`), import のみ \`${m.overhead.importOnlyFile.processTimeMs}ms\` (total=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.totalTimeSec)}s\`, check=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.checkTimeSec)}s\`, types=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.types, 0)}\`, inst=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.instantiations, 0)}\`)`,
       );
     }
     lines.push("");
@@ -257,54 +407,61 @@ export function renderReportMarkdown(report: ReportData): string {
   const ov = report.overall;
   lines.push(`## 全体サマリー（${ov.total} 問）`);
   lines.push("");
-  lines.push(`| 分類 | 件数 | 割合 |`);
-  lines.push(`|---|---:|---:|`);
-  for (const cat of ALL_CATEGORIES) {
-    if (ov.counts[cat] > 0 || cat === "correct" || cat === "incorrect") {
-      const pct = ov.total > 0 ? ((ov.counts[cat] / ov.total) * 100).toFixed(1) : "0.0";
-      lines.push(`| \`${cat}\` | ${ov.counts[cat]} | ${pct}% |`);
-    }
-  }
-  lines.push("");
-  lines.push(`- **正解のみ（${ov.correctOnly.processTimeMs.count} 問）**: processTime 中央値 \`${fmtNum(ov.correctOnly.processTimeMs.median, 0)}ms\` (p90 \`${fmtNum(ov.correctOnly.processTimeMs.p90, 0)}ms\`), checkTime 中央値 \`${fmtNum(ov.correctOnly.checkTimeSec.median)}s\`, Instantiations 中央値 \`${fmtNum(ov.correctOnly.instantiations.median, 0)}\`, Memory 中央値 \`${fmtNum(ov.correctOnly.memoryUsedKB.median, 0)} KB\``);
+  lines.push(`| 指標 | 分子/分母 (割合) |`);
+  lines.push(`|---|---:|`);
+  lines.push(`| 全評価対象に対する求解成功率 (\`correct / total\`) | ${fmtRatio(ov.rates.overallSuccessRate)} |`);
+  lines.push(`| 正解検証済み問題に対する求解成功率 (\`correct / verifiedExpected\`) | ${fmtRatio(ov.rates.verifiedExpectedSuccessRate)} |`);
+  lines.push(`| 設定探索深さ到達可能問題に対する求解成功率 (\`mateIn <= maxDepth\` または不詰) | ${fmtRatio(ov.rates.withinConfiguredDepthSuccessRate)} |`);
+  lines.push(`| 確定解答の正答率 (\`correct / (correct + incorrect)\`) | ${fmtRatio(ov.rates.decidedAccuracyRate)} |`);
+  lines.push(`| 誤答率 (\`incorrect / total\`) | ${fmtRatio(ov.rates.incorrectRate)} |`);
+  lines.push(`| 未検証率 (\`unverified / total\`) | ${fmtRatio(ov.rates.unverifiedRate)} |`);
+  lines.push(`| 深さ上限到達率 (\`depth-limit / total\`) | ${fmtRatio(ov.rates.depthLimitRate)} |`);
+  lines.push(`| ノード上限到達率 (\`node-limit / total\`) | ${fmtRatio(ov.rates.nodeLimitRate)} |`);
+  lines.push(`| コンパイラ制限到達率 (\`compiler-limit / total\`, perf=${ov.perfCompilerLimits} / extract=${ov.extractCompilerLimits}) | ${fmtRatio(ov.rates.compilerLimitRate)} |`);
+  lines.push(`| 性能測定時タイムアウト率 | ${fmtRatio(ov.rates.perfTimeoutRate)} |`);
+  lines.push(`| 解答抽出時タイムアウト率 | ${fmtRatio(ov.rates.extractTimeoutRate)} |`);
+  lines.push(`| 内部エラー発生率 (\`internal-error / total\`) | ${fmtRatio(ov.rates.internalErrorRate)} |`);
+  lines.push(`| 最短性の検証率（期待詰み問題中） | ${fmtRatio(ov.rates.shortestVerifiedRate)} |`);
+  lines.push(`| 全最短初手の検証率（期待詰み問題中） | ${fmtRatio(ov.rates.firstMovesVerifiedRate)} |`);
   lines.push("");
 
-  lines.push(`## 手数別集計`);
-  lines.push("");
-  lines.push(
-    `| 手数 | 問題数 | 正解 | 正解率 | 不正解 | Depth制限 | Node制限 | Comp制限 | Timeout | 正解Check中央値(s) | 正解Inst中央値 | 正解Mem中央値(KB) |`,
-  );
-  lines.push(`|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|`);
-  for (const b of report.byMateIn) {
+  if (ov.beyondConfiguredDepth > 0) {
     lines.push(
-      `| ${b.label} | ${b.total} | ${b.counts.correct} | ${b.correctRate.toFixed(1)}% | ${b.counts.incorrect} | ${b.counts["depth-limit"]} | ${b.counts["node-limit"]} | ${b.counts["compiler-limit"]} | ${b.counts.timeout} | ${fmtNum(b.correctOnly.checkTimeSec.median)} | ${fmtNum(b.correctOnly.instantiations.median, 0)} | ${fmtNum(b.correctOnly.memoryUsedKB.median, 0)} |`,
+      `> [!NOTE] 全 ${ov.total} 問のうち **${ov.beyondConfiguredDepth} 問** は期待手数が設定 \`maxDepth\` を超過しており、設定上の探索深さでは原理的に解答不可能です（到達可能問題: ${ov.withinConfiguredDepth} 問）。`,
     );
+    lines.push("");
   }
+
+  lines.push(
+    `- **正解のみ（${ov.correctOnly.processTimeMs.count} 問）**: processTime 中央値 \`${fmtNum(ov.correctOnly.processTimeMs.median, 0)}ms\` (p90 \`${fmtNum(ov.correctOnly.processTimeMs.p90, 0)}ms\`), checkTime 中央値 \`${fmtNum(ov.correctOnly.checkTimeSec.median)}s\`, Instantiations 中央値 \`${fmtNum(ov.correctOnly.instantiations.median, 0)}\`, TS Memory used 中央値 \`${fmtNum(ov.correctOnly.memoryUsedKB.median, 0)} KB\``,
+  );
   lines.push("");
 
-  if (report.byTag.length > 0) {
-    lines.push(`## 特徴タグ別集計`);
+  const renderTable = (title: string, colHeader: string, buckets: BucketSummary[]) => {
+    if (buckets.length === 0) return;
+    lines.push(`## ${title}`);
     lines.push("");
     lines.push(
-      `| タグ | 問題数 | 正解 | 正解率 | Depth制限 | Node制限 | Comp制限 | Timeout | 正解Check中央値(s) | 正解Inst中央値 |`,
+      `| ${colHeader} | 問題数 | 正解 | 正解率 | 不正解 | 未検証 | Depth制限 | Node制限 | Comp制限 | PerfTO | ExtTO | 正解Check中央値(s) | 正解Inst中央値 | 正解TSMem中央値(KB) |`,
     );
-    lines.push(`|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|`);
-    for (const b of report.byTag) {
+    lines.push(`|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|`);
+    for (const b of buckets) {
       lines.push(
-        `| \`${b.label}\` | ${b.total} | ${b.counts.correct} | ${b.correctRate.toFixed(1)}% | ${b.counts["depth-limit"]} | ${b.counts["node-limit"]} | ${b.counts["compiler-limit"]} | ${b.counts.timeout} | ${fmtNum(b.correctOnly.checkTimeSec.median)} | ${fmtNum(b.correctOnly.instantiations.median, 0)} |`,
+        `| ${b.label} | ${b.total} | ${b.counts.correct} | ${b.correctRate.toFixed(1)}% | ${b.counts.incorrect} | ${b.counts.unverified} | ${b.counts["depth-limit"]} | ${b.counts["node-limit"]} | ${b.counts["compiler-limit"]} | ${b.perfTimeouts} | ${b.extractTimeouts} | ${fmtNum(b.correctOnly.checkTimeSec.median)} | ${fmtNum(b.correctOnly.instantiations.median, 0)} | ${fmtNum(b.correctOnly.memoryUsedKB.median, 0)} |`,
       );
     }
     lines.push("");
-  }
+  };
+
+  renderTable("手数別集計", "手数", report.byMateIn);
+  renderTable("残り駒補完の有無別集計", "補完設定", report.byFillDefenderHand);
+  renderTable("ルールモード別集計", "ルール", report.byRules);
+  renderTable("出典・生成テンプレート別集計", "出典/テンプレート", report.byTemplate);
+  renderTable("特徴タグ別集計", "タグ", report.byTag);
 
   if (report.incorrectIds.length > 0) {
     lines.push(`## 不正解一覧`);
     lines.push(report.incorrectIds.map((id) => `- \`${id}\``).join("\n"));
-    lines.push("");
-  }
-  if (report.compilerLimitIds.length > 0) {
-    lines.push(`## コンパイラ制限到達一覧 (${report.compilerLimitIds.length} 件)`);
-    lines.push(report.compilerLimitIds.slice(0, 20).map((id) => `- \`${id}\``).join("\n"));
     lines.push("");
   }
   return lines.join("\n");

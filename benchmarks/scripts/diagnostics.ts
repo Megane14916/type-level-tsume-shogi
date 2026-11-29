@@ -83,15 +83,15 @@ export function extractErrorCodes(output: string): string[] {
 }
 
 /**
- * OOM（メモリ不足）の兆候を出力や終了シグナルから検出する。
+ * OOM（メモリ不足）の明確な出力兆候を検出する（Section 8）。
+ * SIGKILL や終了コード 137 を根拠なく一律に OOM 扱いしない。
  */
 export function detectOutOfMemory(
   output: string,
-  exitCode: number | null,
-  signal: string | null,
+  _exitCode: number | null = null,
+  _signal: string | null = null,
 ): boolean {
-  if (signal === "SIGKILL" || exitCode === 137) return true;
-  return /out of memory|heap out of memory|fatal error:.*allocation|runtime: out of memory|cannot allocate memory/i.test(
+  return /out of memory|heap out of memory|fatal error:.*allocation|runtime: out of memory|cannot allocate memory|std::bad_alloc/i.test(
     output,
   );
 }

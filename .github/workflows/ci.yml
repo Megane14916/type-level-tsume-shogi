@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  typecheck-and-bench-smoke:
+  # Job 1: 外部将棋エンジン不要の高速検証＋厳格スモーク退行ゲート
+  typecheck-and-strict-smoke:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -24,11 +25,54 @@ jobs:
       - name: Type-level test suite (with extended diagnostics)
         run: npm run test:diag
 
-      - name: Benchmark harness unit tests
+      - name: Benchmark harness unit tests (no external engine)
         run: npm run test:bench
 
-      - name: Validate benchmark datasets (schema & hashes)
+      - name: Validate benchmark datasets (schema, hashes, dev/eval disjointness)
         run: node benchmarks/scripts/validate-dataset.ts --skip-engine
 
-      - name: Run smoke benchmark suite
-        run: npm run bench:smoke -- --no-engine-validate --skip-overhead --out benchmarks/results/tmp/ci-smoke
+      - name: Strict smoke regression gate (all-defenses, no external engine)
+        run: npm run bench:smoke -- --strict --no-engine-validate --skip-overhead --out benchmarks/results/tmp/ci-smoke-ad
+
+      - name: Strict smoke regression gate (tsume, no external engine)
+        run: npm run bench:smoke -- --strict --rules tsume --no-engine-validate --skip-overhead --out benchmarks/results/tmp/ci-smoke-tsume
+
+  # Job 2: 外部将棋エンジン（cshogi + python-shogi）による独立比較検証
+  external-engine-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies and external shogi engines
+        run: |
+          npm ci
+          pip install cshogi==1.3.3 python-shogi==1.1.1
+
+      - name: Benchmark harness unit tests (with external engine)
+        run: npm run test:bench
+
+      - name: Validate datasets with external engine
+        run: npm run bench:validate
+
+      - name: Cross-check cshogi DfPn vs ExactAndOrVerifier
+        run: npm run verify:dfpn
+
+      - name: Verify shogi rule engine against cshogi and python-shogi (67 positions)
+        run: npm run verify:rules -- --batch-size 4
+
+      - name: Strict smoke regression gate with external validation (all-defenses & tsume)
+        run: |
+          npm run bench:smoke -- --strict --skip-overhead --out benchmarks/results/tmp/ci-ext-smoke-ad
+          npm run bench:smoke -- --strict --rules tsume --skip-overhead --out benchmarks/results/tmp/ci-ext-smoke-tsume

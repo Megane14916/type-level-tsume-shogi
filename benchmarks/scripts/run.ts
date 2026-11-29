@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * 型レベル詰将棋ソルバー ベンチマーク実行 CLI（Phase 6-A）
+ * 型レベル詰将棋ソルバー ベンチマーク実行 CLI（Phase 6-A 改訂版）
  *
- * 1問題ごとに独立した一時 TS ファイルを生成し、独立した `tsc` プロセスで
- * `--noEmit --extendedDiagnostics` を計測した上で、コンパイル成功時は
- * `--declaration --emitDeclarationOnly` で `Solve` の評価結果型を抽出して
- * 外部検証済み期待値および `cshogi` と照合する。
+ * - 1問題ごとに独立した一時 TS ファイルおよび独立 `tsc` プロセスで計測
+ * - 性能測定（`--noEmit --extendedDiagnostics`）と解答抽出（`--declaration --emitDeclarationOnly`）の
+ *   双方の終了コード・エラーコード・タイムアウト・OOM・診断情報・スキーマ検証結果を分離記録
+ * - `evaluator.ts` の共通正誤判定・スキーマ検証・残り駒補完一致チェックを使用
+ * - `--strict` 厳格検証モードによる CI 退行検出をサポート
  */
 
 import { execSync } from "node:child_process";
@@ -15,9 +16,20 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { getEngineInfo, validateSolutionExternal } from "../reference/adapter.ts";
-import { classifyBenchmarkOutcome } from "./diagnostics.ts";
 import {
+  EngineTimeoutError,
+  getEngineInfo,
+  validateSolutionExternal,
+  verifyTsumeExternal,
+} from "../reference/adapter.ts";
+import { isCompilerLimitError } from "./diagnostics.ts";
+import {
+  evaluateBenchmarkResult,
+  resolveExpectedOutcome,
+  validateSolveAnswerSchema,
+} from "./evaluator.ts";
+import {
+  BASE_TSC_FLAGS,
   extractEvaluatedType,
   generateExtractWrapperSource,
   generatePerfBenchmarkSource,
@@ -32,8 +44,12 @@ import type {
   BenchmarkRunMeta,
   DatasetProblem,
   ExtractedSolveAnswer,
+  ExternalVerificationResult,
+  RuleExpectedOutcome,
   RulesMode,
   SearchConfig,
+  StageExecutionResult,
+  StageStatus,
   TscDiagnostics,
 } from "./types.ts";
 
@@ -62,14 +78,17 @@ export type RunnerOptions = {
   fillDefenderHand: "auto" | boolean;
   variations: boolean;
   timeoutMs: number;
+  extractTimeoutMs: number;
   jobs: number;
   repeats: number;
   outDir: string;
   resume: boolean;
+  allowEnvResume: boolean;
   retryFailed: boolean;
   skipExtract: boolean;
   skipOverhead: boolean;
   validateWithEngine: boolean;
+  strict: boolean;
   quiet: boolean;
 };
 
@@ -86,14 +105,17 @@ function parseArgs(argv: string[]): RunnerOptions {
   let fillDefenderHand: "auto" | boolean = "auto";
   let variations = false;
   let timeoutMs = 30_000;
+  let extractTimeoutOverride: number | null = null;
   let jobs = 1;
   let repeats = 1;
   let outDir = "";
   let resume = false;
+  let allowEnvResume = false;
   let retryFailed = false;
   let skipExtract = false;
   let skipOverhead = false;
   let validateWithEngine = true;
+  let strict = false;
   let quiet = false;
 
   for (let i = 0; i < argv.length; i++) {
@@ -114,27 +136,30 @@ function parseArgs(argv: string[]): RunnerOptions {
     } else if (a === "--variations") variations = true;
     else if (a === "--no-variations") variations = false;
     else if (a === "--timeout") timeoutMs = Number(argv[++i]);
+    else if (a === "--extract-timeout") extractTimeoutOverride = Number(argv[++i]);
     else if (a === "--jobs") jobs = Math.max(1, Number(argv[++i]));
     else if (a === "--repeats") repeats = Math.max(1, Number(argv[++i]));
     else if (a === "--out") outDir = path.resolve(argv[++i]);
     else if (a === "--resume") resume = true;
+    else if (a === "--allow-env-resume") allowEnvResume = true;
     else if (a === "--retry-failed") retryFailed = true;
     else if (a === "--skip-extract") skipExtract = true;
     else if (a === "--skip-overhead") skipOverhead = true;
     else if (a === "--no-engine-validate") validateWithEngine = false;
+    else if (a === "--strict") strict = true;
     else if (a === "--quiet") quiet = true;
     else if (a === "--help" || a === "-h") {
       console.log(`Usage: node benchmarks/scripts/run.ts [options]
-  --dataset <smoke|development|evaluation|stress|path>
+  --dataset <smoke|development|evaluation|stress|standard-dev|standard-eval|path>
   --preset <default|small|medium|large|stress>
   --rules <all-defenses|tsume>
   --max-depth <n>  --max-nodes <n>
   --fill-defender-hand <auto|true|false>
   --variations | --no-variations
   --id <id1,id2>   --mate-in <1,3,5,no-mate>   --tag <tag>   --limit <n>
-  --timeout <ms>   --jobs <n>   --repeats <n>
-  --out <dir>      --resume     --retry-failed
-  --skip-extract   --skip-overhead   --no-engine-validate`);
+  --timeout <ms>   --extract-timeout <ms>      --jobs <n>    --repeats <n>
+  --out <dir>      --resume  --allow-env-resume  --retry-failed
+  --strict         --skip-extract  --skip-overhead  --no-engine-validate`);
       process.exit(0);
     }
   }
@@ -142,6 +167,7 @@ function parseArgs(argv: string[]): RunnerOptions {
   const presetCfg = PRESETS[preset] ?? PRESETS.default;
   const maxDepth = maxDepthOverride ?? presetCfg.maxDepth;
   const maxNodes = maxNodesOverride ?? presetCfg.maxNodes;
+  const extractTimeoutMs = extractTimeoutOverride ?? timeoutMs;
 
   if (!outDir) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -162,20 +188,30 @@ function parseArgs(argv: string[]): RunnerOptions {
     fillDefenderHand,
     variations,
     timeoutMs,
+    extractTimeoutMs,
     jobs,
     repeats,
     outDir,
     resume,
+    allowEnvResume,
     retryFailed,
     skipExtract,
     skipOverhead,
     validateWithEngine,
+    strict,
     quiet,
   };
 }
 
 function resolveDatasetPath(datasetArg: string): string {
-  const known = new Set(["smoke", "development", "evaluation", "stress"]);
+  const known = new Set([
+    "smoke",
+    "development",
+    "evaluation",
+    "stress",
+    "standard-dev",
+    "standard-eval",
+  ]);
   if (known.has(datasetArg)) {
     return path.join(BENCH_DIR, "datasets", `${datasetArg}.json`);
   }
@@ -188,34 +224,25 @@ function sha256File(filePath: string): string {
   return h.digest("hex");
 }
 
-function getGitCommit(): string {
-  try {
-    const commit = execSync("git rev-parse --short=12 HEAD", {
-      cwd: REPO_ROOT,
-      encoding: "utf8",
-    }).trim();
-    const dirty =
-      execSync("git status --porcelain", { cwd: REPO_ROOT, encoding: "utf8" }).trim().length > 0;
-    return dirty ? `${commit}-dirty` : commit;
-  } catch {
-    return "unknown";
-  }
-}
-
-export function computeSrcTreeHash(srcDir = path.join(REPO_ROOT, "src")): string {
+function hashFilesInDir(dir: string, exts: string[]): string {
   const h = crypto.createHash("sha256");
   const files: string[] = [];
-  const walk = (dir: string) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.name.endsWith(".ts")) files.push(full);
+  const walk = (d: string) => {
+    if (!fs.existsSync(d)) return;
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === "__pycache__" || entry.name === "node_modules") continue;
+        walk(full);
+      } else if (exts.some((ext) => entry.name.endsWith(ext))) {
+        files.push(full);
+      }
     }
   };
-  if (fs.existsSync(srcDir)) walk(srcDir);
+  walk(dir);
   files.sort();
   for (const f of files) {
-    h.update(path.relative(srcDir, f).replace(/\\/g, "/"));
+    h.update(path.relative(dir, f).replace(/\\/g, "/"));
     h.update("\0");
     h.update(fs.readFileSync(f));
     h.update("\0");
@@ -223,10 +250,64 @@ export function computeSrcTreeHash(srcDir = path.join(REPO_ROOT, "src")): string
   return h.digest("hex").slice(0, 16);
 }
 
-export function computeRunFingerprint(parts: {
+export function computeSrcTreeHash(srcDir = path.join(REPO_ROOT, "src")): string {
+  return hashFilesInDir(srcDir, [".ts"]);
+}
+
+export function computeHarnessHash(): string {
+  return hashFilesInDir(path.join(BENCH_DIR, "scripts"), [".ts"]);
+}
+
+export function computeVerifierHash(): string {
+  return hashFilesInDir(path.join(BENCH_DIR, "reference"), [".py", ".ts"]);
+}
+
+function getGitStatusInfo(): {
+  commit: string;
+  gitSrcDirty: boolean;
+  gitResultsOnlyDirty: boolean;
+} {
+  try {
+    const baseCommit = execSync("git rev-parse --short=12 HEAD", {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    }).trim();
+    const porcelain = execSync("git status --porcelain", {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    })
+      .split(/\r?\n/)
+      .filter(Boolean);
+
+    if (porcelain.length === 0) {
+      return { commit: baseCommit, gitSrcDirty: false, gitResultsOnlyDirty: false };
+    }
+    const paths = porcelain.map((l) => l.slice(3).trim());
+    const srcDirty = paths.some(
+      (p) => p.startsWith("src/") || p.startsWith("benchmarks/scripts/") || p.startsWith("benchmarks/reference/"),
+    );
+    const resultsOnly = paths.every(
+      (p) => p.startsWith("benchmarks/results/") || p.startsWith("docs/benchmarks/"),
+    );
+    return {
+      commit: srcDirty ? `${baseCommit}-dirty` : baseCommit,
+      gitSrcDirty: srcDirty,
+      gitResultsOnlyDirty: !srcDirty && resultsOnly,
+    };
+  } catch {
+    return { commit: "unknown", gitSrcDirty: true, gitResultsOnlyDirty: false };
+  }
+}
+
+export type FingerprintParts = {
   gitCommit: string;
   srcHash?: string;
+  harnessHash?: string;
+  verifierHash?: string;
   tsVersion: string;
+  nodeVersion?: string;
+  engineVersion?: string | null;
+  compilerFlags?: string[];
   datasetSha256: string;
   rules: RulesMode;
   maxDepth: number;
@@ -234,12 +315,37 @@ export function computeRunFingerprint(parts: {
   fillDefenderHand: "auto" | boolean;
   variations: boolean;
   timeoutMs: number;
+  extractTimeoutMs?: number;
   repeats?: number;
   jobs?: number;
   skipExtract?: boolean;
   validateWithEngine?: boolean;
-}): string {
+  os?: string;
+  cpu?: string;
+};
+
+export function computeRunFingerprint(parts: FingerprintParts): string {
   return crypto.createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 24);
+}
+
+function toPerfStageResult(res: TscExecResult, timeoutMs: number): StageExecutionResult {
+  let status: StageStatus = "success";
+  if (res.timedOut) status = "timeout";
+  else if (res.outOfMemory) status = "out-of-memory";
+  else if (res.exitCode !== 0 || res.errorCodes.length > 0) {
+    status = isCompilerLimitError(res.errorCodes) ? "compiler-limit" : "compiler-error";
+  }
+  return {
+    status,
+    exitCode: res.exitCode,
+    signal: res.signal,
+    errorCodes: res.errorCodes,
+    timedOut: res.timedOut,
+    outOfMemory: res.outOfMemory,
+    timeoutMs,
+    elapsedMs: Math.round(res.processTimeMs),
+    diagnostics: res.diagnostics,
+  };
 }
 
 export async function measureOverheadBaselines(
@@ -273,32 +379,6 @@ export async function measureOverheadBaselines(
   };
 }
 
-function normalizeExtractedAnswer(val: unknown): ExtractedSolveAnswer | null {
-  if (!val || typeof val !== "object") return null;
-  const obj = val as Record<string, unknown>;
-  if (typeof obj.status !== "string") return null;
-
-  const ans: ExtractedSolveAnswer = { status: obj.status };
-  if (typeof obj.mateIn === "number") ans.mateIn = obj.mateIn;
-  if (Array.isArray(obj.solution)) {
-    ans.solution = obj.solution.filter((x): x is string => typeof x === "string");
-  }
-  if (Array.isArray(obj.firstMoves)) {
-    ans.firstMoves = obj.firstMoves.filter((x): x is string => typeof x === "string");
-  }
-  if (typeof obj.reason === "string") ans.reason = obj.reason;
-  if (typeof obj.hasExtraPieces === "boolean") ans.hasExtraPieces = obj.hasExtraPieces;
-  if (typeof obj.hasMultipleShortestFirstMoves === "boolean") {
-    ans.hasMultipleShortestFirstMoves = obj.hasMultipleShortestFirstMoves;
-  }
-  if (typeof obj.hasMultipleSolutions === "boolean") {
-    ans.hasMultipleSolutions = obj.hasMultipleSolutions;
-  }
-  if (Array.isArray(obj.solutions)) ans.solutions = obj.solutions;
-  if (Array.isArray(obj.variations)) ans.variations = obj.variations;
-  return ans;
-}
-
 function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
@@ -316,9 +396,11 @@ export async function runSingleProblem(
     fillDefenderHand: "auto" | boolean;
     variations: boolean;
     timeoutMs: number;
+    extractTimeoutMs: number;
     repeats: number;
     skipExtract: boolean;
     validateWithEngine: boolean;
+    engineAvailable: boolean;
     fingerprint: string;
     workBaseDir: string;
   },
@@ -337,6 +419,44 @@ export async function runSingleProblem(
     variations: opts.variations,
   };
 
+  // 1. Resolve matching expected outcome for (rules, effectiveFillDefenderHand)
+  let expected: RuleExpectedOutcome | null = resolveExpectedOutcome(problem, opts.rules, fillDef);
+  let expectedSource: BenchmarkRecord["expectedSource"] = expected ? "dataset" : "none";
+  let effectiveSfen: string | undefined = expected?.effectiveSfen;
+
+  // If no matching dataset expected (e.g., CLI overrode --fill-defender-hand),
+  // optionally re-verify via external engine (NEVER fallback to mismatched ground truth!)
+  if (!expected && opts.validateWithEngine && opts.engineAvailable) {
+    try {
+      const [reverified] = verifyTsumeExternal([
+        {
+          sfen: problem.sfen,
+          rules: opts.rules,
+          fillDefenderHand: fillDef,
+          maxDepth: Math.max(opts.maxDepth, 7),
+          maxNodes: 200_000,
+        },
+      ]);
+      if (reverified && (reverified.status === "solved" || reverified.status === "no-mate") && reverified.verification) {
+        expected = {
+          status: reverified.status,
+          fillDefenderHand: fillDef,
+          effectiveSfen: reverified.effectiveSfen,
+          mateIn: reverified.mateIn,
+          firstMoves: reverified.firstMoves,
+          solution: reverified.solution,
+          verification: reverified.verification,
+        };
+        expectedSource = "reverified-external";
+        effectiveSfen = reverified.effectiveSfen;
+      }
+    } catch {
+      // Leave expected=null -> unverified (never fall back to mismatched expected)
+      expected = null;
+      expectedSource = "none";
+    }
+  }
+
   const slug = problem.id.replace(/[^a-zA-Z0-9_-]/g, "_");
   const probDir = path.join(opts.workBaseDir, slug);
   fs.mkdirSync(probDir, { recursive: true });
@@ -348,22 +468,69 @@ export async function runSingleProblem(
     "utf8",
   );
 
+  // 2. Performance measurement stage (never hide repeat failures via median!)
   const perfRuns: TscExecResult[] = [];
+  const perfStages: StageExecutionResult[] = [];
+  let firstFailedPerf: { exec: TscExecResult; stage: StageExecutionResult } | null = null;
+
   for (let r = 0; r < opts.repeats; r++) {
     const pr = await runPerfCompile(perfTsPath, opts.timeoutMs);
+    const st = toPerfStageResult(pr, opts.timeoutMs);
     perfRuns.push(pr);
-    if (pr.timedOut || pr.outOfMemory || pr.exitCode !== 0) break;
+    perfStages.push(st);
+    if (st.status !== "success" && !firstFailedPerf) {
+      firstFailedPerf = { exec: pr, stage: st };
+      break;
+    }
   }
 
-  const sortedByWall = [...perfRuns].sort((a, b) => a.processTimeMs - b.processTimeMs);
-  const repRun = sortedByWall[Math.floor(sortedByWall.length / 2)];
-  const medianProcessMs = Math.round(median(perfRuns.map((r) => r.processTimeMs)));
+  const allRepeatsSucceeded = firstFailedPerf === null;
+  let repRun: TscExecResult;
+  let perfStage: StageExecutionResult;
+  let medianProcessMs: number;
 
+  if (firstFailedPerf) {
+    // Surface failure directly — NEVER hide partial failure behind succeeded median!
+    repRun = firstFailedPerf.exec;
+    perfStage = firstFailedPerf.stage;
+    medianProcessMs = Math.round(repRun.processTimeMs);
+  } else {
+    const sortedByWall = [...perfRuns].sort((a, b) => a.processTimeMs - b.processTimeMs);
+    repRun = sortedByWall[Math.floor(sortedByWall.length / 2)];
+    perfStage = toPerfStageResult(repRun, opts.timeoutMs);
+    medianProcessMs = Math.round(median(perfRuns.map((r) => r.processTimeMs)));
+    perfStage.elapsedMs = medianProcessMs;
+  }
+
+  // 3. Declaration extraction & strict schema validation stage
   let actual: ExtractedSolveAnswer | null = null;
   let extractTimeMs: number | null = null;
-  let extractParseError: string | null = null;
+  let schemaErrors: string[] = [];
+  let extractionStage: StageExecutionResult;
 
-  if (!opts.skipExtract && !repRun.timedOut && !repRun.outOfMemory && repRun.exitCode === 0) {
+  if (opts.skipExtract) {
+    extractionStage = {
+      status: "skipped",
+      exitCode: null,
+      signal: null,
+      errorCodes: [],
+      timedOut: false,
+      outOfMemory: false,
+      timeoutMs: opts.extractTimeoutMs,
+      elapsedMs: 0,
+    };
+  } else if (perfStage.status !== "success") {
+    extractionStage = {
+      status: "skipped",
+      exitCode: null,
+      signal: null,
+      errorCodes: [],
+      timedOut: false,
+      outOfMemory: false,
+      timeoutMs: opts.extractTimeoutMs,
+      elapsedMs: 0,
+    };
+  } else {
     const extTsPath = path.join(probDir, "extract.ts");
     const extOutDir = path.join(probDir, "dts");
     fs.writeFileSync(
@@ -371,25 +538,92 @@ export async function runSingleProblem(
       generateExtractWrapperSource(problem.sfen, config, SRC_IMPORT_PATH),
       "utf8",
     );
-    const extRes = await extractEvaluatedType(
-      extTsPath,
-      extOutDir,
-      Math.max(opts.timeoutMs, 30_000),
-    );
-    extractTimeMs = extRes.exec.processTimeMs;
-    if (extRes.ok) {
-      actual = normalizeExtractedAnswer(extRes.value);
-      if (!actual) {
-        extractParseError = "Failed to normalize extracted Solve answer";
-      }
-    } else if (extRes.exec.timedOut) {
-      extractParseError = `Declaration extraction timed out (${Math.round(extRes.exec.processTimeMs)}ms)`;
+    const extRes = await extractEvaluatedType(extTsPath, extOutDir, opts.extractTimeoutMs);
+    extractTimeMs = Math.round(extRes.exec.processTimeMs);
+
+    if (extRes.exec.timedOut) {
+      extractionStage = {
+        status: "timeout",
+        exitCode: extRes.exec.exitCode,
+        signal: extRes.exec.signal,
+        errorCodes: extRes.exec.errorCodes,
+        timedOut: true,
+        outOfMemory: false,
+        timeoutMs: opts.extractTimeoutMs,
+        elapsedMs: extractTimeMs,
+        diagnostics: extRes.exec.diagnostics,
+      };
     } else if (extRes.exec.outOfMemory) {
-      extractParseError = "Declaration extraction ran out of memory";
-    } else if (extRes.exec.errorCodes.length > 0) {
-      extractParseError = `Declaration extraction failed (${extRes.exec.errorCodes.join(", ")})`;
+      extractionStage = {
+        status: "out-of-memory",
+        exitCode: extRes.exec.exitCode,
+        signal: extRes.exec.signal,
+        errorCodes: extRes.exec.errorCodes,
+        timedOut: false,
+        outOfMemory: true,
+        timeoutMs: opts.extractTimeoutMs,
+        elapsedMs: extractTimeMs,
+        diagnostics: extRes.exec.diagnostics,
+      };
+    } else if (extRes.exec.exitCode !== 0 || extRes.exec.errorCodes.length > 0) {
+      extractionStage = {
+        status: isCompilerLimitError(extRes.exec.errorCodes) ? "compiler-limit" : "compiler-error",
+        exitCode: extRes.exec.exitCode,
+        signal: extRes.exec.signal,
+        errorCodes: extRes.exec.errorCodes,
+        timedOut: false,
+        outOfMemory: false,
+        timeoutMs: opts.extractTimeoutMs,
+        elapsedMs: extractTimeMs,
+        diagnostics: extRes.exec.diagnostics,
+      };
+    } else if (!extRes.ok) {
+      extractionStage = {
+        status: extRes.missingDts ? "missing-dts" : "parse-error",
+        exitCode: extRes.exec.exitCode,
+        signal: extRes.exec.signal,
+        errorCodes: extRes.exec.errorCodes,
+        timedOut: false,
+        outOfMemory: false,
+        timeoutMs: opts.extractTimeoutMs,
+        elapsedMs: extractTimeMs,
+        diagnostics: extRes.exec.diagnostics,
+        parseError: extRes.parseError ?? "Declaration extraction parse failed",
+      };
     } else {
-      extractParseError = extRes.parseError ?? `Declaration extraction failed (exit=${extRes.exec.exitCode})`;
+      // Strict schema validation on raw parsed value (no silent element dropping!)
+      const schemaRes = validateSolveAnswerSchema(extRes.value, {
+        requireVariations: opts.variations,
+        requireCompleteSolvedFields: true,
+      });
+      if (!schemaRes.ok || !schemaRes.answer) {
+        schemaErrors = schemaRes.errors;
+        extractionStage = {
+          status: "schema-error",
+          exitCode: extRes.exec.exitCode,
+          signal: extRes.exec.signal,
+          errorCodes: extRes.exec.errorCodes,
+          timedOut: false,
+          outOfMemory: false,
+          timeoutMs: opts.extractTimeoutMs,
+          elapsedMs: extractTimeMs,
+          diagnostics: extRes.exec.diagnostics,
+          schemaErrors: schemaRes.errors,
+        };
+      } else {
+        actual = schemaRes.answer;
+        extractionStage = {
+          status: "success",
+          exitCode: extRes.exec.exitCode,
+          signal: extRes.exec.signal,
+          errorCodes: extRes.exec.errorCodes,
+          timedOut: false,
+          outOfMemory: false,
+          timeoutMs: opts.extractTimeoutMs,
+          elapsedMs: extractTimeMs,
+          diagnostics: extRes.exec.diagnostics,
+        };
+      }
     }
   }
 
@@ -400,97 +634,236 @@ export async function runSingleProblem(
     // ignore
   }
 
-  let externalValidation: BenchmarkRecord["externalValidation"] = null;
-  if (
-    opts.validateWithEngine &&
-    actual?.status === "solved" &&
-    actual.solution &&
-    actual.mateIn !== undefined
-  ) {
+  // 4. Explicit 7-state external verification (never convert failures to null!)
+  let externalVerification: ExternalVerificationResult;
+  if (!actual || actual.status !== "solved") {
+    externalVerification = {
+      status: "not-applicable",
+      valid: null,
+      checked: false,
+      optimalityStatus: "not-applicable",
+    };
+  } else if (!opts.validateWithEngine) {
+    externalVerification = {
+      status: "skipped-by-user",
+      valid: null,
+      checked: false,
+      optimalityStatus: "not-applicable",
+    };
+  } else if (!opts.engineAvailable) {
+    externalVerification = {
+      status: "engine-unavailable",
+      valid: null,
+      checked: false,
+      optimalityStatus: "not-applicable",
+    };
+  } else {
     try {
       const v = validateSolutionExternal({
         sfen: problem.sfen,
-        answer: {
-          status: "solved",
-          mateIn: actual.mateIn,
-          solution: actual.solution,
-        },
+        answer: actual,
         fillDefenderHand: fillDef,
         rules: opts.rules,
       });
-      externalValidation = { valid: v.valid, checked: v.checked, issues: v.issues };
-    } catch {
-      externalValidation = null;
+      if (v.effectiveSfen) effectiveSfen = v.effectiveSfen;
+      externalVerification = {
+        status: v.valid ? "verified" : "mismatch",
+        valid: v.valid,
+        checked: v.checked,
+        optimalityStatus: v.optimalityStatus,
+        optimalityUnverifiedReasons: v.optimalityUnverifiedReasons,
+        variationsValidation: v.variationsValidation ?? null,
+        issues: v.issues,
+        effectiveSfen: v.effectiveSfen,
+      };
+    } catch (err) {
+      const isTimeout = err instanceof EngineTimeoutError;
+      externalVerification = {
+        status: isTimeout ? "engine-timeout" : "engine-error",
+        valid: null,
+        checked: false,
+        optimalityStatus: "unverified",
+        error: err instanceof Error ? err.message : String(err),
+      };
     }
   }
 
-  const expected = problem.expected[opts.rules] ?? null;
-  const classified = classifyBenchmarkOutcome({
-    timedOut: repRun.timedOut,
-    outOfMemory: repRun.outOfMemory,
-    exitCode: repRun.exitCode,
-    errorCodes: repRun.errorCodes,
+  // 5. Unified outcome evaluation (shared with verify-solver.ts!)
+  const evaluated = evaluateBenchmarkResult({
+    performance: perfStage,
+    extraction: extractionStage,
     actual,
     expected,
-    externalValidation,
-    skipExtract: opts.skipExtract,
+    externalVerification,
+    config,
   });
 
-  const correctnessReason =
-    extractParseError && classified.category === "compiler-error"
-      ? extractParseError
-      : classified.reason;
-
   const checkTimes = perfRuns
+    .filter((_, idx) => perfStages[idx].status === "success")
     .map((r) => r.diagnostics.checkTimeSec)
     .filter((x): x is number => x !== null);
   const totalTimes = perfRuns
+    .filter((_, idx) => perfStages[idx].status === "success")
     .map((r) => r.diagnostics.totalTimeSec)
     .filter((x): x is number => x !== null);
+
+  const combinedErrorCodes =
+    evaluated.failureStage === "extraction" ? extractionStage.errorCodes : perfStage.errorCodes;
 
   return {
     id: problem.id,
     sfen: problem.sfen,
+    effectiveSfen,
     tags: problem.tags,
+    sourceName: problem.source?.name,
+    template: problem.template ?? problem.source?.name,
     dataset: opts.datasetName,
     config,
     expected,
+    expectedSource,
     actual,
-    category: classified.category,
-    correctnessReason,
+    category: evaluated.category,
+    failureStage: evaluated.failureStage,
+    correctnessReason: evaluated.reason,
+    schemaErrors,
+    performance: perfStage,
+    extraction: extractionStage,
     diagnostics: repRun.diagnostics,
     processTimeMs: medianProcessMs,
     extractTimeMs,
-    peakRssKB: repRun.diagnostics.memoryUsedKB,
-    exitCode: repRun.exitCode,
-    errorCodes: repRun.errorCodes,
-    timedOut: repRun.timedOut,
-    outOfMemory: repRun.outOfMemory,
-    externalValidation,
+    memoryUsedKB: repRun.diagnostics.memoryUsedKB,
+    peakRssKB: null,
+    exitCode: evaluated.failureStage === "extraction" ? extractionStage.exitCode : perfStage.exitCode,
+    errorCodes: combinedErrorCodes,
+    timedOut: evaluated.category === "timeout",
+    outOfMemory: evaluated.category === "out-of-memory",
+    externalVerification,
+    externalValidation:
+      externalVerification.checked && externalVerification.valid !== null
+        ? {
+            valid: externalVerification.valid,
+            checked: true,
+            issues: externalVerification.issues,
+          }
+        : null,
     fingerprint: opts.fingerprint,
     measuredAt: new Date().toISOString(),
     repeats:
       opts.repeats > 1
         ? {
             count: perfRuns.length,
-            medianCheckTimeSec: checkTimes.length > 0 ? Number(median(checkTimes).toFixed(4)) : null,
-            medianTotalTimeSec: totalTimes.length > 0 ? Number(median(totalTimes).toFixed(4)) : null,
+            succeededRuns: perfStages.filter((s) => s.status === "success").length,
+            failedRuns: perfStages.filter((s) => s.status !== "success").length,
+            allSucceeded: allRepeatsSucceeded,
+            medianCheckTimeSec:
+              allRepeatsSucceeded && checkTimes.length > 0
+                ? Number(median(checkTimes).toFixed(4))
+                : null,
+            medianTotalTimeSec:
+              allRepeatsSucceeded && totalTimes.length > 0
+                ? Number(median(totalTimes).toFixed(4))
+                : null,
             medianProcessTimeMs: medianProcessMs,
             checkTimesSec: checkTimes,
+            runStatuses: perfStages.map((s) => s.status),
           }
         : undefined,
   };
+}
+
+/**
+ * 厳格検証モード（`--strict`）の合否判定（Section 3）。
+ * 正常系の退行・全問エラー・0問評価・必須検証スキップ・想定外エラーを確実に非ゼロ終了で検出する。
+ */
+export function evaluateStrictCiGate(params: {
+  problems: DatasetProblem[];
+  records: BenchmarkRecord[];
+  rules: RulesMode;
+  skipExtract: boolean;
+  requireExternalEngine: boolean;
+}): { ok: boolean; failures: string[]; improvements: string[] } {
+  const failures: string[] = [];
+  const improvements: string[] = [];
+
+  if (params.problems.length === 0 || params.records.length === 0) {
+    failures.push("Evaluation set is empty (0 problems evaluated)");
+    return { ok: false, failures, improvements };
+  }
+  if (params.skipExtract) {
+    failures.push("--skip-extract is forbidden in --strict CI mode");
+  }
+  if (params.records.length !== params.problems.length) {
+    failures.push(
+      `Evaluated record count (${params.records.length}) !== selected problem count (${params.problems.length})`,
+    );
+  }
+
+  const byId = new Map(params.problems.map((p) => [p.id, p]));
+  const FORBIDDEN_ALWAYS = new Set<BenchmarkCategory>([
+    "incorrect",
+    "internal-error",
+    "compiler-error",
+    "invalid-position",
+  ]);
+
+  for (const rec of params.records) {
+    if (FORBIDDEN_ALWAYS.has(rec.category)) {
+      failures.push(`${rec.id}: forbidden category '${rec.category}' (${rec.correctnessReason})`);
+      continue;
+    }
+    if (rec.extraction.status !== "success" && rec.performance.status === "success") {
+      failures.push(`${rec.id}: extraction failed (${rec.extraction.status}: ${rec.correctnessReason})`);
+      continue;
+    }
+    if (
+      rec.externalVerification.status === "engine-error" ||
+      rec.externalVerification.status === "engine-timeout"
+    ) {
+      failures.push(
+        `${rec.id}: external verification failed (${rec.externalVerification.status}: ${rec.externalVerification.error ?? ""})`,
+      );
+      continue;
+    }
+    if (
+      params.requireExternalEngine &&
+      rec.actual?.status === "solved" &&
+      rec.externalVerification.status !== "verified"
+    ) {
+      failures.push(
+        `${rec.id}: external verification required in --strict mode, got '${rec.externalVerification.status}'`,
+      );
+      continue;
+    }
+
+    const prob = byId.get(rec.id);
+    const allowed: BenchmarkCategory[] = prob?.ciExpectation?.[params.rules]?.allowedCategories ?? [
+      "correct",
+    ];
+    if (!allowed.includes(rec.category)) {
+      failures.push(
+        `${rec.id}: regressed/unexpected category '${rec.category}' (allowed: ${JSON.stringify(allowed)}; reason: ${rec.correctnessReason})`,
+      );
+    } else if (rec.category === "correct" && allowed.length > 1) {
+      improvements.push(`${rec.id}: improved to 'correct' (previously allowed ${JSON.stringify(allowed)})`);
+    }
+  }
+
+  return { ok: failures.length === 0, failures, improvements };
 }
 
 export function recordsToCsv(records: BenchmarkRecord[]): string {
   const headers = [
     "id",
     "category",
+    "failureStage",
+    "fillDefenderHand",
     "expectedStatus",
     "expectedMateIn",
     "actualStatus",
     "actualMateIn",
+    "externalVerificationStatus",
     "processTimeMs",
+    "extractTimeMs",
     "checkTimeSec",
     "totalTimeSec",
     "instantiations",
@@ -512,16 +885,20 @@ export function recordsToCsv(records: BenchmarkRecord[]): string {
       [
         r.id,
         r.category,
+        r.failureStage ?? "",
+        r.config.fillDefenderHand,
         r.expected?.status ?? "",
         r.expected?.mateIn ?? "",
         r.actual?.status ?? "",
         r.actual?.mateIn ?? "",
+        r.externalVerification?.status ?? "",
         r.processTimeMs,
+        r.extractTimeMs ?? "",
         r.diagnostics.checkTimeSec ?? "",
         r.diagnostics.totalTimeSec ?? "",
         r.diagnostics.instantiations ?? "",
         r.diagnostics.types ?? "",
-        r.diagnostics.memoryUsedKB ?? "",
+        r.memoryUsedKB ?? "",
         r.timedOut,
         r.outOfMemory,
         r.errorCodes.join("|"),
@@ -575,7 +952,9 @@ async function main() {
   if (opts.mateInFilter) {
     const mf = new Set(opts.mateInFilter);
     selected = selected.filter((p) => {
-      const exp = p.expected[opts.rules] ?? p.expected["all-defenses"];
+      const effFill =
+        opts.fillDefenderHand === "auto" ? (p.fillDefenderHand ?? true) : opts.fillDefenderHand;
+      const exp = resolveExpectedOutcome(p, opts.rules, effFill);
       if (!exp) return false;
       if (exp.status === "no-mate") return mf.has("no-mate");
       if (exp.mateIn !== undefined) return mf.has(String(exp.mateIn));
@@ -589,8 +968,17 @@ async function main() {
     selected = selected.slice(0, opts.limit);
   }
 
+  if (opts.strict && selected.length === 0) {
+    console.error(`[bench] STRICT FAIL: 0 problems selected for evaluation`);
+    process.exit(1);
+  }
+
   const tsVersion = await getTypeScriptVersion();
-  const gitCommit = getGitCommit();
+  const gitInfo = getGitStatusInfo();
+  const srcHash = computeSrcTreeHash();
+  const harnessHash = computeHarnessHash();
+  const verifierHash = computeVerifierHash();
+
   let engineInfo: BenchmarkRunMeta["engineInfo"] = null;
   if (opts.validateWithEngine) {
     try {
@@ -612,11 +1000,18 @@ async function main() {
     }
   }
 
-  const srcHash = computeSrcTreeHash();
+  const osStr = `${os.platform()} ${os.release()} (${os.arch()})`;
+  const cpuStr = os.cpus()[0]?.model ?? "unknown";
+
   const fingerprint = computeRunFingerprint({
-    gitCommit,
+    gitCommit: gitInfo.commit,
     srcHash,
+    harnessHash,
+    verifierHash,
     tsVersion,
+    nodeVersion: process.version,
+    engineVersion: engineInfo ? `${engineInfo.cshogi}/${engineInfo.pythonShogi ?? "none"}` : null,
+    compilerFlags: BASE_TSC_FLAGS,
     datasetSha256,
     rules: opts.rules,
     maxDepth: opts.maxDepth,
@@ -624,10 +1019,13 @@ async function main() {
     fillDefenderHand: opts.fillDefenderHand,
     variations: opts.variations,
     timeoutMs: opts.timeoutMs,
+    extractTimeoutMs: opts.extractTimeoutMs,
     repeats: opts.repeats,
     jobs: opts.jobs,
     skipExtract: opts.skipExtract,
     validateWithEngine: opts.validateWithEngine && engineInfo !== null,
+    os: opts.allowEnvResume ? undefined : osStr,
+    cpu: opts.allowEnvResume ? undefined : cpuStr,
   });
 
   fs.mkdirSync(opts.outDir, { recursive: true });
@@ -641,6 +1039,7 @@ async function main() {
   fs.mkdirSync(workBaseDir, { recursive: true });
 
   const existingById = new Map<string, BenchmarkRecord>();
+  let resumedFromDifferentEnv = false;
   const RETRYABLE = new Set<BenchmarkCategory>([
     "timeout",
     "out-of-memory",
@@ -654,6 +1053,12 @@ async function main() {
         `[bench] ERROR: --resume refused because fingerprint differs (prev=${prevMeta.fingerprint}, cur=${fingerprint})`,
       );
       process.exit(1);
+    }
+    if (prevMeta.os !== osStr || prevMeta.cpu !== cpuStr) {
+      resumedFromDifferentEnv = true;
+      console.warn(
+        `[bench] WARN: resuming across different environment (prev=${prevMeta.os}/${prevMeta.cpu}, cur=${osStr}/${cpuStr})`,
+      );
     }
     const lines = fs.readFileSync(jsonlPath, "utf8").split(/\r?\n/).filter(Boolean);
     for (let li = 0; li < lines.length; li++) {
@@ -686,37 +1091,56 @@ async function main() {
   }
 
   const meta: BenchmarkRunMeta = {
+    schemaVersion: "2.0.0",
     runId,
     fingerprint,
-    gitCommit,
+    gitCommit: gitInfo.commit,
+    gitSrcDirty: gitInfo.gitSrcDirty,
+    gitResultsOnlyDirty: gitInfo.gitResultsOnlyDirty,
+    srcHash,
+    harnessHash,
+    verifierHash,
     tsVersion,
     nodeVersion: process.version,
+    compilerFlags: [...BASE_TSC_FLAGS],
     engineInfo,
-    os: `${os.platform()} ${os.release()} (${os.arch()})`,
-    cpu: os.cpus()[0]?.model ?? "unknown",
+    os: osStr,
+    cpu: cpuStr,
     totalMemoryGB: Number((os.totalmem() / 1024 ** 3).toFixed(2)),
     dataset: datasetName,
     datasetVersion,
     datasetSha256,
+    fillDefenderHandMode: opts.fillDefenderHand,
     config: {
       preset: opts.preset,
       rules: opts.rules,
       maxDepth: opts.maxDepth,
       maxNodes: opts.maxNodes,
-      fillDefenderHand: opts.fillDefenderHand === "auto" ? true : opts.fillDefenderHand,
+      fillDefenderHand: opts.fillDefenderHand === "auto" ? false : opts.fillDefenderHand,
       variations: opts.variations,
     },
     timeoutMs: opts.timeoutMs,
+    extractTimeoutMs: opts.extractTimeoutMs,
     jobs: opts.jobs,
+    repeats: opts.repeats,
+    skipExtract: opts.skipExtract,
+    validateWithEngine: opts.validateWithEngine && engineInfo !== null,
+    selection: {
+      ids: opts.ids,
+      mateIn: opts.mateInFilter,
+      tag: opts.tagFilter,
+      limit: opts.limit,
+    },
     startedAt: new Date().toISOString(),
     overhead,
+    ...(resumedFromDifferentEnv ? { resumedFromDifferentEnv: true } : {}),
   };
   fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
 
   if (!opts.quiet) {
     console.log(
       `[bench] Running ${selected.length} problems from ${datasetName} ` +
-        `(preset=${opts.preset} depth=${opts.maxDepth} nodes=${opts.maxNodes} rules=${opts.rules} vars=${opts.variations} jobs=${opts.jobs} timeout=${opts.timeoutMs}ms)`,
+        `(preset=${opts.preset} depth=${opts.maxDepth} nodes=${opts.maxNodes} rules=${opts.rules} fill=${String(opts.fillDefenderHand)} vars=${opts.variations} jobs=${opts.jobs} timeout=${opts.timeoutMs}ms extractTimeout=${opts.extractTimeoutMs}ms strict=${opts.strict})`,
     );
   }
 
@@ -748,9 +1172,11 @@ async function main() {
       fillDefenderHand: opts.fillDefenderHand,
       variations: opts.variations,
       timeoutMs: opts.timeoutMs,
+      extractTimeoutMs: opts.extractTimeoutMs,
       repeats: opts.repeats,
       skipExtract: opts.skipExtract,
-      validateWithEngine: opts.validateWithEngine && engineInfo !== null,
+      validateWithEngine: opts.validateWithEngine,
+      engineAvailable: engineInfo !== null,
       fingerprint,
       workBaseDir,
     });
@@ -766,10 +1192,11 @@ async function main() {
       const actStr =
         rec.actual?.status === "solved"
           ? `solved(${rec.actual.mateIn}m)`
-          : (rec.actual?.status ?? (rec.timedOut ? "timeout" : rec.errorCodes[0] ?? "err"));
+          : (rec.actual?.status ?? (rec.timedOut ? "timeout" : rec.errorCodes[0] ?? rec.failureStage ?? "err"));
+      const stageNote = rec.failureStage ? ` stage=${rec.failureStage}` : "";
       const inst = rec.diagnostics.instantiations ?? "-";
       console.log(
-        `  [${completed}/${selected.length}] ${rec.id} (exp=${expStr}) -> ${rec.category} [${actStr}] ${rec.processTimeMs}ms inst=${inst}`,
+        `  [${completed}/${selected.length}] ${rec.id} (exp=${expStr}, fill=${rec.config.fillDefenderHand}) -> ${rec.category}${stageNote} [${actStr}] ${rec.processTimeMs}ms inst=${inst}`,
       );
     }
     return rec;
@@ -794,6 +1221,30 @@ async function main() {
     console.log(`[bench] Summary: ${JSON.stringify(counts)}`);
     console.log(`[bench] Saved -> ${opts.outDir}`);
   }
+
+  if (opts.strict) {
+    const gate = evaluateStrictCiGate({
+      problems: selected,
+      records,
+      rules: opts.rules,
+      skipExtract: opts.skipExtract,
+      requireExternalEngine: opts.validateWithEngine,
+    });
+    for (const imp of gate.improvements) {
+      console.log(`[bench] STRICT IMPROVEMENT: ${imp}`);
+    }
+    if (!gate.ok) {
+      for (const f of gate.failures) {
+        console.error(`[bench] STRICT FAIL: ${f}`);
+      }
+      process.exit(1);
+    }
+    if (!opts.quiet) {
+      console.log(`[bench] STRICT PASS: all ${records.length} problems satisfied CI expectations`);
+    }
+    return;
+  }
+
   if ((counts.incorrect ?? 0) > 0) {
     console.error(`[bench] ERROR: ${counts.incorrect} INCORRECT result(s) detected!`);
     process.exit(2);

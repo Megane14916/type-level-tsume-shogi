@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "splits": {
+      "smoke": 16,
+      "development": 180,
+      "evaluation": 182,
+      "stress": 40,
+      "standard-dev": 100,
+      "standard-eval": 93,
+      "rules": 67
+    },
+    "totalProblems": 611,
+    "rulesCount": 67,
+    "verifiedShortestCount": 527,
+    "unverifiedCount": 84,
+    "breakdown": {
+      "sfenSyntaxValid": 611,
+      "expectedSolvedTotal": 488,
+      "forcedMateProven": 488,
+      "shortestVerified": 488,
+      "firstMovesVerified": 488,
+      "expectedNoMateTotal": 39,
+      "noMateProven": 39,
+      "unverified": 84
+    },
+    "engineChecked": true,
+    "reverifiedSolutionsCount": 701,
+    "reverifiedGroundTruthCount": 39
+  }
+}

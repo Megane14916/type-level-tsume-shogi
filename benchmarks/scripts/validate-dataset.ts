@@ -1,14 +1,12 @@
 #!/usr/bin/env node
 /**
- * ベンチマークデータセット検証 CLI（`npm run bench:validate`）
+ * ベンチマークデータセット検証 CLI（`npm run bench:validate` / `npm run bench:reverify`）
  *
- * 検証内容:
- *  - manifest.json の存在・件数・SHA-256 ハッシュ整合性
- *  - 全 split（smoke / development / evaluation / stress / rules）のスキーマ検証
- *  - ID の全体一意性（重複禁止）
- *  - development と evaluation の正規化盤面（左右反転・先後反転含む）の完全非重複検証
- *  - expected の検証状態フラグ（shortestVerified / firstMovesVerified / noMateProven）確認
- *  - 外部エンジン（cshogi）による SFEN 妥当性および sample solution 合法・連続王手・最終詰み検証
+ * モード:
+ *  - 標準（軽量検証）: manifest SHA-256、スキーマ、ID 一意性、dev/eval 非重複、検証フラグ内訳、
+ *    外部エンジン利用可能時の SFEN 妥当性および smoke 手順検証
+ *  - `--reverify-all`（全件再検証）: 全問題について外部エンジンで代表手順・最適性・期待値を実際に再検証し、
+ *    フラグの存在と実再検証を明確に区別して結果を保存する（Section 9.4）
  */
 
 import crypto from "node:crypto";
@@ -19,7 +17,8 @@ import { fileURLToPath } from "node:url";
 import {
   analyzePositionsExternal,
   getEngineInfo,
-  validateSolutionExternal,
+  validateSolutionsExternal,
+  verifyTsumeExternal,
 } from "../reference/adapter.ts";
 import type {
   DatasetManifest,
@@ -33,6 +32,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BENCH_DIR = path.resolve(__dirname, "..");
 const DEFAULT_DATASETS_DIR = path.join(BENCH_DIR, "datasets");
 
+export type VerificationStateBreakdown = {
+  sfenSyntaxValid: number;
+  expectedSolvedTotal: number;
+  forcedMateProven: number;
+  shortestVerified: number;
+  firstMovesVerified: number;
+  expectedNoMateTotal: number;
+  noMateProven: number;
+  unverified: number;
+};
+
 export type ValidationResult = {
   ok: boolean;
   errors: string[];
@@ -43,7 +53,10 @@ export type ValidationResult = {
     rulesCount: number;
     verifiedShortestCount: number;
     unverifiedCount: number;
+    breakdown: VerificationStateBreakdown;
     engineChecked: boolean;
+    reverifiedSolutionsCount: number;
+    reverifiedGroundTruthCount: number;
   };
 };
 
@@ -180,18 +193,34 @@ function validateOutcome(
   pid: string,
   mode: string,
   out: RuleExpectedOutcome,
+  probFill: boolean,
   errors: string[],
+  breakdown?: VerificationStateBreakdown,
 ): { verified: boolean } {
   const validStatuses = new Set(["solved", "no-mate", "depth-limit", "unverified"]);
   if (!validStatuses.has(out.status)) {
     errors.push(`${pid} [${mode}]: invalid status ${String(out.status)}`);
     return { verified: false };
   }
+  if (out.fillDefenderHand !== undefined && out.fillDefenderHand !== probFill) {
+    errors.push(
+      `${pid} [${mode}]: expected.fillDefenderHand (${out.fillDefenderHand}) !== problem.fillDefenderHand (${probFill})`,
+    );
+  }
   if (!out.verification || typeof out.verification.engine !== "string") {
     errors.push(`${pid} [${mode}]: missing verification metadata`);
     return { verified: false };
   }
   if (out.status === "solved") {
+    if (breakdown) {
+      breakdown.expectedSolvedTotal++;
+      if (out.verification.forcedMateProven ?? out.verification.shortestVerified) {
+        breakdown.forcedMateProven++;
+      }
+      if (out.verification.shortestVerified) breakdown.shortestVerified++;
+      if (out.verification.firstMovesVerified) breakdown.firstMovesVerified++;
+      if (!out.verification.shortestVerified) breakdown.unverified++;
+    }
     if (
       typeof out.mateIn !== "number" ||
       !Number.isInteger(out.mateIn) ||
@@ -211,24 +240,43 @@ function validateOutcome(
     return { verified: Boolean(out.verification.shortestVerified) };
   }
   if (out.status === "no-mate") {
+    if (breakdown) {
+      breakdown.expectedNoMateTotal++;
+      if (out.verification.noMateProven) breakdown.noMateProven++;
+      else breakdown.unverified++;
+    }
     return { verified: Boolean(out.verification.noMateProven) };
   }
+  if (breakdown) breakdown.unverified++;
   return { verified: false };
 }
 
 export function validateDatasetsDir(
   datasetsDir: string,
-  options: { skipEngine?: boolean; verifySolutions?: boolean } = {},
+  options: { skipEngine?: boolean; verifySolutions?: boolean; reverifyAll?: boolean } = {},
 ): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
+  const breakdown: VerificationStateBreakdown = {
+    sfenSyntaxValid: 0,
+    expectedSolvedTotal: 0,
+    forcedMateProven: 0,
+    shortestVerified: 0,
+    firstMovesVerified: 0,
+    expectedNoMateTotal: 0,
+    noMateProven: 0,
+    unverified: 0,
+  };
   const stats = {
     splits: {} as Record<string, number>,
     totalProblems: 0,
     rulesCount: 0,
     verifiedShortestCount: 0,
     unverifiedCount: 0,
+    breakdown,
     engineChecked: false,
+    reverifiedSolutionsCount: 0,
+    reverifiedGroundTruthCount: 0,
   };
 
   const manifestPath = path.join(datasetsDir, "manifest.json");
@@ -245,12 +293,18 @@ export function validateDatasetsDir(
     return { ok: false, errors, warnings, stats };
   }
 
-  const problemSplits: Exclude<DatasetSplitName, "rules">[] = [
+  const requiredSplits: Exclude<DatasetSplitName, "rules">[] = [
     "smoke",
     "development",
     "evaluation",
     "stress",
   ];
+  const optionalSplits: Exclude<DatasetSplitName, "rules">[] = ["standard-dev", "standard-eval"];
+  const problemSplits: Exclude<DatasetSplitName, "rules">[] = [
+    ...requiredSplits,
+    ...optionalSplits.filter((s) => Boolean(manifest.splits?.[s])),
+  ];
+
   const allIds = new Set<string>();
   const splitProblems: Record<string, DatasetProblem[]> = {};
 
@@ -291,6 +345,7 @@ export function validateDatasetsDir(
     stats.splits[split] = items.length;
     stats.totalProblems += items.length;
 
+    const isStandardSplit = split.startsWith("standard-");
     for (const p of items) {
       if (!p.id || typeof p.id !== "string") {
         errors.push(`${split}: problem missing string id`);
@@ -303,6 +358,8 @@ export function validateDatasetsDir(
 
       if (!p.sfen || !parseSfenBoard(p.sfen)) {
         errors.push(`${p.id}: invalid SFEN syntax: ${p.sfen}`);
+      } else {
+        breakdown.sfenSyntaxValid++;
       }
       if (!Array.isArray(p.tags) || p.tags.length === 0) {
         errors.push(`${p.id}: tags must be non-empty array`);
@@ -310,15 +367,24 @@ export function validateDatasetsDir(
       if (!p.source?.name || !p.source?.license) {
         errors.push(`${p.id}: missing source.name or source.license`);
       }
-      if (!p.expected || !p.expected["all-defenses"]) {
-        errors.push(`${p.id}: missing expected["all-defenses"]`);
+
+      const probFill = p.fillDefenderHand ?? true;
+      if (isStandardSplit && probFill !== true) {
+        errors.push(`${p.id}: standard tsume dataset must use fillDefenderHand=true`);
+      }
+
+      const primaryMode = isStandardSplit && p.expected?.tsume ? "tsume" : "all-defenses";
+      const primaryOutcome = p.expected?.[primaryMode];
+      if (!primaryOutcome) {
+        errors.push(`${p.id}: missing primary expected["${primaryMode}"]`);
       } else {
-        const res = validateOutcome(p.id, "all-defenses", p.expected["all-defenses"], errors);
+        const res = validateOutcome(p.id, primaryMode, primaryOutcome, probFill, errors, breakdown);
         if (res.verified) stats.verifiedShortestCount++;
         else stats.unverifiedCount++;
       }
-      if (p.expected?.tsume) {
-        validateOutcome(p.id, "tsume", p.expected.tsume, errors);
+      const secondaryMode = primaryMode === "tsume" ? "all-defenses" : "tsume";
+      if (p.expected?.[secondaryMode]) {
+        validateOutcome(p.id, secondaryMode, p.expected[secondaryMode]!, probFill, errors);
       }
     }
   }
@@ -355,19 +421,29 @@ export function validateDatasetsDir(
     }
   }
 
-  // Strict disjointness between development and evaluation (canonicalized)
-  const devKeys = new Map<string, string>();
-  for (const p of splitProblems.development ?? []) {
-    const ck = canonicalPositionKey(p.sfen, p.fillDefenderHand ?? true);
-    if (ck) devKeys.set(ck, p.id);
-  }
-  for (const p of splitProblems.evaluation ?? []) {
-    const ck = canonicalPositionKey(p.sfen, p.fillDefenderHand ?? true);
-    if (ck && devKeys.has(ck)) {
-      errors.push(
-        `Canonical overlap between development (${devKeys.get(ck)}) and evaluation (${p.id})`,
-      );
+  // Strict disjointness: development vs evaluation AND standard-dev vs standard-eval
+  const checkDisjoint = (splitA: string, splitB: string, checkTemplateDisjoint = false) => {
+    const keysA = new Map<string, string>();
+    const templatesA = new Set<string>();
+    for (const p of splitProblems[splitA] ?? []) {
+      const ck = canonicalPositionKey(p.sfen, p.fillDefenderHand ?? true);
+      if (ck) keysA.set(ck, p.id);
+      if (p.template) templatesA.add(p.template);
     }
+    for (const p of splitProblems[splitB] ?? []) {
+      const ck = canonicalPositionKey(p.sfen, p.fillDefenderHand ?? true);
+      if (ck && keysA.has(ck)) {
+        errors.push(`Canonical overlap between ${splitA} (${keysA.get(ck)}) and ${splitB} (${p.id})`);
+      }
+      if (checkTemplateDisjoint && p.template && templatesA.has(p.template)) {
+        errors.push(`Template overlap between ${splitA} and ${splitB}: '${p.template}' (${p.id})`);
+      }
+    }
+  };
+
+  checkDisjoint("development", "evaluation", false);
+  if (splitProblems["standard-dev"] && splitProblems["standard-eval"]) {
+    checkDisjoint("standard-dev", "standard-eval", true);
   }
 
   // Optional external engine checks (cshogi)
@@ -393,22 +469,119 @@ export function validateDatasetsDir(
         }
       }
 
-      if (options.verifySolutions !== false) {
-        // Validate sample solutions on smoke + sample of others (or all if small)
+      if (options.reverifyAll) {
+        // Full external re-verification of EVERY problem's representative solution (with optimality check on <= 7m)
+        const solBatchItems: Array<{
+          pid: string;
+          mode: "all-defenses" | "tsume";
+          payload: {
+            sfen: string;
+            answer: { status: "solved"; mateIn: number; solution: string[]; firstMoves?: string[] };
+            fillDefenderHand: boolean;
+            rules: "all-defenses" | "tsume";
+          };
+        }> = [];
         for (const p of allProblems) {
-          const exp = p.expected["all-defenses"];
-          if (exp?.status === "solved" && exp.solution && exp.mateIn !== undefined) {
-            // Validate all smoke + every 5th problem (fast, <3s) or all when <= 50
-            if (p.id.startsWith("smoke-") || allProblems.length <= 50) {
-              const v = validateSolutionExternal({
-                sfen: p.sfen,
-                answer: { status: "solved", mateIn: exp.mateIn, solution: exp.solution },
-                fillDefenderHand: p.fillDefenderHand ?? true,
-                rules: "all-defenses",
+          for (const mode of ["all-defenses", "tsume"] as const) {
+            const exp = p.expected[mode];
+            if (exp?.status === "solved" && exp.solution && exp.mateIn !== undefined) {
+              solBatchItems.push({
+                pid: p.id,
+                mode,
+                payload: {
+                  sfen: p.sfen,
+                  answer: {
+                    status: "solved",
+                    mateIn: exp.mateIn,
+                    solution: exp.solution,
+                    firstMoves: exp.firstMoves,
+                  },
+                  fillDefenderHand: p.fillDefenderHand ?? true,
+                  rules: mode,
+                },
               });
-              if (!v.valid) {
-                errors.push(`${p.id}: solution failed cshogi validation: ${v.issues?.join("; ")}`);
-              }
+            }
+          }
+        }
+        // Validate in chunks of 40 to keep adapter responsive
+        for (let off = 0; off < solBatchItems.length; off += 40) {
+          const chunk = solBatchItems.slice(off, off + 40);
+          const vals = validateSolutionsExternal(chunk.map((c) => c.payload));
+          for (let j = 0; j < chunk.length; j++) {
+            stats.reverifiedSolutionsCount++;
+            if (!vals[j]?.valid) {
+              errors.push(
+                `${chunk[j].pid} [${chunk[j].mode}]: solution re-verification failed: ${vals[j]?.issues?.join("; ")}`,
+              );
+            }
+          }
+        }
+        // Re-verify no-mate proofs on all expected no-mate problems
+        const nomateProbs = allProblems.filter(
+          (p) => p.expected["all-defenses"]?.status === "no-mate",
+        );
+        if (nomateProbs.length > 0) {
+          const reverified = verifyTsumeExternal(
+            nomateProbs.map((p) => ({
+              sfen: p.sfen,
+              rules: "all-defenses" as const,
+              fillDefenderHand: p.fillDefenderHand ?? true,
+              maxDepth: 25,
+              maxNodes: 200_000,
+            })),
+          );
+          for (let j = 0; j < nomateProbs.length; j++) {
+            stats.reverifiedGroundTruthCount++;
+            if (reverified[j]?.status !== "no-mate" || !reverified[j]?.verification?.noMateProven) {
+              errors.push(
+                `${nomateProbs[j].id}: no-mate re-verification failed (got status=${reverified[j]?.status})`,
+              );
+            }
+          }
+        }
+      } else if (options.verifySolutions !== false) {
+        // Lightweight mode: validate all smoke solutions in both modes
+        const smokeProbs = splitProblems.smoke ?? [];
+        const batch: Array<{
+          pid: string;
+          mode: "all-defenses" | "tsume";
+          payload: {
+            sfen: string;
+            answer: { status: "solved"; mateIn: number; solution: string[]; firstMoves?: string[] };
+            fillDefenderHand: boolean;
+            rules: "all-defenses" | "tsume";
+          };
+        }> = [];
+        for (const p of smokeProbs) {
+          for (const mode of ["all-defenses", "tsume"] as const) {
+            const exp = p.expected[mode];
+            if (exp?.status === "solved" && exp.solution && exp.mateIn !== undefined) {
+              batch.push({
+                pid: p.id,
+                mode,
+                payload: {
+                  sfen: p.sfen,
+                  answer: {
+                    status: "solved",
+                    mateIn: exp.mateIn,
+                    solution: exp.solution,
+                    firstMoves: exp.firstMoves,
+                  },
+                  fillDefenderHand: p.fillDefenderHand ?? true,
+                  rules: mode,
+                },
+              });
+            }
+          }
+        }
+        if (batch.length > 0) {
+          const vals = validateSolutionsExternal(batch.map((b) => b.payload));
+          for (let j = 0; j < batch.length; j++) {
+            stats.reverifiedSolutionsCount++;
+            if (!vals[j]?.valid) {
+              errors.push(
+                `${batch[j].pid} [${batch[j].mode}]: solution failed cshogi validation: ${vals[j]?.issues?.join("; ")}`,
+              );
             }
           }
         }
@@ -428,11 +601,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   let dir = DEFAULT_DATASETS_DIR;
   let skipEngine = false;
+  let reverifyAll = false;
+  let outReport = "";
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--dir") dir = path.resolve(args[++i]);
     else if (args[i] === "--skip-engine") skipEngine = true;
+    else if (args[i] === "--reverify-all") reverifyAll = true;
+    else if (args[i] === "--out") outReport = path.resolve(args[++i]);
   }
-  const res = validateDatasetsDir(dir, { skipEngine });
+  const res = validateDatasetsDir(dir, { skipEngine, reverifyAll });
+  if (outReport) {
+    fs.mkdirSync(path.dirname(outReport), { recursive: true });
+    fs.writeFileSync(outReport, JSON.stringify(res, null, 2) + "\n", "utf8");
+  }
   for (const w of res.warnings) {
     console.warn(`[bench:validate] WARN: ${w}`);
   }
@@ -443,7 +624,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   console.log(
-    `[bench:validate] OK: ${res.stats.totalProblems} tsume problems (${res.stats.verifiedShortestCount} verified, ${res.stats.unverifiedCount} unverified) + ${res.stats.rulesCount} rule positions (engineChecked=${res.stats.engineChecked})`,
+    `[bench:validate] OK: ${res.stats.totalProblems} tsume problems (${res.stats.verifiedShortestCount} verified, ${res.stats.unverifiedCount} unverified) + ${res.stats.rulesCount} rule positions (engineChecked=${res.stats.engineChecked}, reverifiedSolutions=${res.stats.reverifiedSolutionsCount}, reverifiedNoMate=${res.stats.reverifiedGroundTruthCount})`,
   );
   console.log(`[bench:validate] Splits: ${JSON.stringify(res.stats.splits)}`);
+  console.log(`[bench:validate] Breakdown: ${JSON.stringify(res.stats.breakdown)}`);
 }
