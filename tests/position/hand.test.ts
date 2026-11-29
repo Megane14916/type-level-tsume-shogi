@@ -12,7 +12,7 @@ import type {
   SetHandCount,
   TotalHandCount,
 } from "../../src/position/hand";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // NormalizeHand
 type GoldOneHand = NormalizeHand<{ G: 1 }>;
@@ -24,8 +24,8 @@ type _Norm2 = Expect<Equal<NormalizeHand<{}>, EmptyHand>>;
 // GetHandCount / HasInHand
 type _Get1 = Expect<Equal<GetHandCount<GoldOneHand, "G">, 1>>;
 type _Get2 = Expect<Equal<GetHandCount<GoldOneHand, "P">, 0>>;
-type _Has1 = ExpectTrue<HasInHand<GoldOneHand, "G">>;
-type _Has2 = ExpectFalse<HasInHand<GoldOneHand, "S">>;
+type _Has1 = Expect<IsTrue<HasInHand<GoldOneHand, "G">>>;
+type _Has2 = Expect<IsFalse<HasInHand<GoldOneHand, "S">>>;
 
 // SetHandCount
 type _Set1 = Expect<
@@ -95,19 +95,19 @@ type UnionFullHand =
   | { P: 19; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 }
   | { P: 0; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 };
 
-type _VPH_Ok1 = ExpectTrue<IsValidPartialHandInput<{ G: 1 }>>;
-type _VPH_Ok2 = ExpectTrue<IsValidPartialHandInput<{ G: 1; P?: undefined }>>;
-type _VPH_Ok3 = ExpectTrue<IsValidPartialHandInput<{ G: 1; P: undefined }>>;
-type _VPH_Err1 = ExpectFalse<IsValidPartialHandInput<OptHandCount>>;
-type _VPH_Err2 = ExpectFalse<IsValidPartialHandInput<NeverHandCount>>;
-type _VPH_Err3 = ExpectFalse<IsValidPartialHandInput<AmbiguousHandCount>>;
-type _VPH_Err4 = ExpectFalse<IsValidPartialHandInput<InvalidKeyPartialHand>>;
-type _VPH_Err5 = ExpectFalse<IsValidPartialHandInput<UnionPartialHand>>;
-type _VPH_Err6 = ExpectFalse<IsValidPartialHandInput<UnionPartialHandSub>>;
+type _VPH_Ok1 = Expect<IsTrue<IsValidPartialHandInput<{ G: 1 }>>>;
+type _VPH_Ok2 = Expect<IsTrue<IsValidPartialHandInput<{ G: 1; P?: undefined }>>>;
+type _VPH_Ok3 = Expect<IsTrue<IsValidPartialHandInput<{ G: 1; P: undefined }>>>;
+type _VPH_Err1 = Expect<IsFalse<IsValidPartialHandInput<OptHandCount>>>;
+type _VPH_Err2 = Expect<IsFalse<IsValidPartialHandInput<NeverHandCount>>>;
+type _VPH_Err3 = Expect<IsFalse<IsValidPartialHandInput<AmbiguousHandCount>>>;
+type _VPH_Err4 = Expect<IsFalse<IsValidPartialHandInput<InvalidKeyPartialHand>>>;
+type _VPH_Err5 = Expect<IsFalse<IsValidPartialHandInput<UnionPartialHand>>>;
+type _VPH_Err6 = Expect<IsFalse<IsValidPartialHandInput<UnionPartialHandSub>>>;
 
-type _VH_Ok = ExpectTrue<IsValidHandInput<GoldOneHand>>;
-type _VH_Err1 = ExpectFalse<IsValidHandInput<InvalidKeyFullHand>>;
-type _VH_Err2 = ExpectFalse<IsValidHandInput<UnionFullHand>>;
+type _VH_Ok = Expect<IsTrue<IsValidHandInput<GoldOneHand>>>;
+type _VH_Err1 = Expect<IsFalse<IsValidHandInput<InvalidKeyFullHand>>>;
+type _VH_Err2 = Expect<IsFalse<IsValidHandInput<UnionFullHand>>>;
 
 // NormalizeHand must reject invalid partial hands rather than coercing them
 type _NH_OkUndef = Expect<
@@ -122,7 +122,7 @@ type _NH_Err6 = Expect<Equal<NormalizeHand<UnionPartialHandSub>, never>>;
 
 // Single-hand operations reject union hands cleanly
 type _UnionHGet = Expect<Equal<GetHandCount<UnionFullHand, "P">, never>>;
-type _UnionHHas = ExpectFalse<HasInHand<UnionFullHand, "P">>;
+type _UnionHHas = Expect<IsFalse<HasInHand<UnionFullHand, "P">>>;
 type _UnionHSet = Expect<Equal<SetHandCount<UnionFullHand, "G", 1>, never>>;
 type _UnionHAdd = Expect<Equal<AddToHand<UnionFullHand, "G">, never>>;
 type _UnionHRem = Expect<Equal<RemoveFromHand<UnionFullHand, "P">, never>>;

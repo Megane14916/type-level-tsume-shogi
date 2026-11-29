@@ -1,14 +1,25 @@
 import type { IsNonNegativeInteger } from "../core/arithmetic";
 import type { All } from "../core/boolean";
 import type { IsUnion } from "../core/types";
-import type { FillDefenderHand } from "../position/inventory";
+import type {
+  ResolvePositionOutcomeInternal,
+  SFENParseError,
+} from "../notation/sfen";
+import type { MovesToUSI, MoveToUSI, USIMove } from "../notation/usi";
+import type { Hand } from "../position/hand";
 import type { Opponent } from "../position/piece";
-import type { IsValidTurn, Position } from "../position/position";
-import type { ValidatePosition } from "../position/validate";
+import type { Move, Position } from "../position/position";
 import type { IsInCheckUnchecked } from "../rules/check";
 import type { CreateBudget, NodeBudget } from "./budget";
 import type { IterativeDeepening } from "./iterative-deepening";
-import type { SearchOptions, SearchRulesMode } from "./types";
+import type {
+  DefenseVariation,
+  SearchOptions,
+  SearchRulesMode,
+  SolutionEntry,
+  USIDefenseVariation,
+  USISolutionEntry,
+} from "./types";
 
 type DefaultMaxDepth = 7;
 type DefaultMaxNodes = 500;
@@ -106,13 +117,14 @@ type ResolveRulesUnchecked<Options extends SearchOptions> =
 type ResolveBoolUnchecked<
   Options extends SearchOptions,
   K extends "variations" | "fillDefenderHand",
+  Default extends boolean = false,
 > = K extends keyof Options
   ? [Options[K]] extends [undefined]
-    ? false
+    ? Default
     : Options[K] extends boolean
       ? Options[K]
-      : false
-  : false;
+      : Default
+  : Default;
 
 type RunSearchOnValidated<
   ValidPos extends Position,
@@ -132,18 +144,50 @@ type RunSearchOnValidated<
               MaxDepth,
               Budget,
               ResolveRulesUnchecked<Options>,
-              ResolveBoolUnchecked<Options, "variations">
+              ResolveBoolUnchecked<Options, "variations", false>
             >
         : { status: "invalid-position"; reason: "invalid-position" }
       : { status: "invalid-position"; reason: "invalid-position" }
     : { status: "invalid-position"; reason: "invalid-position" };
 
 /**
+ * 共通局面解決パイプライン（`ResolvePositionOutcome`）を経由して探索を実行する中核ヘルパー。
+ * SFEN 構文解析・局面妥当性検証・玉方残り駒補完のロジックを `ResolvePosition` / `Render` / `ApplyMoves` と完全共有する。
+ */
+type SolveResolvedInputCore<
+  Input extends string | Position,
+  Options extends SearchOptions,
+  DefaultFill extends boolean,
+> = ResolvePositionOutcomeInternal<
+  Input,
+  {
+    fillDefenderHand: ResolveBoolUnchecked<
+      Options,
+      "fillDefenderHand",
+      DefaultFill
+    >;
+    mode: "tsume";
+  },
+  DefaultFill,
+  "tsume"
+> extends infer Resolved
+  ? Resolved extends {
+      ok: false;
+      status: "invalid-position";
+      reason: infer Reason extends SFENParseError;
+    }
+    ? { status: "invalid-position"; reason: Reason }
+    : Resolved extends { ok: true; position: infer ReadyPos extends Position }
+      ? RunSearchOnValidated<ReadyPos, Options>
+      : { status: "invalid-position"; reason: "invalid-position" }
+  : { status: "invalid-position"; reason: "invalid-position" };
+
+/**
  * 構造化された `Position` を入力として汎用詰将棋探索を実行する。
- * - `ValidatePosition` で構造・基本ルールを検証（不正時は `invalid-position`）
- * - `fillDefenderHand: true` の場合、盤上と攻め方持ち駒の残り駒を玉方持ち駒に補完
+ * - 共通パイプラインにより構造・基本ルールを検証（不正時は `invalid-position`）
+ * - `fillDefenderHand: true` の場合、盤上と攻め方持ち駒の残り駒を玉方持ち駒に補完（デフォルト `false`）
  * - 初期局面で既に玉方が王手を受けている違法局面も `invalid-position` として拒否
- * - 連続王手の千日手・無駄合（`rules: "tsume"` / `"all-defenses"`）・駒余り・余詰・変化手順に対応
+ * - 連続王手の千日手・無駄合（`rules: "tsume"` / `"all-defenses"`）・駒余り・最短複数初手・変化手順に対応
  */
 export type SolvePosition<
   P extends Position,
@@ -153,31 +197,178 @@ export type SolvePosition<
   : IsUnion<P> extends true
     ? { status: "invalid-position"; reason: "invalid-position" }
     : IsValidSearchOptions<Options> extends true
-      ? ValidatePosition<
-          P,
-          {
-            mode: "tsume";
-            defender: IsValidTurn<P["turn"]> extends true
-              ? Opponent<P["turn"]>
-              : "w";
-          }
-        > extends infer Val
-        ? Val extends { valid: false; reason: infer Reason }
-          ? { status: "invalid-position"; reason: Reason }
-          : Val extends { valid: true; position: infer ValidPos extends Position }
-            ? ResolveBoolUnchecked<Options, "fillDefenderHand"> extends true
-              ? FillDefenderHand<
-                  ValidPos,
-                  Opponent<ValidPos["turn"]>
-                > extends infer Filled extends Position
-                ? [Filled] extends [never]
-                  ? {
-                      status: "invalid-position";
-                      reason: "piece-limit-exceeded";
+      ? SolveResolvedInputCore<P, Options, false>
+      : { status: "invalid-position"; reason: "invalid-position" };
+
+type ConvertSolutionEntriesToUSI<
+  Entries extends readonly SolutionEntry[],
+  Acc extends readonly USISolutionEntry[] = [],
+> = Entries extends readonly [
+  infer E extends SolutionEntry,
+  ...infer Rest extends readonly SolutionEntry[],
+]
+  ? MoveToUSI<E["firstMove"]> extends infer FM extends USIMove
+    ? [FM] extends [never]
+      ? never
+      : MovesToUSI<E["line"]> extends infer Line extends readonly USIMove[]
+        ? [Line] extends [never]
+          ? never
+          : ConvertSolutionEntriesToUSI<
+              Rest,
+              [
+                ...Acc,
+                {
+                  firstMove: FM;
+                  mateIn: E["mateIn"];
+                  line: Line;
+                  remainingAttackerHand: E["remainingAttackerHand"];
+                  hasExtraPieces: E["hasExtraPieces"];
+                },
+              ]
+            >
+        : never
+    : never
+  : Acc;
+
+type ConvertVariationsToUSI<
+  Vars extends readonly DefenseVariation[],
+  Acc extends readonly USIDefenseVariation[] = [],
+> = Vars extends readonly [
+  infer V extends DefenseVariation,
+  ...infer Rest extends readonly DefenseVariation[],
+]
+  ? MoveToUSI<V["reply"]> extends infer Rep extends USIMove
+    ? [Rep] extends [never]
+      ? never
+      : MovesToUSI<V["line"]> extends infer Line extends readonly USIMove[]
+        ? [Line] extends [never]
+          ? never
+          : ConvertVariationsToUSI<
+              Rest,
+              [
+                ...Acc,
+                {
+                  reply: Rep;
+                  mateIn: V["mateIn"];
+                  line: Line;
+                  remainingAttackerHand: V["remainingAttackerHand"];
+                },
+              ]
+            >
+        : never
+    : never
+  : Acc;
+
+/**
+ * 内部探索結果（`SolvePositionResult` 相当）を USI 形式の `SolveResult` へ変換する内部ヘルパー
+ * （`src/index.ts` 非公開）。`internal-error`・`no-mate`・`depth-limit`・`node-limit`・
+ * `invalid-position` をそのまま伝播させ、USI 変換が予期せず `never` になった場合は `internal-error` とする。
+ */
+export type FormatSolveResultToUSI<Res> = [Res] extends [never]
+  ? { status: "internal-error"; reason: "unexpected-search-state" }
+  : Res extends {
+        status: "solved";
+        mateIn: infer M extends number;
+        solution: infer Sol extends readonly Move[];
+        firstMoves: infer First extends readonly Move[];
+        remainingAttackerHand: infer RemHand extends Hand;
+        hasExtraPieces: infer Extra extends boolean;
+        hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
+        hasMultipleSolutions: infer Multi extends boolean;
+        solutions: infer Sols extends readonly SolutionEntry[];
+        variations: infer Vars extends readonly DefenseVariation[];
+      }
+    ? MovesToUSI<Sol> extends infer USISol extends readonly USIMove[]
+      ? [USISol] extends [never]
+        ? { status: "internal-error"; reason: "unexpected-search-state" }
+        : MovesToUSI<First> extends infer USIFirst extends readonly USIMove[]
+          ? [USIFirst] extends [never]
+            ? { status: "internal-error"; reason: "unexpected-search-state" }
+            : ConvertSolutionEntriesToUSI<Sols> extends infer USISols extends readonly USISolutionEntry[]
+              ? [USISols] extends [never]
+                ? {
+                    status: "internal-error";
+                    reason: "unexpected-search-state";
+                  }
+                : ConvertVariationsToUSI<Vars> extends infer USIVars extends readonly USIDefenseVariation[]
+                  ? [USIVars] extends [never]
+                    ? {
+                        status: "internal-error";
+                        reason: "unexpected-search-state";
+                      }
+                    : {
+                        status: "solved";
+                        mateIn: M;
+                        solution: USISol;
+                        firstMoves: USIFirst;
+                        remainingAttackerHand: RemHand;
+                        hasExtraPieces: Extra;
+                        hasMultipleShortestFirstMoves: MultiFirst;
+                        hasMultipleSolutions: Multi;
+                        solutions: USISols;
+                        variations: USIVars;
+                      }
+                  : {
+                      status: "internal-error";
+                      reason: "unexpected-search-state";
                     }
-                  : RunSearchOnValidated<Filled, Options>
-                : { status: "invalid-position"; reason: "piece-limit-exceeded" }
-              : RunSearchOnValidated<ValidPos, Options>
-            : { status: "invalid-position"; reason: "invalid-position" }
-        : { status: "invalid-position"; reason: "invalid-position" }
+              : { status: "internal-error"; reason: "unexpected-search-state" }
+          : { status: "internal-error"; reason: "unexpected-search-state" }
+      : { status: "internal-error"; reason: "unexpected-search-state" }
+    : Res extends {
+          status: "solved";
+          mateIn: infer M extends number;
+          solution: infer Sol extends readonly Move[];
+          firstMoves: infer First extends readonly Move[];
+          remainingAttackerHand: infer RemHand extends Hand;
+          hasExtraPieces: infer Extra extends boolean;
+          hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
+          hasMultipleSolutions: infer Multi extends boolean;
+        }
+      ? MovesToUSI<Sol> extends infer USISol extends readonly USIMove[]
+        ? [USISol] extends [never]
+          ? { status: "internal-error"; reason: "unexpected-search-state" }
+          : MovesToUSI<First> extends infer USIFirst extends readonly USIMove[]
+            ? [USIFirst] extends [never]
+              ? { status: "internal-error"; reason: "unexpected-search-state" }
+              : {
+                  status: "solved";
+                  mateIn: M;
+                  solution: USISol;
+                  firstMoves: USIFirst;
+                  remainingAttackerHand: RemHand;
+                  hasExtraPieces: Extra;
+                  hasMultipleShortestFirstMoves: MultiFirst;
+                  hasMultipleSolutions: Multi;
+                }
+            : { status: "internal-error"; reason: "unexpected-search-state" }
+        : { status: "internal-error"; reason: "unexpected-search-state" }
+      : Res;
+
+/**
+ * 公開トップレベル API: SFEN 文字列（または `Position`）を受け取り、
+ * TypeScript の型評価のみで詰将棋を解いて USI 形式の解答を返す。
+ *
+ * - SFEN 文字列入力時はデフォルトで詰将棋仕様どおり残り駒を玉方持ち駒に補完する
+ *   （`{ fillDefenderHand: false }` で SFEN 記載どおりの持ち駒に切替可能）。
+ * - `Position` 入力時はデフォルトでは既存持ち駒をそのまま使用する（`{ fillDefenderHand: true }` で補完可）。
+ * - 同じ局面解釈で盤面表示・手順再生を行う場合は `Render<Input, { fillDefenderHand: ... }>`・
+ *   `RenderAfterMoves<Input, Moves, { fillDefenderHand: ... }>`・`ResolvePosition<Input, { fillDefenderHand: ... }>` を使用する。
+ * - 不正な SFEN・不正局面・不正オプションに対しては `{ status: "invalid-position"; reason: ... }` を返す。
+ */
+export type Solve<
+  Input extends string | Position,
+  Options extends SearchOptions = {},
+> = [Input] extends [never]
+  ? { status: "invalid-position"; reason: "invalid-position" }
+  : IsUnion<Input> extends true
+    ? { status: "invalid-position"; reason: "invalid-position" }
+    : IsValidSearchOptions<Options> extends true
+      ? [Input] extends [string]
+        ? FormatSolveResultToUSI<SolveResolvedInputCore<Input, Options, true>>
+        : [Input] extends [Position]
+          ? FormatSolveResultToUSI<
+              SolveResolvedInputCore<Input, Options, false>
+            >
+          : { status: "invalid-position"; reason: "invalid-position" }
       : { status: "invalid-position"; reason: "invalid-position" };

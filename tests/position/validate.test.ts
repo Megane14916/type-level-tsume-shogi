@@ -12,37 +12,37 @@ import type {
 } from "../../src/position/validate";
 import type { EmptyHand, EmptyHands, NormalizeHand } from "../../src/position/hand";
 import type { Piece, Side } from "../../src/position/piece";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // HasValidTurn
-type _VT1 = ExpectTrue<HasValidTurn<"b">>;
-type _VT2 = ExpectTrue<HasValidTurn<"w">>;
-type _VT3 = ExpectFalse<HasValidTurn<Side>>;
-type _VT4 = ExpectFalse<HasValidTurn<never>>;
+type _VT1 = Expect<IsTrue<HasValidTurn<"b">>>;
+type _VT2 = Expect<IsTrue<HasValidTurn<"w">>>;
+type _VT3 = Expect<IsFalse<HasValidTurn<Side>>>;
+type _VT4 = Expect<IsFalse<HasValidTurn<never>>>;
 
 // HasValidHand
-type _VH1 = ExpectTrue<HasValidHand<EmptyHand>>;
-type _VH2 = ExpectTrue<HasValidHand<NormalizeHand<{ G: 2; P: 5 }>>>;
-type _VH3 = ExpectFalse<
+type _VH1 = Expect<IsTrue<HasValidHand<EmptyHand>>>;
+type _VH2 = Expect<IsTrue<HasValidHand<NormalizeHand<{ G: 2; P: 5 }>>>>;
+type _VH3 = Expect<IsFalse<
   HasValidHand<{ P: number; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 }>
->;
-type _VH4 = ExpectFalse<
+>>;
+type _VH4 = Expect<IsFalse<
   HasValidHand<{ P: -1; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 }>
->;
-type _VH5 = ExpectFalse<
+>>;
+type _VH5 = Expect<IsFalse<
   HasValidHand<{ P: 1 | 2; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 }>
->;
+>>;
 
 // HasValidBoardValues
-type _VB1 = ExpectTrue<HasValidBoardValues<{ "5a": "wK"; "4c": "bB" }>>;
-type _VB2 = ExpectFalse<HasValidBoardValues<{ "5a": Piece }>>;
-type _VB3 = ExpectFalse<HasValidBoardValues<{ "5a": "bP" | "wP" }>>;
-type _VB4 = ExpectFalse<HasValidBoardValues<{ "5a"?: "wK" }>>;
-type _VB5 = ExpectFalse<HasValidBoardValues<{ "5a": "wK"; "1a": never }>>;
-type _VB6 = ExpectFalse<HasValidBoardValues<never>>;
+type _VB1 = Expect<IsTrue<HasValidBoardValues<{ "5a": "wK"; "4c": "bB" }>>>;
+type _VB2 = Expect<IsFalse<HasValidBoardValues<{ "5a": Piece }>>>;
+type _VB3 = Expect<IsFalse<HasValidBoardValues<{ "5a": "bP" | "wP" }>>>;
+type _VB4 = Expect<IsFalse<HasValidBoardValues<{ "5a"?: "wK" }>>>;
+type _VB5 = Expect<IsFalse<HasValidBoardValues<{ "5a": "wK"; "1a": never }>>>;
+type _VB6 = Expect<IsFalse<HasValidBoardValues<never>>>;
 
 // HasImmobilePieces
-type _Imm1 = ExpectFalse<
+type _Imm1 = Expect<IsFalse<
   HasImmobilePieces<{
     "5a": "wK";
     "1a": "b+P"; // 成駒（と金）は1段目OK
@@ -54,48 +54,48 @@ type _Imm1 = ExpectFalse<
     "7h": "wP";
     "8g": "wN";
   }>
->;
-type _Imm2 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "1a": "bP" }>>;
-type _Imm3 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "1a": "bL" }>>;
-type _Imm4 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "1a": "bN" }>>;
-type _Imm5 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "1b": "bN" }>>;
-type _Imm6 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "9i": "wP" }>>;
-type _Imm7 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "9i": "wL" }>>;
-type _Imm8 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "9i": "wN" }>>;
-type _Imm9 = ExpectTrue<HasImmobilePieces<{ "5a": "wK"; "9h": "wN" }>>;
+>>;
+type _Imm2 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "1a": "bP" }>>>;
+type _Imm3 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "1a": "bL" }>>>;
+type _Imm4 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "1a": "bN" }>>>;
+type _Imm5 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "1b": "bN" }>>>;
+type _Imm6 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "9i": "wP" }>>>;
+type _Imm7 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "9i": "wL" }>>>;
+type _Imm8 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "9i": "wN" }>>>;
+type _Imm9 = Expect<IsTrue<HasImmobilePieces<{ "5a": "wK"; "9h": "wN" }>>>;
 
 // HasDoublePawn / HasDoublePawnOnFile
-type _DP1 = ExpectTrue<
+type _DP1 = Expect<IsTrue<
   HasDoublePawnOnFile<{ "5e": "bP"; "5g": "bP" }, "b", 5>
->;
-type _DP2 = ExpectFalse<
+>>;
+type _DP2 = Expect<IsFalse<
   HasDoublePawnOnFile<{ "5e": "bP"; "5g": "b+P" }, "b", 5>
->; // と金は二歩にならない
-type _DP3 = ExpectFalse<
+>>; // と金は二歩にならない
+type _DP3 = Expect<IsFalse<
   HasDoublePawnOnFile<{ "5e": "bP"; "5g": "wP" }, "b", 5>
->; // 敵味方の歩は二歩にならない
-type _DP4 = ExpectTrue<
+>>; // 敵味方の歩は二歩にならない
+type _DP4 = Expect<IsTrue<
   HasDoublePawn<{ "5a": "wK"; "3c": "wP"; "3f": "wP" }, "w">
->;
-type _DP5 = ExpectTrue<HasDoublePawn<{ "5a": "wK"; "3c": "wP"; "3f": "wP" }>>;
-type _DP6 = ExpectFalse<
+>>;
+type _DP5 = Expect<IsTrue<HasDoublePawn<{ "5a": "wK"; "3c": "wP"; "3f": "wP" }>>>;
+type _DP6 = Expect<IsFalse<
   HasDoublePawn<{ "5a": "wK"; "3c": "wP"; "4c": "wP"; "3f": "bP" }>
->;
-type _DP7 = ExpectFalse<HasDoublePawn<{ "5a": "wK"; "5d": "bP"; "5g": "bP" }, never>>;
-type _DP8 = ExpectFalse<HasDoublePawnOnFile<{}, "b", never>>;
+>>;
+type _DP7 = Expect<IsFalse<HasDoublePawn<{ "5a": "wK"; "5d": "bP"; "5g": "bP" }, never>>>;
+type _DP8 = Expect<IsFalse<HasDoublePawnOnFile<{}, "b", never>>>;
 
 // ValidatePosition: valid tsume (single king) and dual king
 type ValidTsume = CreatePosition<{ "5a": "wK"; "4c": "bB" }, { b: { G: 1 } }>;
-type _ValOk1 = ExpectTrue<IsValidPosition<ValidTsume>>;
+type _ValOk1 = Expect<IsTrue<IsValidPosition<ValidTsume>>>;
 type _ValOk2 = Expect<
   Equal<ValidatePosition<ValidTsume>, { valid: true; position: ValidTsume }>
 >;
 
 type ValidDualKing = CreatePosition<{ "5a": "wK"; "5i": "bK" }>;
-type _ValOk3 = ExpectTrue<IsValidPosition<ValidDualKing>>;
-type _ValOk4 = ExpectTrue<
+type _ValOk3 = Expect<IsTrue<IsValidPosition<ValidDualKing>>>;
+type _ValOk4 = Expect<IsTrue<
   IsValidPosition<ValidDualKing, { mode: "standard" }>
->;
+>>;
 
 // ValidatePosition: missing king
 type _ErrMissingStandard = Expect<
@@ -208,9 +208,9 @@ type _ErrNeverBoardVal = Expect<
 >;
 
 // Additional mode / defender / boundary tests
-type _ValDefenderBlack = ExpectTrue<
+type _ValDefenderBlack = Expect<IsTrue<
   IsValidPosition<CreatePosition<{ "5i": "bK" }, {}, "w">, { defender: "b" }>
->;
+>>;
 type _ErrDefenderBlackMissing = Expect<
   Equal<
     ValidatePosition<
@@ -230,11 +230,11 @@ type _ErrStandardTwoSameKings = Expect<
   >
 >;
 // Exact pawn limit (18 valid, 19 invalid)
-type _ValExact18Pawns = ExpectTrue<
+type _ValExact18Pawns = Expect<IsTrue<
   IsValidPosition<
     CreatePosition<{ "5a": "wK"; "5e": "bP" }, { b: { P: 9 }; w: { P: 8 } }>
   >
->;
+>>;
 type _Err19Pawns = Expect<
   Equal<
     ValidatePosition<
@@ -245,12 +245,12 @@ type _Err19Pawns = Expect<
 >;
 
 // P1-1: Invalid CreatePosition inputs must stay invalid (never masked into valid positions)
-type _P1_OptViaCreate = ExpectFalse<
+type _P1_OptViaCreate = Expect<IsFalse<
   IsValidPosition<CreatePosition<{ "5a": "wK"; "4c"?: "bB" }>>
->;
-type _P1_NeverViaCreate = ExpectFalse<
+>>;
+type _P1_NeverViaCreate = Expect<IsFalse<
   IsValidPosition<CreatePosition<{ "5a": "wK"; "1a": never }>>
->;
+>>;
 type _P1_InvalidKeyDirect = Expect<
   Equal<
     ValidatePosition<{
@@ -389,18 +389,18 @@ type _P2_OptUnionMode = Expect<
     { valid: false; reason: "invalid-position" }
   >
 >;
-type _P2_OptUnionModeBool = ExpectFalse<
+type _P2_OptUnionModeBool = Expect<IsFalse<
   IsValidPosition<ValidTsume, { mode: "tsume" } | { mode: "standard" }>
->;
+>>;
 type _P2_OptUnionDual = Expect<
   Equal<
     ValidatePosition<ValidDualKing, { mode: "tsume" } | { mode: "standard" }>,
     { valid: false; reason: "invalid-position" }
   >
 >;
-type _P2_OptUnionDef = ExpectFalse<
+type _P2_OptUnionDef = Expect<IsFalse<
   IsValidPosition<ValidTsume, { defender: "b" } | { defender: "w" }>
->;
+>>;
 type _P2_OptSubsumption = Expect<
   Equal<
     ValidatePosition<ValidTsume, { mode: "tsume" } | {}>,
@@ -437,9 +437,9 @@ type _P2_OptIndexSig = Expect<
     { valid: false; reason: "invalid-position" }
   >
 >;
-type _P2_OptExplicitUndef = ExpectTrue<
+type _P2_OptExplicitUndef = Expect<IsTrue<
   IsValidPosition<ValidTsume, { mode?: undefined; defender?: undefined }>
->;
+>>;
 type _P2_BoardIndexSig = Expect<
   Equal<
     ValidatePosition<{

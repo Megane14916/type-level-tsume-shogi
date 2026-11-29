@@ -136,10 +136,33 @@ export type CountPositionInventory<P extends Position> = [P] extends [never]
       : never;
 
 /**
- * 構造検証済みの単一局面に対して駒枚数上限のみを判定する内部ヘルパー。
+ * 構造検証済みの単一持ち駒について、駒種ごとの有限上限を超過していないかを
+ * 盤面集計や加算に先立って O(桁数) で高速に事前判定する。
  */
-export type IsInventoryWithinLimitsUnchecked<P extends Position> =
-  CountPositionInventoryUnchecked<P> extends infer Inv extends Inventory
+type IsHandWithinPieceLimitsUnchecked<H extends Hand> = All<
+  [
+    Lte<H["P"], PieceLimits["P"]>,
+    Lte<H["L"], PieceLimits["L"]>,
+    Lte<H["N"], PieceLimits["N"]>,
+    Lte<H["S"], PieceLimits["S"]>,
+    Lte<H["G"], PieceLimits["G"]>,
+    Lte<H["B"], PieceLimits["B"]>,
+    Lte<H["R"], PieceLimits["R"]>,
+  ]
+>;
+
+/**
+ * 構造検証済みの単一局面に対して駒枚数上限のみを判定する内部ヘルパー。
+ * まず双方の持ち駒が各駒種の有限上限内であることを事前確認し、極端な枚数入力を即座に拒否した上で
+ * 盤上と双方持ち駒の総枚数および玉枚数上限（各手番最大1枚）を検証する。
+ */
+export type IsInventoryWithinLimitsUnchecked<P extends Position> = All<
+  [
+    IsHandWithinPieceLimitsUnchecked<P["hands"]["b"]>,
+    IsHandWithinPieceLimitsUnchecked<P["hands"]["w"]>,
+  ]
+> extends true
+  ? CountPositionInventoryUnchecked<P> extends infer Inv extends Inventory
     ? All<
         [
           Lte<Inv["P"], PieceLimits["P"]>,
@@ -160,7 +183,8 @@ export type IsInventoryWithinLimitsUnchecked<P extends Position> =
           ? true
           : false
       : false
-    : false;
+    : false
+  : false;
 
 /**
  * 単一局面全体の駒枚数が本将棋の総枚数上限（および玉は各手番最大1枚）以内かを判定する。
@@ -199,30 +223,72 @@ export type ComputeRemainingHand<
   B extends Board,
   AttackerHand extends Hand,
 > = All<[IsValidBoardInput<B>, IsValidHandInput<AttackerHand>]> extends true
-  ? RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
-      HandKind,
-      number
-    >
-    ? HasNeverValue<Raw> extends true
-      ? never
-      : {
-            P: Raw["P"];
-            L: Raw["L"];
-            N: Raw["N"];
-            S: Raw["S"];
-            G: Raw["G"];
-            B: Raw["B"];
-            R: Raw["R"];
-          } extends infer R
-        ? { [K in keyof R]: R[K] }
-        : never
+  ? IsHandWithinPieceLimitsUnchecked<AttackerHand> extends true
+    ? RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
+        HandKind,
+        number
+      >
+      ? HasNeverValue<Raw> extends true
+        ? never
+        : {
+              P: Raw["P"];
+              L: Raw["L"];
+              N: Raw["N"];
+              S: Raw["S"];
+              G: Raw["G"];
+              B: Raw["B"];
+              R: Raw["R"];
+            } extends infer R
+          ? { [K in keyof R]: R[K] }
+          : never
+      : never
     : never
   : never;
 
 /**
- * 詰将棋用に単一局面の玉方持ち駒を残り駒で補完する。
- * `ValidatePosition` と統一し、デフォルトの玉方は後手 (`"w"`)。先手を玉方とする場合は `Defender = "b"` を明示指定する。
- * 駒枚数が上限を超過している場合や不正な入力（余剰キー・Union・構造不正等）の場合は `never`。
+ * 妥当性検証済み（構造・手番・双方持ち駒の個別上限および盤上＋双方持ち駒の総枚数上限が
+ * `ValidatePosition` 等で既に検証済み）の単一局面に対し、玉方の持ち駒を残り駒で補完する内部用高速ヘルパー。
+ *
+ * 前提条件:
+ * - `P` は `ValidatePosition` を通過した正規化済み単一局面であること（玉方の既存持ち駒が
+ *   不正値・上限超過でないことは呼び出し側の検証で保証済み）。
+ * - 残り駒は盤上と攻め方持ち駒のみから算出し、玉方の既存持ち駒を残り駒で置き換える。
+ * - `src/index.ts` からは非公開とする。
+ */
+export type FillDefenderHandUnchecked<
+  P extends Position,
+  Defender extends Side = "w",
+> = RemainingHandRaw<
+  P["board"],
+  P["hands"][Opponent<Defender>]
+> extends infer Raw extends Record<HandKind, number>
+  ? HasNeverValue<Raw> extends true
+    ? never
+    : ({
+          P: Raw["P"];
+          L: Raw["L"];
+          N: Raw["N"];
+          S: Raw["S"];
+          G: Raw["G"];
+          B: Raw["B"];
+          R: Raw["R"];
+        } extends infer R
+        ? { [K in keyof R]: R[K] }
+        : never) extends infer Remaining extends Hand
+      ? [Remaining] extends [never]
+        ? never
+        : UpdateHand<P, Defender, Remaining>
+      : never
+  : never;
+
+/**
+ * 詰将棋用に単一局面の玉方持ち駒を残り駒で補完する公開 API。
+ *
+ * 契約:
+ * - 入力局面 `P` の構造（盤面・双方持ち駒・手番・余剰キー・Union・`never`）に加えて、
+ *   攻め方・玉方それぞれの持ち駒枚数上限および盤上＋双方持ち駒の総枚数上限（`IsInventoryWithinLimitsUnchecked`）を検証する。
+ * - 不正な玉方の持ち駒（例: 駒種上限超過や総枚数超過）を残り駒の上書きによって隠蔽せず `never` を返す。
+ * - デフォルトの玉方は後手 (`"w"`)。先手を玉方とする場合は `Defender = "b"` を明示指定する。
  */
 export type FillDefenderHand<
   P extends Position,
@@ -237,15 +303,14 @@ export type FillDefenderHand<
         ? never
         : [Exclude<keyof P, "board" | "hands" | "turn">] extends [never]
           ? All<
-              [IsValidTurn<P["turn"]>, IsValidHandsStructure<P["hands"]>]
+              [
+                IsValidTurn<P["turn"]>,
+                IsValidBoardInput<P["board"]>,
+                IsValidHandsStructure<P["hands"]>,
+              ]
             > extends true
-            ? ComputeRemainingHand<
-                P["board"],
-                P["hands"][Opponent<Defender>]
-              > extends infer Remaining extends Hand
-              ? [Remaining] extends [never]
-                ? never
-                : UpdateHand<P, Defender, Remaining>
+            ? IsInventoryWithinLimitsUnchecked<P> extends true
+              ? FillDefenderHandUnchecked<P, Defender>
               : never
             : never
           : never;

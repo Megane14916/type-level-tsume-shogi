@@ -15,27 +15,27 @@ import type {
   Sub,
   Sum,
 } from "../../src/core/arithmetic";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // IsNonNegativeInteger / IsZero / IsPositive
-type _Int1 = ExpectTrue<IsNonNegativeInteger<0>>;
-type _Int2 = ExpectTrue<IsNonNegativeInteger<18>>;
-type _Int3 = ExpectFalse<IsNonNegativeInteger<-1>>;
-type _Int4 = ExpectFalse<IsNonNegativeInteger<1.5>>;
-type _Int5 = ExpectFalse<IsNonNegativeInteger<number>>;
-type _Int6 = ExpectFalse<IsNonNegativeInteger<never>>;
-type _Int7 = ExpectFalse<IsNonNegativeInteger<-1 | 2>>;
-type _Int8 = ExpectFalse<IsNonNegativeInteger<1 | 2>>;
-type _Int9 = ExpectFalse<IsNonNegativeInteger<1e21>>;
+type _Int1 = Expect<IsTrue<IsNonNegativeInteger<0>>>;
+type _Int2 = Expect<IsTrue<IsNonNegativeInteger<18>>>;
+type _Int3 = Expect<IsFalse<IsNonNegativeInteger<-1>>>;
+type _Int4 = Expect<IsFalse<IsNonNegativeInteger<1.5>>>;
+type _Int5 = Expect<IsFalse<IsNonNegativeInteger<number>>>;
+type _Int6 = Expect<IsFalse<IsNonNegativeInteger<never>>>;
+type _Int7 = Expect<IsFalse<IsNonNegativeInteger<-1 | 2>>>;
+type _Int8 = Expect<IsFalse<IsNonNegativeInteger<1 | 2>>>;
+type _Int9 = Expect<IsFalse<IsNonNegativeInteger<1e21>>>;
 
-type _Zero1 = ExpectTrue<IsZero<0>>;
-type _Zero2 = ExpectFalse<IsZero<1>>;
-type _Zero3 = ExpectFalse<IsZero<never>>;
+type _Zero1 = Expect<IsTrue<IsZero<0>>>;
+type _Zero2 = Expect<IsFalse<IsZero<1>>>;
+type _Zero3 = Expect<IsFalse<IsZero<never>>>;
 
-type _Pos1 = ExpectFalse<IsPositive<0>>;
-type _Pos2 = ExpectTrue<IsPositive<1>>;
-type _Pos3 = ExpectFalse<IsPositive<-3>>;
-type _Pos4 = ExpectFalse<IsPositive<number>>;
+type _Pos1 = Expect<IsFalse<IsPositive<0>>>;
+type _Pos2 = Expect<IsTrue<IsPositive<1>>>;
+type _Pos3 = Expect<IsFalse<IsPositive<-3>>>;
+type _Pos4 = Expect<IsFalse<IsPositive<number>>>;
 
 // Inc / Dec (including table boundary 40/41 and beyond)
 type _Inc1 = Expect<Equal<Inc<0>, 1>>;
@@ -78,22 +78,22 @@ type _Cmp6 = Expect<Equal<Compare<5, 0>, 1>>;
 type _Cmp7 = Expect<Equal<Compare<1 | 2, 1>, never>>;
 type _Cmp8 = Expect<Equal<Compare<1, 1 | 2>, never>>;
 
-type _Lt1 = ExpectTrue<Lt<3, 5>>;
-type _Lt2 = ExpectFalse<Lt<5, 5>>;
-type _Lt3 = ExpectFalse<Lt<6, 5>>;
+type _Lt1 = Expect<IsTrue<Lt<3, 5>>>;
+type _Lt2 = Expect<IsFalse<Lt<5, 5>>>;
+type _Lt3 = Expect<IsFalse<Lt<6, 5>>>;
 type _Lt4 = Expect<Equal<Lt<never, 5>, never>>;
 
-type _Lte1 = ExpectTrue<Lte<3, 5>>;
-type _Lte2 = ExpectTrue<Lte<5, 5>>;
-type _Lte3 = ExpectFalse<Lte<6, 5>>;
+type _Lte1 = Expect<IsTrue<Lte<3, 5>>>;
+type _Lte2 = Expect<IsTrue<Lte<5, 5>>>;
+type _Lte3 = Expect<IsFalse<Lte<6, 5>>>;
 
-type _Gt1 = ExpectFalse<Gt<3, 5>>;
-type _Gt2 = ExpectFalse<Gt<5, 5>>;
-type _Gt3 = ExpectTrue<Gt<6, 5>>;
+type _Gt1 = Expect<IsFalse<Gt<3, 5>>>;
+type _Gt2 = Expect<IsFalse<Gt<5, 5>>>;
+type _Gt3 = Expect<IsTrue<Gt<6, 5>>>;
 
-type _Gte1 = ExpectFalse<Gte<3, 5>>;
-type _Gte2 = ExpectTrue<Gte<5, 5>>;
-type _Gte3 = ExpectTrue<Gte<6, 5>>;
+type _Gte1 = Expect<IsFalse<Gte<3, 5>>>;
+type _Gte2 = Expect<IsTrue<Gte<5, 5>>>;
+type _Gte3 = Expect<IsTrue<Gte<6, 5>>>;
 
 // Min / Max / Sum
 type _Min1 = Expect<Equal<Min<3, 7>, 3>>;

@@ -8,7 +8,7 @@ import type {
   IsDropPawnMate,
   IsImmobileDrop,
 } from "../../src/rules/drop";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // ApplyMove: normal move, capture + demotion, drop, errors
 type CapPos = CreatePosition<
@@ -56,20 +56,20 @@ type _AppErr3 = Expect<
 >;
 
 // IsImmobileDrop
-type _ImmD1 = ExpectTrue<IsImmobileDrop<"b", "P", "5a">>;
-type _ImmD2 = ExpectTrue<IsImmobileDrop<"b", "L", "1a">>;
-type _ImmD3 = ExpectTrue<IsImmobileDrop<"b", "N", "5b">>;
-type _ImmD4 = ExpectFalse<IsImmobileDrop<"b", "N", "5c">>;
-type _ImmD5 = ExpectFalse<IsImmobileDrop<"b", "G", "5a">>;
-type _ImmD6 = ExpectTrue<IsImmobileDrop<"w", "P", "5i">>;
-type _ImmD7 = ExpectTrue<IsImmobileDrop<"w", "N", "5h">>;
+type _ImmD1 = Expect<IsTrue<IsImmobileDrop<"b", "P", "5a">>>;
+type _ImmD2 = Expect<IsTrue<IsImmobileDrop<"b", "L", "1a">>>;
+type _ImmD3 = Expect<IsTrue<IsImmobileDrop<"b", "N", "5b">>>;
+type _ImmD4 = Expect<IsFalse<IsImmobileDrop<"b", "N", "5c">>>;
+type _ImmD5 = Expect<IsFalse<IsImmobileDrop<"b", "G", "5a">>>;
+type _ImmD6 = Expect<IsTrue<IsImmobileDrop<"w", "P", "5i">>>;
+type _ImmD7 = Expect<IsTrue<IsImmobileDrop<"w", "N", "5h">>>;
 
 // IsDoublePawnDrop (二歩 vs と金 vs 相手の歩)
 type PawnFileBoard = { "5e": "bP"; "4e": "b+P"; "3e": "wP" };
-type _Nifu1 = ExpectTrue<IsDoublePawnDrop<PawnFileBoard, "b", "5d">>;
-type _Nifu2 = ExpectFalse<IsDoublePawnDrop<PawnFileBoard, "b", "4d">>; // と金は二歩にならない
-type _Nifu3 = ExpectFalse<IsDoublePawnDrop<PawnFileBoard, "b", "3d">>; // 相手の歩は二歩にならない
-type _Nifu4 = ExpectTrue<IsDoublePawnDrop<PawnFileBoard, "w", "3f">>;
+type _Nifu1 = Expect<IsTrue<IsDoublePawnDrop<PawnFileBoard, "b", "5d">>>;
+type _Nifu2 = Expect<IsFalse<IsDoublePawnDrop<PawnFileBoard, "b", "4d">>>; // と金は二歩にならない
+type _Nifu3 = Expect<IsFalse<IsDoublePawnDrop<PawnFileBoard, "b", "3d">>>; // 相手の歩は二歩にならない
+type _Nifu4 = Expect<IsTrue<IsDoublePawnDrop<PawnFileBoard, "w", "3f">>>;
 
 // 打ち歩詰め (IsDropPawnMate)
 // ケース1: 典型的な打ち歩詰め（5a後手玉、4a/6aに壁、5cに先手金で5bを支え、4b/6bも先手金/飛が支配）
@@ -81,10 +81,10 @@ type UchifuzumeBoard = {
   "4c": "bG";
   "6c": "bG";
 };
-type _Uchi1 = ExpectTrue<IsDropPawnMate<UchifuzumeBoard, "b", "5b">>;
+type _Uchi1 = Expect<IsTrue<IsDropPawnMate<UchifuzumeBoard, "b", "5b">>>;
 type UchifuzumePos = CreatePosition<UchifuzumeBoard, { b: { P: 1 } }, "b">;
-type _UchiPseudo = ExpectTrue<CanPseudoLegalDrop<UchifuzumePos, "P", "5b">>;
-type _UchiLegal = ExpectFalse<CanLegalDrop<UchifuzumePos, "P", "5b">>;
+type _UchiPseudo = Expect<IsTrue<CanPseudoLegalDrop<UchifuzumePos, "P", "5b">>>;
+type _UchiLegal = Expect<IsFalse<CanLegalDrop<UchifuzumePos, "P", "5b">>>;
 
 // ケース2: 玉が歩を取れる（支えなし）→ 打ち歩詰めではない
 type NotUchiKingCap = {
@@ -92,7 +92,7 @@ type NotUchiKingCap = {
   "4a": "wL";
   "6a": "wL";
 };
-type _Uchi2 = ExpectFalse<IsDropPawnMate<NotUchiKingCap, "b", "5b">>;
+type _Uchi2 = Expect<IsFalse<IsDropPawnMate<NotUchiKingCap, "b", "5b">>>;
 
 // ケース3: 玉以外の駒（6b後手金）が歩を取れる → 打ち歩詰めではない
 type NotUchiOtherCap = {
@@ -103,7 +103,7 @@ type NotUchiOtherCap = {
   "5c": "bG";
   "4c": "bG";
 };
-type _Uchi3 = ExpectFalse<IsDropPawnMate<NotUchiOtherCap, "b", "5b">>;
+type _Uchi3 = Expect<IsFalse<IsDropPawnMate<NotUchiOtherCap, "b", "5b">>>;
 
 // ケース4: 6b後手金は歩に利いているが、7c先手角にピンされて動けない → 打ち歩詰め！
 type UchiPinnedDefender = {
@@ -115,19 +115,19 @@ type UchiPinnedDefender = {
   "5c": "bG";
   "4c": "bG";
 };
-type _Uchi4 = ExpectTrue<IsDropPawnMate<UchiPinnedDefender, "b", "5b">>;
+type _Uchi4 = Expect<IsTrue<IsDropPawnMate<UchiPinnedDefender, "b", "5b">>>;
 
 // ケース5: 玉の正面以外への歩打ちは王手にならない → 即 false
-type _Uchi5 = ExpectFalse<IsDropPawnMate<UchifuzumeBoard, "b", "2d">>;
+type _Uchi5 = Expect<IsFalse<IsDropPawnMate<UchifuzumeBoard, "b", "2d">>>;
 
 // ケース6: 占有マスへの IsDropPawnMate 直接呼び出しは false（上書きしない）
-type _UchiOccupied = ExpectFalse<
+type _UchiOccupied = Expect<IsFalse<
   IsDropPawnMate<
     { "5a": "wK"; "4a": "wL"; "6a": "wL"; "5b": "wG"; "5c": "bG"; "4c": "bG"; "6c": "bG" },
     "b",
     "5b"
   >
->;
+>>;
 
 // ケース7: 後手側の打ち歩詰め
 type WhiteUchifuzume = {
@@ -138,7 +138,7 @@ type WhiteUchifuzume = {
   "4g": "wG";
   "6g": "wG";
 };
-type _UchiWhite = ExpectTrue<IsDropPawnMate<WhiteUchifuzume, "w", "5h">>;
+type _UchiWhite = Expect<IsTrue<IsDropPawnMate<WhiteUchifuzume, "w", "5h">>>;
 
 // ケース8: 強制成り必須の桂による打ち歩捕獲（5h後手玉、5i先手歩打ち、4g後手桂が5i成で捕獲可能 → 打ち歩詰めではない）
 type KnightForcedPromoCap = {
@@ -150,7 +150,7 @@ type KnightForcedPromoCap = {
   "6i": "bG";
   "5g": "bG";
 };
-type _UchiKnightCap = ExpectFalse<IsDropPawnMate<KnightForcedPromoCap, "b", "5i">>;
+type _UchiKnightCap = Expect<IsFalse<IsDropPawnMate<KnightForcedPromoCap, "b", "5i">>>;
 
 // ケース9: 玉が歩を取ると背後の X-ray 利き（5a先手飛）に入る → 打ち歩詰め！
 // 5c は 5a飛の X-ray 利きのみで支えられており、玉が 5c を取ると 5a飛の王手にさらされる
@@ -165,7 +165,7 @@ type XrayUchi = {
   "6a": "bG"; // 5a飛を紐付け
   "7b": "bG"; // 6a金を紐付け
 };
-type _UchiXray = ExpectTrue<IsDropPawnMate<XrayUchi, "b", "5c">>;
+type _UchiXray = Expect<IsTrue<IsDropPawnMate<XrayUchi, "b", "5c">>>;
 
 // ケース10: ピン線に沿った捕獲（5e後手飛は5h先手飛に縦ピンされているが5bの歩を縦に取れる → 打ち歩詰めではない）
 type PinnedAlongRayCap = {
@@ -177,7 +177,7 @@ type PinnedAlongRayCap = {
   "4c": "bG";
   "6c": "bG";
 };
-type _UchiAlongRay = ExpectFalse<IsDropPawnMate<PinnedAlongRayCap, "b", "5b">>;
+type _UchiAlongRay = Expect<IsFalse<IsDropPawnMate<PinnedAlongRayCap, "b", "5b">>>;
 
 // レビュー指摘回帰: ApplyMove の省略可能駒・never kind・Union 内部フィールド拒否
 type _AppOptTarget = Expect<
@@ -200,8 +200,8 @@ type UnionBoardDropPos = {
   hands: { b: NormalizeHand<{ P: 1; G: 1 }>; w: EmptyHand };
   turn: "b";
 };
-type _DropUnionBoard1 = ExpectFalse<CanPseudoLegalDrop<UnionBoardDropPos, "G", "3c">>;
-type _DropUnionBoard2 = ExpectFalse<CanPseudoLegalDrop<UnionBoardDropPos, "P", "3d">>;
+type _DropUnionBoard1 = Expect<IsFalse<CanPseudoLegalDrop<UnionBoardDropPos, "G", "3c">>>;
+type _DropUnionBoard2 = Expect<IsFalse<CanPseudoLegalDrop<UnionBoardDropPos, "P", "3d">>>;
 type UnionHandsDropPos = {
   board: { "5a": "wK" };
   hands:

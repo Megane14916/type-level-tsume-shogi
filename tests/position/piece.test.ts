@@ -15,7 +15,7 @@ import type {
   PromotePiece,
   ToHandKind,
 } from "../../src/position/piece";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // Opponent
 type _Opp1 = Expect<Equal<Opponent<"b">, "w">>;
@@ -32,24 +32,24 @@ type _Mk1 = Expect<Equal<MakePiece<"b", "+B">, "b+B">>;
 type _Mk2 = Expect<Equal<MakePiece<"w", "G">, "wG">>;
 
 // IsPromoted / IsPromotedKind
-type _Prom1 = ExpectFalse<IsPromotedKind<"P">>;
-type _Prom2 = ExpectTrue<IsPromotedKind<"+P">>;
-type _Prom3 = ExpectFalse<IsPromoted<"bG">>;
-type _Prom4 = ExpectTrue<IsPromoted<"w+S">>;
-type _Prom5 = ExpectFalse<IsPromoted<"+B" extends never ? never : "B">>;
-type _Prom6 = ExpectTrue<IsPromoted<"+B">>;
+type _Prom1 = Expect<IsFalse<IsPromotedKind<"P">>>;
+type _Prom2 = Expect<IsTrue<IsPromotedKind<"+P">>>;
+type _Prom3 = Expect<IsFalse<IsPromoted<"bG">>>;
+type _Prom4 = Expect<IsTrue<IsPromoted<"w+S">>>;
+type _Prom5 = Expect<IsFalse<IsPromoted<"+B" extends never ? never : "B">>>;
+type _Prom6 = Expect<IsTrue<IsPromoted<"+B">>>;
 
 // CanPromote / PromoteKind / PromotePiece
-type _CanP1 = ExpectTrue<CanPromoteKind<"P">>;
-type _CanP2 = ExpectTrue<CanPromoteKind<"R">>;
-type _CanP3 = ExpectFalse<CanPromoteKind<"G">>;
-type _CanP4 = ExpectFalse<CanPromoteKind<"K">>;
-type _CanP5 = ExpectFalse<CanPromoteKind<"+P">>;
+type _CanP1 = Expect<IsTrue<CanPromoteKind<"P">>>;
+type _CanP2 = Expect<IsTrue<CanPromoteKind<"R">>>;
+type _CanP3 = Expect<IsFalse<CanPromoteKind<"G">>>;
+type _CanP4 = Expect<IsFalse<CanPromoteKind<"K">>>;
+type _CanP5 = Expect<IsFalse<CanPromoteKind<"+P">>>;
 
-type _CanP6 = ExpectTrue<CanPromote<"bB">>;
-type _CanP7 = ExpectFalse<CanPromote<"bG">>;
-type _CanP8 = ExpectFalse<CanPromote<"wK">>;
-type _CanP9 = ExpectFalse<CanPromote<"b+R">>;
+type _CanP6 = Expect<IsTrue<CanPromote<"bB">>>;
+type _CanP7 = Expect<IsFalse<CanPromote<"bG">>>;
+type _CanP8 = Expect<IsFalse<CanPromote<"wK">>>;
+type _CanP9 = Expect<IsFalse<CanPromote<"b+R">>>;
 
 type _PK1 = Expect<Equal<PromoteKind<"P">, "+P">>;
 type _PK2 = Expect<Equal<PromoteKind<"G">, never>>;
@@ -79,10 +79,10 @@ type _TH6 = Expect<Equal<ToHandKind<"wK" | "wP">, "P">>;
 type _TH7 = Expect<Equal<ToHandKind<never>, never>>;
 
 // IsKing / IsSidePiece
-type _King1 = ExpectTrue<IsKing<"bK">>;
-type _King2 = ExpectTrue<IsKing<"wK">>;
-type _King3 = ExpectFalse<IsKing<"bG">>;
+type _King1 = Expect<IsTrue<IsKing<"bK">>>;
+type _King2 = Expect<IsTrue<IsKing<"wK">>>;
+type _King3 = Expect<IsFalse<IsKing<"bG">>>;
 
-type _ISP1 = ExpectTrue<IsSidePiece<"b+R", "b">>;
-type _ISP2 = ExpectFalse<IsSidePiece<"b+R", "w">>;
-type _ISP3 = ExpectFalse<IsSidePiece<undefined, "b">>;
+type _ISP1 = Expect<IsTrue<IsSidePiece<"b+R", "b">>>;
+type _ISP2 = Expect<IsFalse<IsSidePiece<"b+R", "w">>>;
+type _ISP3 = Expect<IsFalse<IsSidePiece<undefined, "b">>>;

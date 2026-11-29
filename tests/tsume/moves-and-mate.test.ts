@@ -8,7 +8,7 @@ import type {
   GenerateDefenseMovesTuple,
 } from "../../src/tsume/defense-moves";
 import type { IsCheckmate } from "../../src/tsume/mate";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // 1. 攻め方の王手生成（駒打ち王手・盤上王手・開き王手）
 type Mate1Pos = CreatePosition<
@@ -20,23 +20,23 @@ type Mate1Pos = CreatePosition<
 // 4c角の王手移動: 3b+(馬で4a/3a?いや5aに届かない), 2a+も届かない -> 6a? 4c-5b-6a(5aに横利きで馬なら王手!)
 // 6a成(馬)は5aに横1マス利きで王手！
 type Mate1Attacks = GenerateAttackMoves<Mate1Pos>;
-type _AtkHasGold5b = ExpectTrue<
+type _AtkHasGold5b = Expect<IsTrue<
   { kind: "drop"; piece: "G"; to: "5b" } extends Mate1Attacks ? true : false
->;
-type _AtkHasHorse6a = ExpectTrue<
+>>;
+type _AtkHasHorse6a = Expect<IsTrue<
   { kind: "move"; from: "4c"; to: "6a"; promote: true } extends Mate1Attacks
     ? true
     : false
->;
+>>;
 // 非王手（例: G*9i や 4c3d）は含まれない
-type _AtkNoNonCheckDrop = ExpectFalse<
+type _AtkNoNonCheckDrop = Expect<IsFalse<
   { kind: "drop"; piece: "G"; to: "9i" } extends Mate1Attacks ? true : false
->;
-type _AtkNoNonCheckMove = ExpectFalse<
+>>;
+type _AtkNoNonCheckMove = Expect<IsFalse<
   { kind: "move"; from: "4c"; to: "3d"; promote: false } extends Mate1Attacks
     ? true
     : false
->;
+>>;
 
 // 開き王手が漏れなく生成される
 type DiscoveredPos = CreatePosition<
@@ -45,16 +45,16 @@ type DiscoveredPos = CreatePosition<
   "b"
 >;
 type DiscoveredAttacks = GenerateAttackMoves<DiscoveredPos>;
-type _DiscHas4d = ExpectTrue<
+type _DiscHas4d = Expect<IsTrue<
   { kind: "move"; from: "5c"; to: "4d"; promote: false } extends DiscoveredAttacks
     ? true
     : false
->;
-type _DiscHas4bProm = ExpectTrue<
+>>;
+type _DiscHas4bProm = Expect<IsTrue<
   { kind: "move"; from: "5c"; to: "4b"; promote: true } extends DiscoveredAttacks
     ? true
     : false
->;
+>>;
 
 // 2. 玉方の応手生成（玉逃げ・捕獲・移動合・打ち合・両王手）
 type SlidingDefensePos = CreatePosition<
@@ -74,11 +74,11 @@ type _DefTuple = Expect<
     ]
   >
 >;
-type _DefUnionHasDrop = ExpectTrue<
+type _DefUnionHasDrop = Expect<IsTrue<
   { kind: "drop"; piece: "S"; to: "5b" } extends GenerateDefenseMoves<SlidingDefensePos>
     ? true
     : false
->;
+>>;
 
 // 3. 詰み判定 (IsCheckmate)
 type MateTerminal = CreatePosition<
@@ -91,9 +91,9 @@ type NotMateNotInCheck = CreatePosition<
   {},
   "w"
 >;
-type _MateT = ExpectTrue<IsCheckmate<MateTerminal>>;
-type _MateF1 = ExpectFalse<IsCheckmate<SlidingDefensePos>>;
-type _MateF2 = ExpectFalse<IsCheckmate<NotMateNotInCheck>>;
+type _MateT = Expect<IsTrue<IsCheckmate<MateTerminal>>>;
+type _MateF1 = Expect<IsFalse<IsCheckmate<SlidingDefensePos>>>;
+type _MateF2 = Expect<IsFalse<IsCheckmate<NotMateNotInCheck>>>;
 
 // 4. Union / never 境界および特殊ケース（両王手・双玉・後手攻め・王手なし）
 type DoubleCheckDefPos = CreatePosition<
@@ -125,12 +125,12 @@ type WhiteAtkPos = CreatePosition<
   { w: { G: 1 } },
   "w"
 >;
-type _WhiteAtk = ExpectTrue<
+type _WhiteAtk = Expect<IsTrue<
   { kind: "drop"; piece: "G"; to: "5h" } extends GenerateAttackMoves<WhiteAtkPos>
     ? true
     : false
->;
+>>;
 
 type _AtkNever = Expect<Equal<GenerateAttackMovesTuple<never>, never>>;
 type _DefNever = Expect<Equal<GenerateDefenseMovesTuple<never>, never>>;
-type _MateNever = ExpectFalse<IsCheckmate<never>>;
+type _MateNever = Expect<IsFalse<IsCheckmate<never>>>;

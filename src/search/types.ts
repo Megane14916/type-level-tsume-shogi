@@ -1,17 +1,20 @@
 import type { Hand } from "../position/hand";
 import type { Move } from "../position/position";
 import type { ValidationError } from "../position/validate";
+import type { SFENParseError } from "../notation/sfen";
+import type { USIMove } from "../notation/usi";
 import type { NodeBudget } from "./budget";
 
 /**
- * 探索結果の最終ステータス（docs/plan.md Section 4.4）。
+ * 探索結果の最終ステータス（docs/plan.md Section 4.4 ＋ 内部エラー伝播用 `internal-error`）。
  */
 export type SearchStatus =
   | "solved"
   | "no-mate"
   | "depth-limit"
   | "node-limit"
-  | "invalid-position";
+  | "invalid-position"
+  | "internal-error";
 
 /**
  * 詰将棋探索ルールモード。
@@ -37,8 +40,16 @@ export type SearchOptions = {
 export type UnknownReason = "depth-limit" | "node-limit";
 
 /**
- * 内部 AND/OR 探索の 3 状態結果（MATE / NO_MATE / UNKNOWN）。
- * UNKNOWN を false / no-mate と混同しない。
+ * 探索エンジン内部の不整合を表すエラー理由。
+ * `no-mate`・`depth-limit`・`node-limit` とは厳密に区別する。
+ */
+export type InternalErrorReason =
+  | "move-application-failed"
+  | "unexpected-search-state";
+
+/**
+ * 内部 AND/OR 探索の 4 状態結果（MATE / NO_MATE / UNKNOWN / INTERNAL_ERROR）。
+ * UNKNOWN や INTERNAL_ERROR を false / no-mate / node-limit と混同しない。
  */
 export type MateSearchOutcome = {
   kind: "mate";
@@ -59,10 +70,17 @@ export type UnknownSearchOutcome = {
   remainingBudget: NodeBudget;
 };
 
+export type InternalErrorOutcome = {
+  kind: "internal-error";
+  reason: InternalErrorReason;
+  remainingBudget: NodeBudget;
+};
+
 export type SearchOutcome =
   | MateSearchOutcome
   | NoMateSearchOutcome
-  | UnknownSearchOutcome;
+  | UnknownSearchOutcome
+  | InternalErrorOutcome;
 
 /**
  * 最短詰みとなる各初手の解答情報（余詰・複数解答用）。
@@ -87,6 +105,8 @@ export type DefenseVariation = {
 
 /**
  * 公開ソルバー（構造化 Move 版）の解答結果。
+ * - `hasMultipleShortestFirstMoves`: 最短詰み手数となる初手が複数存在するかどうか。
+ * - `hasMultipleSolutions`: `hasMultipleShortestFirstMoves` の互換エイリアス（途中手の別解・非限定手・より長い別解の有無までは保証しない）。
  */
 export type SolvePositionResult =
   | {
@@ -96,6 +116,7 @@ export type SolvePositionResult =
       firstMoves: readonly Move[];
       remainingAttackerHand: Hand;
       hasExtraPieces: boolean;
+      hasMultipleShortestFirstMoves: boolean;
       hasMultipleSolutions: boolean;
       solutions?: readonly SolutionEntry[];
       variations?: readonly DefenseVariation[];
@@ -112,4 +133,65 @@ export type SolvePositionResult =
   | {
       status: "invalid-position";
       reason: ValidationError;
+    }
+  | {
+      status: "internal-error";
+      reason: InternalErrorReason;
+    };
+
+/**
+ * USI 形式による各初手の解答情報（公開 `Solve` API 用）。
+ */
+export type USISolutionEntry = {
+  firstMove: USIMove;
+  mateIn: number;
+  line: readonly USIMove[];
+  remainingAttackerHand: Hand;
+  hasExtraPieces: boolean;
+};
+
+/**
+ * USI 形式による代表初手に対する玉方応手ごとの変化手順（公開 `Solve` API 用）。
+ */
+export type USIDefenseVariation = {
+  reply: USIMove;
+  mateIn: number;
+  line: readonly USIMove[];
+  remainingAttackerHand: Hand;
+};
+
+/**
+ * 公開 `Solve` API（SFEN / Position 入力・USI 出力）の解答結果。
+ * - `hasMultipleShortestFirstMoves`: 最短詰み手数となる初手が複数存在するかどうか。
+ * - `hasMultipleSolutions`: `hasMultipleShortestFirstMoves` の互換エイリアス（途中手の別解・非限定手・より長い別解の有無までは保証しない）。
+ */
+export type SolveResult =
+  | {
+      status: "solved";
+      mateIn: number;
+      solution: readonly USIMove[];
+      firstMoves: readonly USIMove[];
+      remainingAttackerHand: Hand;
+      hasExtraPieces: boolean;
+      hasMultipleShortestFirstMoves: boolean;
+      hasMultipleSolutions: boolean;
+      solutions?: readonly USISolutionEntry[];
+      variations?: readonly USIDefenseVariation[];
+    }
+  | {
+      status: "no-mate";
+    }
+  | {
+      status: "depth-limit";
+    }
+  | {
+      status: "node-limit";
+    }
+  | {
+      status: "invalid-position";
+      reason: SFENParseError;
+    }
+  | {
+      status: "internal-error";
+      reason: InternalErrorReason;
     };

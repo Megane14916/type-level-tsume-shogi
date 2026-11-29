@@ -1,7 +1,7 @@
 import type { EmptyHand, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
 import type { SolvePosition } from "../../src/search/solve";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 // 1. 玉方残り駒補完 (fillDefenderHand: true) 付き探索
 type Mate1Basic = CreatePosition<
@@ -90,12 +90,12 @@ type MultiMate1Pos = CreatePosition<
   "b"
 >;
 type AnsMultiVar = SolvePosition<MultiMate1Pos, { variations: true }>;
-type _MultiHasMulti = ExpectTrue<
+type _MultiHasMulti = Expect<IsTrue<
   AnsMultiVar extends { hasMultipleSolutions: infer M } ? M : never
->;
-type _MultiHasExtra = ExpectTrue<
+>>;
+type _MultiHasExtra = Expect<IsTrue<
   AnsMultiVar extends { hasExtraPieces: infer E } ? E : never
->;
+>>;
 type _MultiSolutionsLen = Expect<
   Equal<
     AnsMultiVar extends { solutions: infer S extends readonly unknown[] }
@@ -132,12 +132,12 @@ type _Var5Count = Expect<
     2
   >
 >;
-type _Var5NoExtra = ExpectFalse<
+type _Var5NoExtra = Expect<IsFalse<
   Ans5Var extends { hasExtraPieces: infer E } ? E : never
->;
-type _Var5Unique = ExpectFalse<
+>>;
+type _Var5Unique = Expect<IsFalse<
   Ans5Var extends { hasMultipleSolutions: infer M } ? M : never
->;
+>>;
 type _Var5RemainingEmpty = Expect<
   Equal<
     Ans5Var extends { remainingAttackerHand: infer H } ? H : never,
@@ -153,9 +153,9 @@ type ExtraPieceMate = CreatePosition<
 >;
 type AnsExtra = SolvePosition<ExtraPieceMate>;
 type _ExtraSolved = Expect<Equal<AnsExtra["status"], "solved">>;
-type _ExtraFlag = ExpectTrue<
+type _ExtraFlag = Expect<IsTrue<
   AnsExtra extends { hasExtraPieces: infer E } ? E : never
->;
+>>;
 type _ExtraHand = Expect<
   Equal<
     AnsExtra extends { remainingAttackerHand: infer H } ? H : never,

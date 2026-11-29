@@ -1,3 +1,4 @@
+import type { EmptyHand, EmptyHands, NormalizeHand } from "../../src/position/hand";
 import type {
   ComputeRemainingHand,
   CountBaseKindOnBoard,
@@ -6,9 +7,8 @@ import type {
   FillDefenderHand,
   IsInventoryWithinLimits,
 } from "../../src/position/inventory";
-import type { EmptyHands, NormalizeHand } from "../../src/position/hand";
 import type { CreatePosition } from "../../src/position/position";
-import type { Equal, Expect, ExpectFalse, ExpectTrue } from "../helpers";
+import type { Equal, Expect, IsFalse, IsTrue } from "../helpers";
 
 type SamplePos = CreatePosition<
   {
@@ -53,16 +53,16 @@ type _PInv = Expect<
 >;
 
 // IsInventoryWithinLimits
-type _Lim1 = ExpectTrue<IsInventoryWithinLimits<SamplePos>>;
+type _Lim1 = Expect<IsTrue<IsInventoryWithinLimits<SamplePos>>>;
 
 type TooManyRooks = CreatePosition<
   { "5a": "wK"; "1a": "bR"; "2a": "w+R" },
   { b: { R: 1 } }
 >;
-type _Lim2 = ExpectFalse<IsInventoryWithinLimits<TooManyRooks>>;
+type _Lim2 = Expect<IsFalse<IsInventoryWithinLimits<TooManyRooks>>>;
 
 type TooManySameKings = CreatePosition<{ "5a": "wK"; "4a": "wK" }>;
-type _Lim3 = ExpectFalse<IsInventoryWithinLimits<TooManySameKings>>;
+type _Lim3 = Expect<IsFalse<IsInventoryWithinLimits<TooManySameKings>>>;
 
 // ComputeRemainingHand / FillDefenderHand
 type TsumeStart = CreatePosition<
@@ -105,7 +105,7 @@ type _FilledBlackDef = Expect<
     { P: 18; L: 4; N: 4; S: 4; G: 3; B: 1; R: 2 }
   >
 >;
-type _InvalidHandLim = ExpectFalse<
+type _InvalidHandLim = Expect<IsFalse<
   IsInventoryWithinLimits<{
     board: { "5a": "wK" };
     hands: {
@@ -114,7 +114,7 @@ type _InvalidHandLim = ExpectFalse<
     };
     turn: "b";
   }>
->;
+>>;
 
 // P1-2: Union boards / hands / positions rejected in inventory calculations
 type UnionInvBoard =
@@ -128,10 +128,10 @@ type UnionInvPos =
 type _CntUnion1 = Expect<Equal<CountBaseKindOnBoard<UnionInvBoard, "P">, never>>;
 type _CntUnion2 = Expect<Equal<CountBoardInventory<SubInvBoard>, never>>;
 type _CntUnion3 = Expect<Equal<CountPositionInventory<UnionInvPos>, never>>;
-type _LimUnion1 = ExpectFalse<
+type _LimUnion1 = Expect<IsFalse<
   IsInventoryWithinLimits<{ board: UnionInvBoard; hands: EmptyHands; turn: "b" }>
->;
-type _LimUnion2 = ExpectFalse<IsInventoryWithinLimits<UnionInvPos>>;
+>>;
+type _LimUnion2 = Expect<IsFalse<IsInventoryWithinLimits<UnionInvPos>>>;
 type _RemUnion1 = Expect<
   Equal<ComputeRemainingHand<UnionInvBoard, EmptyHands["b"]>, never>
 >;
@@ -164,6 +164,69 @@ type _FillUnionTurn = Expect<
       hands: EmptyHands;
       turn: "b" | "w";
     }>,
+    never
+  >
+>;
+
+// ============================================================
+// P2-4: FillDefenderHand による不正持ち駒の上書き防止・冪等性・後手攻め
+// ============================================================
+type _Fill_DefOverflowHuge = Expect<
+  Equal<
+    FillDefenderHand<CreatePosition<{ "5a": "wK" }, { w: { P: 100000 } }>>,
+    never
+  >
+>;
+type _Fill_DefOverflowBoundary = Expect<
+  Equal<
+    FillDefenderHand<CreatePosition<{ "5a": "wK" }, { w: { P: 19 } }>>,
+    never
+  >
+>;
+type _Fill_DefOverflowGold = Expect<
+  Equal<
+    FillDefenderHand<CreatePosition<{ "5a": "wK" }, { w: { G: 5 } }>>,
+    never
+  >
+>;
+type _Fill_AtkOverflow = Expect<
+  Equal<
+    FillDefenderHand<CreatePosition<{ "5a": "wK" }, { b: { P: 19 } }>>,
+    never
+  >
+>;
+type _Fill_TotalOverflow = Expect<
+  Equal<
+    FillDefenderHand<
+      CreatePosition<{ "5a": "wK" }, { b: { P: 10 }; w: { P: 10 } }>
+    >,
+    never
+  >
+>;
+type _Fill_Idempotent = Expect<
+  Equal<FillDefenderHand<FilledTsume>, FilledTsume>
+>;
+type WhiteAtkStart = CreatePosition<
+  { "5i": "bK"; "4g": "wB" },
+  { w: { G: 1 } },
+  "w"
+>;
+type WhiteAtkFilled = FillDefenderHand<WhiteAtkStart, "b">;
+type _Fill_WhiteAtk_Ok = Expect<
+  Equal<
+    WhiteAtkFilled["hands"]["b"],
+    { P: 18; L: 4; N: 4; S: 4; G: 3; B: 1; R: 2 }
+  >
+>;
+type _Fill_WhiteAtk_Idempotent = Expect<
+  Equal<FillDefenderHand<WhiteAtkFilled, "b">, WhiteAtkFilled>
+>;
+type _Fill_WhiteAtk_BadDefHand = Expect<
+  Equal<
+    FillDefenderHand<
+      CreatePosition<{ "5i": "bK" }, { b: { P: 100000 } }, "w">,
+      "b"
+    >,
     never
   >
 >;
