@@ -8,6 +8,7 @@ import type {
   FindKingUnchecked,
   IsInCheckUnchecked,
 } from "../rules/check";
+import type { CanLegalDrop } from "../rules/drop";
 import type { PromotionOptions } from "../rules/promotion";
 import type { GenerateDefenseMovesTupleUnchecked } from "./defense-moves";
 
@@ -84,7 +85,7 @@ type TryCaptureInterpositionPromos<
           ? HasNoNonDropDefenses<CapBoard, Defender> extends true
             ? (SquaresBetween<DefKingSq, TargetSq> extends infer Closer extends readonly Square[]
                 ? [Closer] extends [never]
-                  ? true
+                  ? false
                   : Closer extends readonly []
                     ? true
                     : HasAttackerKing extends true
@@ -250,9 +251,9 @@ export type IsUselessDropInterpositionUnchecked<
   : false;
 
 /**
- * 玉方の合法応手 `M` が証明可能な無駄合（docs/tsume-rules.md Section 4.2）であるかを判定する。
- * 前提: `M` は玉方の合法応手（持ち駒所持・二歩・行き所のない駒・打ち歩詰めは合法手生成側で検証済み）であること。
- * 移動合や不正・Union 入力・空きマス以外に対しては安全側（`false`）を返す。
+ * 玉方の応手 `M` が証明可能な無駄合（docs/tsume-rules.md Section 4.2）であるかを判定する公開 API。
+ * 公開境界で `CanLegalDrop` により玉方の合法な打ち合であることを検証した上で判定する。
+ * 移動合・違法な打ち合・不正／Union 入力に対しては安全側（`false`）を返す。
  */
 export type IsUselessDropInterposition<P extends Position, M extends Move> = [
   P,
@@ -266,21 +267,33 @@ export type IsUselessDropInterposition<P extends Position, M extends Move> = [
         ? false
         : [P["board"]] extends [never]
           ? false
-          : [P["turn"]] extends [never]
+          : [P["hands"]] extends [never]
             ? false
-            : IsUnion<P["board"]> extends true
+            : [P["turn"]] extends [never]
               ? false
-              : IsUnion<P["turn"]> extends true
+              : IsUnion<P["board"]> extends true
                 ? false
-                : [M] extends [DropMove]
-                  ? M["to"] extends keyof P["board"]
-                    ? [P["board"][M["to"]]] extends [never]
-                      ? false
-                      : [P["board"][M["to"]]] extends [undefined]
-                        ? IsUselessDropInterpositionUnchecked<P, M>
-                        : false
-                    : IsUselessDropInterpositionUnchecked<P, M>
-                  : false;
+                : IsUnion<P["hands"]> extends true
+                  ? false
+                  : IsUnion<P["turn"]> extends true
+                    ? false
+                    : [M] extends [DropMove]
+                      ? [M["piece"]] extends [never]
+                        ? false
+                        : [M["to"]] extends [never]
+                          ? false
+                          : IsUnion<M["piece"]> extends true
+                            ? false
+                            : IsUnion<M["to"]> extends true
+                              ? false
+                              : CanLegalDrop<
+                                    P,
+                                    M["piece"],
+                                    M["to"]
+                                  > extends true
+                                ? IsUselessDropInterpositionUnchecked<P, M>
+                                : false
+                      : false;
 
 /**
  * 玉方の合法応手タプルから、証明可能な無駄合（打ち合）を除外する（内部用）。

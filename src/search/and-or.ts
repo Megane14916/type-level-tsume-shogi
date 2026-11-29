@@ -1,7 +1,7 @@
 import type { Dec, Gt, Inc, IsPositive, Lt, Sub } from "../core/arithmetic";
 import type { Hand, TotalHandCount } from "../position/hand";
 import type { Opponent } from "../position/piece";
-import type { Move, Position } from "../position/position";
+import type { BoardMove, Move, Position } from "../position/position";
 import type { ApplyMoveUnchecked } from "../rules/apply";
 import type { IsInCheckUnchecked } from "../rules/check";
 import type {
@@ -84,6 +84,29 @@ type GenerateDefenseMovesForRules<
   : readonly [];
 
 /**
+ * 深さ 0（葉ノード）での玉方終端判定専用ヘルパー。
+ * - 合法応手が空なら `true`（詰み）。
+ * - 盤上応手（`BoardMove` は先頭に生成され無駄合除外の対象外）が 1 つでも存在すれば、
+ *   無駄合判定や応手整列を行わずに即座に `false`（詰みではない → `depth-limit`）を返す。
+ */
+type HasNoEffectiveDefenseAtLeaf<
+  Pos extends Position,
+  Rules extends SearchRulesMode,
+> = GenerateDefenseMovesTupleUnchecked<Pos> extends infer Raw extends readonly Move[]
+  ? Raw extends readonly []
+    ? true
+    : [Rules] extends ["tsume"]
+      ? Raw extends readonly [infer First extends Move, ...readonly Move[]]
+        ? [First] extends [BoardMove]
+          ? false
+          : FilterUselessInterpositionsUnchecked<Pos, Raw> extends readonly []
+            ? true
+            : false
+        : false
+      : false
+  : false;
+
+/**
  * 攻め方（OR ノード）の子手ループ。
  * - 長さ 1 の詰みを見つけた場合のみ無損失早期終了する。
  * - 長さ L (> 1) の詰み発見時は上限を `Sub<L, 2>` に狭めて残り兄弟手を検証し、最短手数を保証する。
@@ -103,16 +126,12 @@ type AttackLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? AttackLoop<
-          Pos,
-          RemainingPly,
-          Budget,
-          Rules,
-          History,
-          Rest,
-          BestMate,
-          UnknownAcc
-        >
+      ? // 候補手の適用失敗を黙って無視せず、RootAttackLoop と揃えて即座に未確定中断する
+        {
+          kind: "unknown";
+          reason: "node-limit";
+          remainingBudget: ZeroBudget;
+        }
       : DefendNode<
             NextPos,
             Dec<RemainingPly>,
@@ -245,16 +264,8 @@ type DefendLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? DefendLoop<
-          Pos,
-          RemainingPly,
-          Budget,
-          Rules,
-          History,
-          Rest,
-          WorstMate,
-          UnknownAcc
-        >
+      ? // 玉方の合法応手の適用に失敗した場合、その応手を無視して詰みと誤判定することを絶対に防ぐ
+        { kind: "no-mate"; remainingBudget: Budget }
       : AttackNode<
             NextPos,
             Dec<RemainingPly>,
@@ -317,8 +328,10 @@ type DefendLoop<
 
 /**
  * 玉方（AND ノード）の評価。
- * 終端（詰み）判定を深さ上限判定より先に行い、深さ 0 ちょうどでの詰みを正確に検出する。
- * `Rules = "tsume"` のときは証明可能な無駄合を除外し、`Rules = "all-defenses"` では全合法応手を探索する。
+ * - 王手がかかっていない場合は予算消費せず即 `no-mate`。
+ * - 合法応手生成・無駄合判定の前に `IsBudgetExhausted` を確認し、予算枯渇時は不要な計算を行わず即 `node-limit` を返す。
+ * - 予算消費後は終端（詰み）判定を深さ上限判定より先に行い、深さ 0 ちょうどでの詰みを正確に検出する。
+ * - `RemainingPly = 0` の葉ノードでは、盤上応手が先頭にあれば無駄合判定・整列を省いて `depth-limit` を返す。
  */
 export type DefendNode<
   Pos extends Position,
@@ -328,34 +341,42 @@ export type DefendNode<
   History extends PositionHistory = readonly [],
 > = IsInCheckUnchecked<Pos["board"], Pos["turn"]> extends false
   ? { kind: "no-mate"; remainingBudget: Budget }
-  : OrderDefenseMoves<
-      Pos,
-      GenerateDefenseMovesForRules<Pos, Rules>
-    > extends infer Replies extends readonly Move[]
-    ? Replies extends readonly []
-      ? {
-          kind: "mate";
-          length: 0;
-          line: readonly [];
-          remainingBudget: Budget;
-          remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
-        }
-      : [RemainingPly] extends [0]
-        ? {
-            kind: "unknown";
-            reason: "depth-limit";
-            remainingBudget: Budget;
-          }
-        : IsBudgetExhausted<Budget> extends true
+  : IsBudgetExhausted<Budget> extends true
+    ? {
+        kind: "unknown";
+        reason: "node-limit";
+        remainingBudget: ZeroBudget;
+      }
+    : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
+      ? [RemainingPly] extends [0]
+        ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends true
           ? {
-              kind: "unknown";
-              reason: "node-limit";
-              remainingBudget: ZeroBudget;
+              kind: "mate";
+              length: 0;
+              line: readonly [];
+              remainingBudget: NextBudget;
+              remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
             }
-          : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
-            ? DefendLoop<Pos, RemainingPly, NextBudget, Rules, History, Replies>
-            : never
-    : never;
+          : {
+              kind: "unknown";
+              reason: "depth-limit";
+              remainingBudget: NextBudget;
+            }
+        : OrderDefenseMoves<
+              Pos,
+              GenerateDefenseMovesForRules<Pos, Rules>
+            > extends infer Replies extends readonly Move[]
+          ? Replies extends readonly []
+            ? {
+                kind: "mate";
+                length: 0;
+                line: readonly [];
+                remainingBudget: NextBudget;
+                remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+              }
+            : DefendLoop<Pos, RemainingPly, NextBudget, Rules, History, Replies>
+          : never
+      : never;
 
 type RootDefendOutcome =
   | (MateSearchOutcome & { variations: readonly DefenseVariation[] })
@@ -383,18 +404,8 @@ type RootDefendLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? RootDefendLoop<
-          Pos,
-          FirstMove,
-          RemainingPly,
-          Budget,
-          Rules,
-          History,
-          Rest,
-          WorstMate,
-          Variations,
-          UnknownAcc
-        >
+      ? // 玉方の合法応手の適用に失敗した場合、その応手を無視して詰みと誤判定することを絶対に防ぐ
+        { kind: "no-mate"; remainingBudget: Budget }
       : AttackNode<
             NextPos,
             Dec<RemainingPly>,
@@ -491,33 +502,42 @@ type RootDefendNode<
     : never
   : IsInCheckUnchecked<Pos["board"], Pos["turn"]> extends false
     ? { kind: "no-mate"; remainingBudget: Budget }
-    : OrderDefenseMoves<
-        Pos,
-        GenerateDefenseMovesForRules<Pos, Rules>
-      > extends infer Replies extends readonly Move[]
-      ? Replies extends readonly []
-        ? {
-            kind: "mate";
-            length: 0;
-            line: readonly [];
-            variations: readonly [];
-            remainingBudget: Budget;
-            remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
-          }
-        : [RemainingPly] extends [0]
-          ? {
-              kind: "unknown";
-              reason: "depth-limit";
-              remainingBudget: Budget;
-            }
-          : IsBudgetExhausted<Budget> extends true
+    : IsBudgetExhausted<Budget> extends true
+      ? {
+          kind: "unknown";
+          reason: "node-limit";
+          remainingBudget: ZeroBudget;
+        }
+      : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
+        ? [RemainingPly] extends [0]
+          ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends true
             ? {
-                kind: "unknown";
-                reason: "node-limit";
-                remainingBudget: ZeroBudget;
+                kind: "mate";
+                length: 0;
+                line: readonly [];
+                variations: readonly [];
+                remainingBudget: NextBudget;
+                remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
               }
-            : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
-              ? RootDefendLoop<
+            : {
+                kind: "unknown";
+                reason: "depth-limit";
+                remainingBudget: NextBudget;
+              }
+          : OrderDefenseMoves<
+                Pos,
+                GenerateDefenseMovesForRules<Pos, Rules>
+              > extends infer Replies extends readonly Move[]
+            ? Replies extends readonly []
+              ? {
+                  kind: "mate";
+                  length: 0;
+                  line: readonly [];
+                  variations: readonly [];
+                  remainingBudget: NextBudget;
+                  remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+                }
+              : RootDefendLoop<
                   Pos,
                   FirstMove,
                   RemainingPly,
@@ -526,8 +546,8 @@ type RootDefendNode<
                   History,
                   Replies
                 >
-              : never
-      : never;
+            : never
+        : never;
 
 type BuildSolutionEntry<
   FirstMove extends Move,
@@ -563,20 +583,12 @@ type RootAttackLoop<
 ]
   ? ApplyMoveUnchecked<Pos, M> extends infer NextPos extends Position
     ? [NextPos] extends [never]
-      ? RootAttackLoop<
-          Pos,
-          RemainingPly,
-          Budget,
-          Rules,
-          IncludeVariations,
-          History,
-          Rest,
-          BestMate,
-          BestVariations,
-          FirstMoves,
-          Solutions,
-          UnknownAcc
-        >
+      ? // ルート候補手の適用失敗を黙って no-mate 側へ無視せず、未確定として安全側に倒す
+        {
+          kind: "unknown";
+          reason: "node-limit";
+          remainingBudget: ZeroBudget;
+        }
       : RootDefendNode<
             NextPos,
             M,

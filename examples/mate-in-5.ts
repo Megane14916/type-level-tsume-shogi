@@ -15,5 +15,10 @@ export type MateIn = Answer["mateIn"];
 export type Solution = Answer["solution"];
 export type Variations = Answer["variations"];
 
-export type InitialBoard = Render<Problem>;
-export type FinalBoard = RenderAfterMoves<Problem, Solution>;
+// 探索と同一局面（玉方残り駒補完あり）での初期盤面・最終盤面
+export type InitialBoard = Render<Problem, { fillDefenderHand: true }>;
+export type FinalBoard = RenderAfterMoves<
+  Problem,
+  Solution,
+  { fillDefenderHand: true }
+>;

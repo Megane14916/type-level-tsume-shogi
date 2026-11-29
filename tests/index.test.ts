@@ -23,6 +23,7 @@ import type {
   IsPerpetualCheckRepetition,
   IsUselessDropInterposition,
   IsValidPosition,
+  IsValidPositionResolveOptions,
   MovePiece,
   MovesToUSI,
   MoveToUSI,
@@ -35,6 +36,7 @@ import type {
   RemovePieceFromHand,
   Render,
   RenderAfterMoves,
+  ResolvePosition,
   Solve,
   SolvePosition,
   StepSquare,
@@ -128,6 +130,15 @@ type _PubFilterUseless = Expect<
 // Phase 5 public barrel export smoke tests
 type _PubSFEN = Expect<
   Equal<ParseSFEN<"4k4/9/5B3/9/9/9/9/9/9 b G 1">, Initial>
+>;
+type _PubResolveOpt = ExpectTrue<
+  IsValidPositionResolveOptions<{ fillDefenderHand: true; mode: "tsume" }>
+>;
+type _PubResolvePos = Expect<
+  Equal<
+    ResolvePosition<"4k4/9/5B3/9/9/9/9/9/9 b G 1", { fillDefenderHand: true }>,
+    ParseTsumeSFEN<"4k4/9/5B3/9/9/9/9/9/9 b G 1">
+  >
 >;
 type _PubTsumeSFEN = Expect<
   Equal<

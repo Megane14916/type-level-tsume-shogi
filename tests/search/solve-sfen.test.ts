@@ -16,6 +16,7 @@ type _Solve_Mate1 = Expect<
       firstMoves: ["G*5b"];
       remainingAttackerHand: EmptyHand;
       hasExtraPieces: false;
+      hasMultipleShortestFirstMoves: false;
       hasMultipleSolutions: false;
     }
   >
@@ -34,6 +35,7 @@ type _Solve_Mate3 = Expect<
       firstMoves: ["S*2d"];
       remainingAttackerHand: EmptyHand;
       hasExtraPieces: false;
+      hasMultipleShortestFirstMoves: false;
       hasMultipleSolutions: false;
     }
   >
@@ -95,6 +97,7 @@ type _Solve_NoFill_Mate1 = Expect<
       firstMoves: ["4e5e"];
       remainingAttackerHand: EmptyHand;
       hasExtraPieces: false;
+      hasMultipleShortestFirstMoves: false;
       hasMultipleSolutions: false;
     }
   >
@@ -252,6 +255,7 @@ type _Solve_WhiteAttackSFEN = Expect<
       firstMoves: ["G*5h"];
       remainingAttackerHand: EmptyHand;
       hasExtraPieces: false;
+      hasMultipleShortestFirstMoves: false;
       hasMultipleSolutions: false;
     }
   >

@@ -1,5 +1,6 @@
-import type { TupleOf } from "./tuple";
 import type { IsUnion } from "./types";
+
+type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
 /**
  * 将棋の駒数（最大40）および通常の探索深さをカバーする高速インクリメント対応表。
@@ -96,6 +97,196 @@ type DecTable = {
 };
 
 /**
+ * 1桁の大小比較 O(1) 対応表（A < B なら -1、A = B なら 0、A > B なら 1）。
+ */
+type CompareDigitMap = {
+  "0": { "0": 0; "1": -1; "2": -1; "3": -1; "4": -1; "5": -1; "6": -1; "7": -1; "8": -1; "9": -1 };
+  "1": { "0": 1; "1": 0; "2": -1; "3": -1; "4": -1; "5": -1; "6": -1; "7": -1; "8": -1; "9": -1 };
+  "2": { "0": 1; "1": 1; "2": 0; "3": -1; "4": -1; "5": -1; "6": -1; "7": -1; "8": -1; "9": -1 };
+  "3": { "0": 1; "1": 1; "2": 1; "3": 0; "4": -1; "5": -1; "6": -1; "7": -1; "8": -1; "9": -1 };
+  "4": { "0": 1; "1": 1; "2": 1; "3": 1; "4": 0; "5": -1; "6": -1; "7": -1; "8": -1; "9": -1 };
+  "5": { "0": 1; "1": 1; "2": 1; "3": 1; "4": 1; "5": 0; "6": -1; "7": -1; "8": -1; "9": -1 };
+  "6": { "0": 1; "1": 1; "2": 1; "3": 1; "4": 1; "5": 1; "6": 0; "7": -1; "8": -1; "9": -1 };
+  "7": { "0": 1; "1": 1; "2": 1; "3": 1; "4": 1; "5": 1; "6": 1; "7": 0; "8": -1; "9": -1 };
+  "8": { "0": 1; "1": 1; "2": 1; "3": 1; "4": 1; "5": 1; "6": 1; "7": 1; "8": 0; "9": -1 };
+  "9": { "0": 1; "1": 1; "2": 1; "3": 1; "4": 1; "5": 1; "6": 1; "7": 1; "8": 1; "9": 0 };
+};
+
+type IncDigitMap = {
+  "0": "1";
+  "1": "2";
+  "2": "3";
+  "3": "4";
+  "4": "5";
+  "5": "6";
+  "6": "7";
+  "7": "8";
+  "8": "9";
+};
+
+type DecDigitMap = {
+  "1": "0";
+  "2": "1";
+  "3": "2";
+  "4": "3";
+  "5": "4";
+  "6": "5";
+  "7": "6";
+  "8": "7";
+  "9": "8";
+};
+
+/**
+ * 1桁加算（キャリーあり／なし）O(1) 対応表: [結果桁, 次のキャリー]。
+ */
+type AddDigitNoCarry = {
+  "0": { "0": readonly ["0", 0]; "1": readonly ["1", 0]; "2": readonly ["2", 0]; "3": readonly ["3", 0]; "4": readonly ["4", 0]; "5": readonly ["5", 0]; "6": readonly ["6", 0]; "7": readonly ["7", 0]; "8": readonly ["8", 0]; "9": readonly ["9", 0] };
+  "1": { "0": readonly ["1", 0]; "1": readonly ["2", 0]; "2": readonly ["3", 0]; "3": readonly ["4", 0]; "4": readonly ["5", 0]; "5": readonly ["6", 0]; "6": readonly ["7", 0]; "7": readonly ["8", 0]; "8": readonly ["9", 0]; "9": readonly ["0", 1] };
+  "2": { "0": readonly ["2", 0]; "1": readonly ["3", 0]; "2": readonly ["4", 0]; "3": readonly ["5", 0]; "4": readonly ["6", 0]; "5": readonly ["7", 0]; "6": readonly ["8", 0]; "7": readonly ["9", 0]; "8": readonly ["0", 1]; "9": readonly ["1", 1] };
+  "3": { "0": readonly ["3", 0]; "1": readonly ["4", 0]; "2": readonly ["5", 0]; "3": readonly ["6", 0]; "4": readonly ["7", 0]; "5": readonly ["8", 0]; "6": readonly ["9", 0]; "7": readonly ["0", 1]; "8": readonly ["1", 1]; "9": readonly ["2", 1] };
+  "4": { "0": readonly ["4", 0]; "1": readonly ["5", 0]; "2": readonly ["6", 0]; "3": readonly ["7", 0]; "4": readonly ["8", 0]; "5": readonly ["9", 0]; "6": readonly ["0", 1]; "7": readonly ["1", 1]; "8": readonly ["2", 1]; "9": readonly ["3", 1] };
+  "5": { "0": readonly ["5", 0]; "1": readonly ["6", 0]; "2": readonly ["7", 0]; "3": readonly ["8", 0]; "4": readonly ["9", 0]; "5": readonly ["0", 1]; "6": readonly ["1", 1]; "7": readonly ["2", 1]; "8": readonly ["3", 1]; "9": readonly ["4", 1] };
+  "6": { "0": readonly ["6", 0]; "1": readonly ["7", 0]; "2": readonly ["8", 0]; "3": readonly ["9", 0]; "4": readonly ["0", 1]; "5": readonly ["1", 1]; "6": readonly ["2", 1]; "7": readonly ["3", 1]; "8": readonly ["4", 1]; "9": readonly ["5", 1] };
+  "7": { "0": readonly ["7", 0]; "1": readonly ["8", 0]; "2": readonly ["9", 0]; "3": readonly ["0", 1]; "4": readonly ["1", 1]; "5": readonly ["2", 1]; "6": readonly ["3", 1]; "7": readonly ["4", 1]; "8": readonly ["5", 1]; "9": readonly ["6", 1] };
+  "8": { "0": readonly ["8", 0]; "1": readonly ["9", 0]; "2": readonly ["0", 1]; "3": readonly ["1", 1]; "4": readonly ["2", 1]; "5": readonly ["3", 1]; "6": readonly ["4", 1]; "7": readonly ["5", 1]; "8": readonly ["6", 1]; "9": readonly ["7", 1] };
+  "9": { "0": readonly ["9", 0]; "1": readonly ["0", 1]; "2": readonly ["1", 1]; "3": readonly ["2", 1]; "4": readonly ["3", 1]; "5": readonly ["4", 1]; "6": readonly ["5", 1]; "7": readonly ["6", 1]; "8": readonly ["7", 1]; "9": readonly ["8", 1] };
+};
+
+type AddDigitWithCarry = {
+  "0": { "0": readonly ["1", 0]; "1": readonly ["2", 0]; "2": readonly ["3", 0]; "3": readonly ["4", 0]; "4": readonly ["5", 0]; "5": readonly ["6", 0]; "6": readonly ["7", 0]; "7": readonly ["8", 0]; "8": readonly ["9", 0]; "9": readonly ["0", 1] };
+  "1": { "0": readonly ["2", 0]; "1": readonly ["3", 0]; "2": readonly ["4", 0]; "3": readonly ["5", 0]; "4": readonly ["6", 0]; "5": readonly ["7", 0]; "6": readonly ["8", 0]; "7": readonly ["9", 0]; "8": readonly ["0", 1]; "9": readonly ["1", 1] };
+  "2": { "0": readonly ["3", 0]; "1": readonly ["4", 0]; "2": readonly ["5", 0]; "3": readonly ["6", 0]; "4": readonly ["7", 0]; "5": readonly ["8", 0]; "6": readonly ["9", 0]; "7": readonly ["0", 1]; "8": readonly ["1", 1]; "9": readonly ["2", 1] };
+  "3": { "0": readonly ["4", 0]; "1": readonly ["5", 0]; "2": readonly ["6", 0]; "3": readonly ["7", 0]; "4": readonly ["8", 0]; "5": readonly ["9", 0]; "6": readonly ["0", 1]; "7": readonly ["1", 1]; "8": readonly ["2", 1]; "9": readonly ["3", 1] };
+  "4": { "0": readonly ["5", 0]; "1": readonly ["6", 0]; "2": readonly ["7", 0]; "3": readonly ["8", 0]; "4": readonly ["9", 0]; "5": readonly ["0", 1]; "6": readonly ["1", 1]; "7": readonly ["2", 1]; "8": readonly ["3", 1]; "9": readonly ["4", 1] };
+  "5": { "0": readonly ["6", 0]; "1": readonly ["7", 0]; "2": readonly ["8", 0]; "3": readonly ["9", 0]; "4": readonly ["0", 1]; "5": readonly ["1", 1]; "6": readonly ["2", 1]; "7": readonly ["3", 1]; "8": readonly ["4", 1]; "9": readonly ["5", 1] };
+  "6": { "0": readonly ["7", 0]; "1": readonly ["8", 0]; "2": readonly ["9", 0]; "3": readonly ["0", 1]; "4": readonly ["1", 1]; "5": readonly ["2", 1]; "6": readonly ["3", 1]; "7": readonly ["4", 1]; "8": readonly ["5", 1]; "9": readonly ["6", 1] };
+  "7": { "0": readonly ["8", 0]; "1": readonly ["9", 0]; "2": readonly ["0", 1]; "3": readonly ["1", 1]; "4": readonly ["2", 1]; "5": readonly ["3", 1]; "6": readonly ["4", 1]; "7": readonly ["5", 1]; "8": readonly ["6", 1]; "9": readonly ["7", 1] };
+  "8": { "0": readonly ["9", 0]; "1": readonly ["0", 1]; "2": readonly ["1", 1]; "3": readonly ["2", 1]; "4": readonly ["3", 1]; "5": readonly ["4", 1]; "6": readonly ["5", 1]; "7": readonly ["6", 1]; "8": readonly ["7", 1]; "9": readonly ["8", 1] };
+  "9": { "0": readonly ["0", 1]; "1": readonly ["1", 1]; "2": readonly ["2", 1]; "3": readonly ["3", 1]; "4": readonly ["4", 1]; "5": readonly ["5", 1]; "6": readonly ["6", 1]; "7": readonly ["7", 1]; "8": readonly ["8", 1]; "9": readonly ["9", 1] };
+};
+
+/**
+ * 1桁減算（ボローあり／なし）O(1) 対応表: [結果桁, 次のボロー]。
+ */
+type SubDigitNoBorrow = {
+  "0": { "0": readonly ["0", 0]; "1": readonly ["9", 1]; "2": readonly ["8", 1]; "3": readonly ["7", 1]; "4": readonly ["6", 1]; "5": readonly ["5", 1]; "6": readonly ["4", 1]; "7": readonly ["3", 1]; "8": readonly ["2", 1]; "9": readonly ["1", 1] };
+  "1": { "0": readonly ["1", 0]; "1": readonly ["0", 0]; "2": readonly ["9", 1]; "3": readonly ["8", 1]; "4": readonly ["7", 1]; "5": readonly ["6", 1]; "6": readonly ["5", 1]; "7": readonly ["4", 1]; "8": readonly ["3", 1]; "9": readonly ["2", 1] };
+  "2": { "0": readonly ["2", 0]; "1": readonly ["1", 0]; "2": readonly ["0", 0]; "3": readonly ["9", 1]; "4": readonly ["8", 1]; "5": readonly ["7", 1]; "6": readonly ["6", 1]; "7": readonly ["5", 1]; "8": readonly ["4", 1]; "9": readonly ["3", 1] };
+  "3": { "0": readonly ["3", 0]; "1": readonly ["2", 0]; "2": readonly ["1", 0]; "3": readonly ["0", 0]; "4": readonly ["9", 1]; "5": readonly ["8", 1]; "6": readonly ["7", 1]; "7": readonly ["6", 1]; "8": readonly ["5", 1]; "9": readonly ["4", 1] };
+  "4": { "0": readonly ["4", 0]; "1": readonly ["3", 0]; "2": readonly ["2", 0]; "3": readonly ["1", 0]; "4": readonly ["0", 0]; "5": readonly ["9", 1]; "6": readonly ["8", 1]; "7": readonly ["7", 1]; "8": readonly ["6", 1]; "9": readonly ["5", 1] };
+  "5": { "0": readonly ["5", 0]; "1": readonly ["4", 0]; "2": readonly ["3", 0]; "3": readonly ["2", 0]; "4": readonly ["1", 0]; "5": readonly ["0", 0]; "6": readonly ["9", 1]; "7": readonly ["8", 1]; "8": readonly ["7", 1]; "9": readonly ["6", 1] };
+  "6": { "0": readonly ["6", 0]; "1": readonly ["5", 0]; "2": readonly ["4", 0]; "3": readonly ["3", 0]; "4": readonly ["2", 0]; "5": readonly ["1", 0]; "6": readonly ["0", 0]; "7": readonly ["9", 1]; "8": readonly ["8", 1]; "9": readonly ["7", 1] };
+  "7": { "0": readonly ["7", 0]; "1": readonly ["6", 0]; "2": readonly ["5", 0]; "3": readonly ["4", 0]; "4": readonly ["3", 0]; "5": readonly ["2", 0]; "6": readonly ["1", 0]; "7": readonly ["0", 0]; "8": readonly ["9", 1]; "9": readonly ["8", 1] };
+  "8": { "0": readonly ["8", 0]; "1": readonly ["7", 0]; "2": readonly ["6", 0]; "3": readonly ["5", 0]; "4": readonly ["4", 0]; "5": readonly ["3", 0]; "6": readonly ["2", 0]; "7": readonly ["1", 0]; "8": readonly ["0", 0]; "9": readonly ["9", 1] };
+  "9": { "0": readonly ["9", 0]; "1": readonly ["8", 0]; "2": readonly ["7", 0]; "3": readonly ["6", 0]; "4": readonly ["5", 0]; "5": readonly ["4", 0]; "6": readonly ["3", 0]; "7": readonly ["2", 0]; "8": readonly ["1", 0]; "9": readonly ["0", 0] };
+};
+
+type SubDigitWithBorrow = {
+  "0": { "0": readonly ["9", 1]; "1": readonly ["8", 1]; "2": readonly ["7", 1]; "3": readonly ["6", 1]; "4": readonly ["5", 1]; "5": readonly ["4", 1]; "6": readonly ["3", 1]; "7": readonly ["2", 1]; "8": readonly ["1", 1]; "9": readonly ["0", 1] };
+  "1": { "0": readonly ["0", 0]; "1": readonly ["9", 1]; "2": readonly ["8", 1]; "3": readonly ["7", 1]; "4": readonly ["6", 1]; "5": readonly ["5", 1]; "6": readonly ["4", 1]; "7": readonly ["3", 1]; "8": readonly ["2", 1]; "9": readonly ["1", 1] };
+  "2": { "0": readonly ["1", 0]; "1": readonly ["0", 0]; "2": readonly ["9", 1]; "3": readonly ["8", 1]; "4": readonly ["7", 1]; "5": readonly ["6", 1]; "6": readonly ["5", 1]; "7": readonly ["4", 1]; "8": readonly ["3", 1]; "9": readonly ["2", 1] };
+  "3": { "0": readonly ["2", 0]; "1": readonly ["1", 0]; "2": readonly ["0", 0]; "3": readonly ["9", 1]; "4": readonly ["8", 1]; "5": readonly ["7", 1]; "6": readonly ["6", 1]; "7": readonly ["5", 1]; "8": readonly ["4", 1]; "9": readonly ["3", 1] };
+  "4": { "0": readonly ["3", 0]; "1": readonly ["2", 0]; "2": readonly ["1", 0]; "3": readonly ["0", 0]; "4": readonly ["9", 1]; "5": readonly ["8", 1]; "6": readonly ["7", 1]; "7": readonly ["6", 1]; "8": readonly ["5", 1]; "9": readonly ["4", 1] };
+  "5": { "0": readonly ["4", 0]; "1": readonly ["3", 0]; "2": readonly ["2", 0]; "3": readonly ["1", 0]; "4": readonly ["0", 0]; "5": readonly ["9", 1]; "6": readonly ["8", 1]; "7": readonly ["7", 1]; "8": readonly ["6", 1]; "9": readonly ["5", 1] };
+  "6": { "0": readonly ["5", 0]; "1": readonly ["4", 0]; "2": readonly ["3", 0]; "3": readonly ["2", 0]; "4": readonly ["1", 0]; "5": readonly ["0", 0]; "6": readonly ["9", 1]; "7": readonly ["8", 1]; "8": readonly ["7", 1]; "9": readonly ["6", 1] };
+  "7": { "0": readonly ["6", 0]; "1": readonly ["5", 0]; "2": readonly ["4", 0]; "3": readonly ["3", 0]; "4": readonly ["2", 0]; "5": readonly ["1", 0]; "6": readonly ["0", 0]; "7": readonly ["9", 1]; "8": readonly ["8", 1]; "9": readonly ["7", 1] };
+  "8": { "0": readonly ["7", 0]; "1": readonly ["6", 0]; "2": readonly ["5", 0]; "3": readonly ["4", 0]; "4": readonly ["3", 0]; "5": readonly ["2", 0]; "6": readonly ["1", 0]; "7": readonly ["0", 0]; "8": readonly ["9", 1]; "9": readonly ["8", 1] };
+  "9": { "0": readonly ["8", 0]; "1": readonly ["7", 0]; "2": readonly ["6", 0]; "3": readonly ["5", 0]; "4": readonly ["4", 0]; "5": readonly ["3", 0]; "6": readonly ["2", 0]; "7": readonly ["1", 0]; "8": readonly ["0", 0]; "9": readonly ["9", 1] };
+};
+
+type ReverseStr<
+  S extends string,
+  Acc extends string = "",
+> = S extends `${infer First}${infer Rest}`
+  ? ReverseStr<Rest, `${First}${Acc}`>
+  : Acc;
+
+type TrimLeadingZerosStr<S extends string> = S extends `0${infer Rest}`
+  ? Rest extends ""
+    ? "0"
+    : TrimLeadingZerosStr<Rest>
+  : S;
+
+type ParseDecimalInt<S extends string> =
+  TrimLeadingZerosStr<S> extends `${infer N extends number}` ? N : never;
+
+type CompareDecimalStrings<
+  A extends string,
+  B extends string,
+  Diff extends -1 | 0 | 1 = 0,
+> = A extends `${infer DA extends Digit}${infer RA}`
+  ? B extends `${infer DB extends Digit}${infer RB}`
+    ? CompareDecimalStrings<
+        RA,
+        RB,
+        Diff extends 0 ? CompareDigitMap[DA][DB] : Diff
+      >
+    : 1
+  : B extends `${Digit}${string}`
+    ? -1
+    : Diff;
+
+type IncRevStr<S extends string, Acc extends string = ""> =
+  S extends `${infer D extends Digit}${infer Rest}`
+    ? D extends keyof IncDigitMap
+      ? `${ReverseStr<Rest>}${IncDigitMap[D]}${Acc}`
+      : IncRevStr<Rest, `0${Acc}`>
+    : `1${Acc}`;
+
+type DecRevStr<S extends string, Acc extends string = ""> =
+  S extends `${infer D extends Digit}${infer Rest}`
+    ? D extends keyof DecDigitMap
+      ? `${ReverseStr<Rest>}${DecDigitMap[D]}${Acc}`
+      : DecRevStr<Rest, `9${Acc}`>
+    : Acc;
+
+type AddRevStr<
+  A extends string,
+  B extends string,
+  Carry extends 0 | 1 = 0,
+  Acc extends string = "",
+> = A extends `${infer DA extends Digit}${infer RA}`
+  ? B extends `${infer DB extends Digit}${infer RB}`
+    ? (Carry extends 0
+        ? AddDigitNoCarry[DA][DB]
+        : AddDigitWithCarry[DA][DB]) extends readonly [
+          infer SumD extends Digit,
+          infer NextC extends 0 | 1,
+        ]
+      ? AddRevStr<RA, RB, NextC, `${SumD}${Acc}`>
+      : never
+    : Carry extends 0
+      ? `${ReverseStr<A>}${Acc}`
+      : `${IncRevStr<A>}${Acc}`
+  : B extends `${Digit}${string}`
+    ? Carry extends 0
+      ? `${ReverseStr<B>}${Acc}`
+      : `${IncRevStr<B>}${Acc}`
+    : Carry extends 1
+      ? `1${Acc}`
+      : Acc;
+
+type SubRevStr<
+  A extends string,
+  B extends string,
+  Borrow extends 0 | 1 = 0,
+  Acc extends string = "",
+> = A extends `${infer DA extends Digit}${infer RA}`
+  ? B extends `${infer DB extends Digit}${infer RB}`
+    ? (Borrow extends 0
+        ? SubDigitNoBorrow[DA][DB]
+        : SubDigitWithBorrow[DA][DB]) extends readonly [
+          infer DiffD extends Digit,
+          infer NextB extends 0 | 1,
+        ]
+      ? SubRevStr<RA, RB, NextB, `${DiffD}${Acc}`>
+      : never
+    : Borrow extends 0
+      ? `${ReverseStr<A>}${Acc}`
+      : `${DecRevStr<A>}${Acc}`
+  : Acc;
+
+/**
  * 具体的な単一の非負整数リテラル型であるかを判定する。
  * Union・負数・小数・指数表記・広い number・never は false。
  */
@@ -132,31 +323,27 @@ export type IsPositive<N extends number> = IsNonNegativeInteger<N> extends true
   : false;
 
 /**
- * 非負整数を 1 増やす。
+ * 非負整数を 1 増やす（0〜40 は O(1) テーブル、それ以上は 10進桁演算で TS2589 を回避）。
  */
 export type Inc<N extends number> = IsNonNegativeInteger<N> extends true
   ? N extends keyof IncTable
     ? IncTable[N]
-    : [...TupleOf<N>, unknown]["length"] extends infer R extends number
-      ? R
-      : never
+    : ParseDecimalInt<IncRevStr<ReverseStr<`${N}`>>>
   : never;
 
 /**
- * 正の整数を 1 減らす。0 の場合は never。
+ * 正の整数を 1 減らす。0 の場合は never（1〜41 は O(1) テーブル、それ以上は 10進桁演算）。
  */
 export type Dec<N extends number> = IsNonNegativeInteger<N> extends true
   ? [N] extends [0]
     ? never
     : N extends keyof DecTable
       ? DecTable[N]
-      : TupleOf<N> extends readonly [unknown, ...infer Rest]
-        ? Rest["length"]
-        : never
+      : ParseDecimalInt<DecRevStr<ReverseStr<`${N}`>>>
   : never;
 
 /**
- * 非負整数の加算。
+ * 非負整数の加算（O(桁数) 10進桁演算により巨大な非負整数でもタプル生成を伴わず安全に計算）。
  */
 export type Add<A extends number, B extends number> =
   IsNonNegativeInteger<A> extends true
@@ -169,14 +356,12 @@ export type Add<A extends number, B extends number> =
             ? Inc<A>
             : [A] extends [1]
               ? Inc<B>
-              : [...TupleOf<A>, ...TupleOf<B>]["length"] extends infer R extends number
-                ? R
-                : never
+              : ParseDecimalInt<AddRevStr<ReverseStr<`${A}`>, ReverseStr<`${B}`>>>
       : never
     : never;
 
 /**
- * 非負整数の減算。A < B の場合は never。
+ * 非負整数の減算。A < B の場合は never（O(桁数) 10進桁演算により巨大数値でも安全）。
  */
 export type Sub<A extends number, B extends number> =
   IsNonNegativeInteger<A> extends true
@@ -189,14 +374,17 @@ export type Sub<A extends number, B extends number> =
             ? [B] extends [A]
               ? 0
               : never
-            : TupleOf<A> extends [...TupleOf<B>, ...infer Rest]
-              ? Rest["length"]
-              : never
+            : CompareDecimalStrings<`${A}`, `${B}`> extends -1
+              ? never
+              : ParseDecimalInt<
+                  SubRevStr<ReverseStr<`${A}`>, ReverseStr<`${B}`>>
+                >
       : never
     : never;
 
 /**
- * 非負整数の大小比較。A < B なら -1、A = B なら 0、A > B なら 1。
+ * 非負整数の大小比較（O(桁数) 10進文字列比較）。A < B なら -1、A = B なら 0、A > B なら 1。
+ * 巨大な非負整数でもタプルを生成せず TS2589 を回避する。
  */
 export type Compare<A extends number, B extends number> =
   IsNonNegativeInteger<A> extends true
@@ -209,9 +397,7 @@ export type Compare<A extends number, B extends number> =
           ? -1
           : [B] extends [0]
             ? 1
-            : [Sub<A, B>] extends [never]
-              ? -1
-              : 1
+            : CompareDecimalStrings<`${A}`, `${B}`>
       : never
     : never;
 
@@ -290,22 +476,28 @@ export type Max<A extends number, B extends number> =
 type SumImpl<
   T extends readonly number[],
   Acc extends number = 0,
-> = T extends readonly [
-  infer H extends number,
-  ...infer Rest extends readonly number[],
-]
-  ? Add<Acc, H> extends infer Next extends number
-    ? [Next] extends [never]
-      ? never
-      : SumImpl<Rest, Next>
-    : never
-  : Acc;
+> = T extends readonly []
+  ? Acc
+  : T extends readonly [
+        infer H extends number,
+        ...infer Rest extends readonly number[],
+      ]
+    ? Add<Acc, H> extends infer Next extends number
+      ? [Next] extends [never]
+        ? never
+        : SumImpl<Rest, Next>
+      : never
+    : never;
 
 /**
  * 非負整数タプルの総和を計算する（末尾再帰）。可変長配列や不正な要素を含む場合は never。
  */
 export type Sum<T extends readonly number[]> = [T] extends [never]
   ? never
-  : number extends T["length"]
+  : IsUnion<T> extends true
     ? never
-    : SumImpl<T>;
+    : number extends T["length"]
+      ? never
+      : IsUnion<T["length"]> extends true
+        ? never
+        : SumImpl<T>;

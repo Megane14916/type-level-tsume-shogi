@@ -1,10 +1,9 @@
 import type { Rank } from "../core/coordinate";
-import type { IsUnion } from "../core/types";
 import type { Board } from "../position/board";
 import type { Hand } from "../position/hand";
 import type { HandKind, Piece, Side } from "../position/piece";
-import type { Move, NormalizePosition, Position } from "../position/position";
-import type { ParseSFENResult } from "./sfen";
+import type { Move, Position } from "../position/position";
+import type { PositionResolveOptions, ResolvePositionOutcome } from "./sfen";
 import type { ApplyMoves } from "./usi";
 
 type RankLabelMap = {
@@ -183,53 +182,33 @@ type RenderPositionCore<P extends Position> = FormatPositionString<
 
 /**
  * 局面（`Position`）または SFEN 文字列を、改行を含む文字列リテラル型として盤面表示する。
- * 不正な入力や Union・`never` の場合は `never`。
+ * - デフォルト（`Options = {}`）では通常の将棋局面としてそのまま表示する（玉方残り駒の補完は行わない）。
+ * - `{ fillDefenderHand: true }` を指定すると、`Solve` と同じ共通パイプラインで玉方残り駒を補完した局面を表示する。
+ * - 不正な入力・不正オプション・Union・`never` の場合は `never`。
  */
-export type Render<Input extends Position | string> = [Input] extends [never]
-  ? never
-  : IsUnion<Input> extends true
-    ? never
-    : [Input] extends [string]
-      ? ParseSFENResult<Input> extends {
-          ok: true;
-          position: infer Pos extends Position;
-        }
-        ? RenderPositionCore<Pos>
-        : never
-      : [Input] extends [Position]
-        ? NormalizePosition<Input> extends infer Norm extends Position
-          ? [Norm] extends [never]
-            ? never
-            : RenderPositionCore<Norm>
-          : never
-        : never;
+export type Render<
+  Input extends Position | string,
+  Options extends PositionResolveOptions = {},
+> = ResolvePositionOutcome<Input, Options> extends {
+  ok: true;
+  position: infer Pos extends Position;
+}
+  ? RenderPositionCore<Pos>
+  : never;
 
 /**
- * 局面（`Position` または SFEN 文字列）に指定手順（構造化 `Move` または USI 文字列）を適用した
- * 途中／最終局面を文字列リテラル型として表示する。
+ * 局面（`Position` または SFEN 文字列）に指定手順（構造化 `Move` または USI 文字列）を
+ * 合法性検証付き（`ApplyMoves`）で適用した途中／最終局面を文字列リテラル型として表示する。
+ * - `{ fillDefenderHand: true }` を指定すると、`Solve`（SFEN デフォルト）と同一の玉方残り駒補完済み局面上で
+ *   玉方の合駒を含む解答手順をそのまま再生・表示できる。
+ * - 反則手を含む手順・不正入力・不正オプションの場合は `never`。
  */
 export type RenderAfterMoves<
   Input extends Position | string,
   Moves extends readonly (Move | string)[],
-> = [Input] extends [never]
-  ? never
-  : IsUnion<Input> extends true
+  Options extends PositionResolveOptions = {},
+> = ApplyMoves<Input, Moves, Options> extends infer EndPos extends Position
+  ? [EndPos] extends [never]
     ? never
-    : ([Input] extends [string]
-        ? ParseSFENResult<Input> extends {
-            ok: true;
-            position: infer Pos extends Position;
-          }
-          ? Pos
-          : never
-        : [Input] extends [Position]
-          ? Input
-          : never) extends infer StartPos extends Position
-      ? [StartPos] extends [never]
-        ? never
-        : ApplyMoves<StartPos, Moves> extends infer EndPos extends Position
-          ? [EndPos] extends [never]
-            ? never
-            : RenderPositionCore<EndPos>
-          : never
-      : never;
+    : RenderPositionCore<EndPos>
+  : never;

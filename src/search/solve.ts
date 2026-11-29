@@ -1,13 +1,14 @@
 import type { IsNonNegativeInteger } from "../core/arithmetic";
 import type { All } from "../core/boolean";
 import type { IsUnion } from "../core/types";
-import type { ParseSFENResult, SFENParseError } from "../notation/sfen";
+import type {
+  ResolvePositionOutcomeInternal,
+  SFENParseError,
+} from "../notation/sfen";
 import type { MovesToUSI, MoveToUSI, USIMove } from "../notation/usi";
 import type { Hand } from "../position/hand";
-import type { FillDefenderHand } from "../position/inventory";
 import type { Opponent } from "../position/piece";
-import type { IsValidTurn, Move, Position } from "../position/position";
-import type { ValidatePosition } from "../position/validate";
+import type { Move, Position } from "../position/position";
 import type { IsInCheckUnchecked } from "../rules/check";
 import type { CreateBudget, NodeBudget } from "./budget";
 import type { IterativeDeepening } from "./iterative-deepening";
@@ -149,46 +150,44 @@ type RunSearchOnValidated<
       : { status: "invalid-position"; reason: "invalid-position" }
     : { status: "invalid-position"; reason: "invalid-position" };
 
-type SolvePositionCore<
-  P extends Position,
+/**
+ * 共通局面解決パイプライン（`ResolvePositionOutcome`）を経由して探索を実行する中核ヘルパー。
+ * SFEN 構文解析・局面妥当性検証・玉方残り駒補完のロジックを `ResolvePosition` / `Render` / `ApplyMoves` と完全共有する。
+ */
+type SolveResolvedInputCore<
+  Input extends string | Position,
   Options extends SearchOptions,
   DefaultFill extends boolean,
-> = ValidatePosition<
-  P,
+> = ResolvePositionOutcomeInternal<
+  Input,
   {
+    fillDefenderHand: ResolveBoolUnchecked<
+      Options,
+      "fillDefenderHand",
+      DefaultFill
+    >;
     mode: "tsume";
-    defender: IsValidTurn<P["turn"]> extends true ? Opponent<P["turn"]> : "w";
-  }
-> extends infer Val
-  ? Val extends { valid: false; reason: infer Reason }
+  },
+  DefaultFill,
+  "tsume"
+> extends infer Resolved
+  ? Resolved extends {
+      ok: false;
+      status: "invalid-position";
+      reason: infer Reason extends SFENParseError;
+    }
     ? { status: "invalid-position"; reason: Reason }
-    : Val extends { valid: true; position: infer ValidPos extends Position }
-      ? ResolveBoolUnchecked<
-          Options,
-          "fillDefenderHand",
-          DefaultFill
-        > extends true
-        ? FillDefenderHand<
-            ValidPos,
-            Opponent<ValidPos["turn"]>
-          > extends infer Filled extends Position
-          ? [Filled] extends [never]
-            ? {
-                status: "invalid-position";
-                reason: "piece-limit-exceeded";
-              }
-            : RunSearchOnValidated<Filled, Options>
-          : { status: "invalid-position"; reason: "piece-limit-exceeded" }
-        : RunSearchOnValidated<ValidPos, Options>
+    : Resolved extends { ok: true; position: infer ReadyPos extends Position }
+      ? RunSearchOnValidated<ReadyPos, Options>
       : { status: "invalid-position"; reason: "invalid-position" }
   : { status: "invalid-position"; reason: "invalid-position" };
 
 /**
  * 構造化された `Position` を入力として汎用詰将棋探索を実行する。
- * - `ValidatePosition` で構造・基本ルールを検証（不正時は `invalid-position`）
- * - `fillDefenderHand: true` の場合、盤上と攻め方持ち駒の残り駒を玉方持ち駒に補完
+ * - 共通パイプラインにより構造・基本ルールを検証（不正時は `invalid-position`）
+ * - `fillDefenderHand: true` の場合、盤上と攻め方持ち駒の残り駒を玉方持ち駒に補完（デフォルト `false`）
  * - 初期局面で既に玉方が王手を受けている違法局面も `invalid-position` として拒否
- * - 連続王手の千日手・無駄合（`rules: "tsume"` / `"all-defenses"`）・駒余り・余詰・変化手順に対応
+ * - 連続王手の千日手・無駄合（`rules: "tsume"` / `"all-defenses"`）・駒余り・最短複数初手・変化手順に対応
  */
 export type SolvePosition<
   P extends Position,
@@ -198,7 +197,7 @@ export type SolvePosition<
   : IsUnion<P> extends true
     ? { status: "invalid-position"; reason: "invalid-position" }
     : IsValidSearchOptions<Options> extends true
-      ? SolvePositionCore<P, Options, false>
+      ? SolveResolvedInputCore<P, Options, false>
       : { status: "invalid-position"; reason: "invalid-position" };
 
 type ConvertSolutionEntriesToUSI<
@@ -267,6 +266,7 @@ type FormatSolveResultToUSI<Res> = Res extends {
   firstMoves: infer First extends readonly Move[];
   remainingAttackerHand: infer RemHand extends Hand;
   hasExtraPieces: infer Extra extends boolean;
+  hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
   hasMultipleSolutions: infer Multi extends boolean;
   solutions: infer Sols extends readonly SolutionEntry[];
   variations: infer Vars extends readonly DefenseVariation[];
@@ -278,6 +278,7 @@ type FormatSolveResultToUSI<Res> = Res extends {
       firstMoves: MovesToUSI<First>;
       remainingAttackerHand: RemHand;
       hasExtraPieces: Extra;
+      hasMultipleShortestFirstMoves: MultiFirst;
       hasMultipleSolutions: Multi;
       solutions: ConvertSolutionEntriesToUSI<Sols>;
       variations: ConvertVariationsToUSI<Vars>;
@@ -289,6 +290,7 @@ type FormatSolveResultToUSI<Res> = Res extends {
         firstMoves: infer First extends readonly Move[];
         remainingAttackerHand: infer RemHand extends Hand;
         hasExtraPieces: infer Extra extends boolean;
+        hasMultipleShortestFirstMoves: infer MultiFirst extends boolean;
         hasMultipleSolutions: infer Multi extends boolean;
       }
     ? {
@@ -298,6 +300,7 @@ type FormatSolveResultToUSI<Res> = Res extends {
         firstMoves: MovesToUSI<First>;
         remainingAttackerHand: RemHand;
         hasExtraPieces: Extra;
+        hasMultipleShortestFirstMoves: MultiFirst;
         hasMultipleSolutions: Multi;
       }
     : Res;
@@ -309,6 +312,8 @@ type FormatSolveResultToUSI<Res> = Res extends {
  * - SFEN 文字列入力時はデフォルトで詰将棋仕様どおり残り駒を玉方持ち駒に補完する
  *   （`{ fillDefenderHand: false }` で SFEN 記載どおりの持ち駒に切替可能）。
  * - `Position` 入力時はデフォルトでは既存持ち駒をそのまま使用する（`{ fillDefenderHand: true }` で補完可）。
+ * - 同じ局面解釈で盤面表示・手順再生を行う場合は `Render<Input, { fillDefenderHand: ... }>`・
+ *   `RenderAfterMoves<Input, Moves, { fillDefenderHand: ... }>`・`ResolvePosition<Input, { fillDefenderHand: ... }>` を使用する。
  * - 不正な SFEN・不正局面・不正オプションに対しては `{ status: "invalid-position"; reason: ... }` を返す。
  */
 export type Solve<
@@ -320,18 +325,10 @@ export type Solve<
     ? { status: "invalid-position"; reason: "invalid-position" }
     : IsValidSearchOptions<Options> extends true
       ? [Input] extends [string]
-        ? ParseSFENResult<Input> extends infer Parsed
-          ? Parsed extends {
-              ok: false;
-              status: "invalid-position";
-              reason: infer Reason extends SFENParseError;
-            }
-            ? { status: "invalid-position"; reason: Reason }
-            : Parsed extends { ok: true; position: infer Pos extends Position }
-              ? FormatSolveResultToUSI<SolvePositionCore<Pos, Options, true>>
-              : { status: "invalid-position"; reason: "invalid-sfen-format" }
-          : { status: "invalid-position"; reason: "invalid-sfen-format" }
+        ? FormatSolveResultToUSI<SolveResolvedInputCore<Input, Options, true>>
         : [Input] extends [Position]
-          ? FormatSolveResultToUSI<SolvePositionCore<Input, Options, false>>
+          ? FormatSolveResultToUSI<
+              SolveResolvedInputCore<Input, Options, false>
+            >
           : { status: "invalid-position"; reason: "invalid-position" }
       : { status: "invalid-position"; reason: "invalid-position" };

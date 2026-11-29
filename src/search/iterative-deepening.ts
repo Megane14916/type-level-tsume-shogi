@@ -12,27 +12,35 @@ import type { SearchRulesMode } from "./types";
 type FormatSolvedResult<
   Res extends RootMateSearchOutcome,
   IncludeVariations extends boolean,
-> = [IncludeVariations] extends [true]
-  ? {
-      status: "solved";
-      mateIn: Res["length"];
-      solution: Res["line"];
-      firstMoves: Res["firstMoves"];
-      remainingAttackerHand: Res["remainingAttackerHand"];
-      hasExtraPieces: IsPositive<TotalHandCount<Res["remainingAttackerHand"]>>;
-      hasMultipleSolutions: Gte<Res["firstMoves"]["length"], 2>;
-      solutions: Res["solutions"];
-      variations: Res["variations"];
-    }
-  : {
-      status: "solved";
-      mateIn: Res["length"];
-      solution: Res["line"];
-      firstMoves: Res["firstMoves"];
-      remainingAttackerHand: Res["remainingAttackerHand"];
-      hasExtraPieces: IsPositive<TotalHandCount<Res["remainingAttackerHand"]>>;
-      hasMultipleSolutions: Gte<Res["firstMoves"]["length"], 2>;
-    };
+> = Gte<Res["firstMoves"]["length"], 2> extends infer MultiFirst extends boolean
+  ? [IncludeVariations] extends [true]
+    ? {
+        status: "solved";
+        mateIn: Res["length"];
+        solution: Res["line"];
+        firstMoves: Res["firstMoves"];
+        remainingAttackerHand: Res["remainingAttackerHand"];
+        hasExtraPieces: IsPositive<
+          TotalHandCount<Res["remainingAttackerHand"]>
+        >;
+        hasMultipleShortestFirstMoves: MultiFirst;
+        hasMultipleSolutions: MultiFirst;
+        solutions: Res["solutions"];
+        variations: Res["variations"];
+      }
+    : {
+        status: "solved";
+        mateIn: Res["length"];
+        solution: Res["line"];
+        firstMoves: Res["firstMoves"];
+        remainingAttackerHand: Res["remainingAttackerHand"];
+        hasExtraPieces: IsPositive<
+          TotalHandCount<Res["remainingAttackerHand"]>
+        >;
+        hasMultipleShortestFirstMoves: MultiFirst;
+        hasMultipleSolutions: MultiFirst;
+      }
+  : never;
 
 /**
  * 1, 3, 5, ... と奇数手数を段階的に深くしながら同一の AND/OR 探索エンジンで探索する反復深化探索。

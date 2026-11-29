@@ -1,11 +1,25 @@
+import type { All } from "../core/boolean";
 import type { File, Rank } from "../core/coordinate";
 import type { IsUnion } from "../core/types";
 import type { Board, EmptyBoard } from "../position/board";
 import type { AddToHand, EmptyHand, Hand } from "../position/hand";
-import type { FillDefenderHand } from "../position/inventory";
+import type {
+  FillDefenderHand,
+  IsInventoryWithinLimitsUnchecked,
+} from "../position/inventory";
 import type { HandKind, Opponent, Piece, Side } from "../position/piece";
-import type { Position } from "../position/position";
-import type { ValidatePosition, ValidationError } from "../position/validate";
+import type {
+  IsValidTurn,
+  NormalizePosition,
+  Position,
+} from "../position/position";
+import type {
+  HasDoublePawn,
+  HasImmobilePieces,
+  ValidatePosition,
+  ValidationError,
+  ValidationMode,
+} from "../position/validate";
 
 /**
  * SFEN 解析エラー理由。
@@ -485,28 +499,263 @@ export type ParseSFEN<S extends string> = ParseSFENResult<S> extends infer R
   : { status: "invalid-position"; reason: "invalid-sfen-format" };
 
 /**
- * SFEN 文字列を詰将棋用局面として解析・妥当性検証し、残り駒を玉方の持ち駒として補完する。
- * 不正な SFEN や盤面制約違反の場合は `{ status: "invalid-position"; reason: ... }` を返す。
+ * SFEN / `Position` の共通局面解決オプション。
+ * - `fillDefenderHand`: `true` のとき `ValidatePosition`（詰将棋／指定モード）後に玉方の残り駒を補完する。
+ * - `mode`: `"tsume"`（玉方玉1枚必須・攻め方玉0〜1枚）または `"standard"`（双方玉1枚必須）。
  */
-export type ParseTsumeSFEN<S extends string> = ParseSFENResult<S> extends infer R
-  ? R extends { ok: true; position: infer Pos extends Position }
+export type PositionResolveOptions = {
+  fillDefenderHand?: boolean;
+  mode?: ValidationMode;
+};
+
+type IsValidResolveFillSlot<Options extends PositionResolveOptions> =
+  "fillDefenderHand" extends keyof Options
+    ? [Options["fillDefenderHand"]] extends [never]
+      ? false
+      : [Options["fillDefenderHand"]] extends [undefined]
+        ? true
+        : [Options["fillDefenderHand"]] extends [boolean]
+          ? IsUnion<Options["fillDefenderHand"]> extends true
+            ? false
+            : true
+          : false
+    : true;
+
+type IsValidResolveModeSlot<Options extends PositionResolveOptions> =
+  "mode" extends keyof Options
+    ? [Options["mode"]] extends [never]
+      ? false
+      : [Options["mode"]] extends [undefined]
+        ? true
+        : [Options["mode"]] extends [ValidationMode]
+          ? IsUnion<Options["mode"]> extends true
+            ? false
+            : true
+          : false
+    : true;
+
+/**
+ * `PositionResolveOptions` の構造的妥当性を検証する。
+ */
+export type IsValidPositionResolveOptions<
+  Options extends PositionResolveOptions,
+> = [Options] extends [never]
+  ? false
+  : IsUnion<Options> extends true
+    ? false
+    : [Exclude<keyof Options, keyof PositionResolveOptions>] extends [never]
+      ? All<
+          [IsValidResolveFillSlot<Options>, IsValidResolveModeSlot<Options>]
+        >
+      : false;
+
+type ResolveFillOption<
+  Options extends PositionResolveOptions,
+  DefaultFill extends boolean,
+> = "fillDefenderHand" extends keyof Options
+  ? [Options["fillDefenderHand"]] extends [undefined]
+    ? DefaultFill
+    : Options["fillDefenderHand"] extends boolean
+      ? Options["fillDefenderHand"]
+      : DefaultFill
+  : DefaultFill;
+
+type DefaultResolveMode = ValidationMode | "playable" | "none";
+
+type ResolveModeOption<
+  Options extends PositionResolveOptions,
+  DefaultMode extends DefaultResolveMode,
+> = "mode" extends keyof Options
+  ? [Options["mode"]] extends [undefined]
+    ? DefaultMode
+    : Options["mode"] extends ValidationMode
+      ? Options["mode"]
+      : DefaultMode
+  : DefaultMode;
+
+type ValidatePlayablePosition<P extends Position> = NormalizePosition<
+  P
+> extends infer Norm extends Position
+  ? [Norm] extends [never]
+    ? { ok: false; status: "invalid-position"; reason: "invalid-position" }
+    : IsInventoryWithinLimitsUnchecked<Norm> extends true
+      ? HasImmobilePieces<Norm["board"]> extends false
+        ? HasDoublePawn<Norm["board"]> extends false
+          ? { ok: true; position: Norm }
+          : { ok: false; status: "invalid-position"; reason: "double-pawn" }
+        : { ok: false; status: "invalid-position"; reason: "immobile-piece" }
+      : {
+          ok: false;
+          status: "invalid-position";
+          reason: "piece-limit-exceeded";
+        }
+  : { ok: false; status: "invalid-position"; reason: "invalid-position" };
+
+type FinalizeResolvedPosition<
+  RawPos extends Position,
+  Fill extends boolean,
+  Mode extends DefaultResolveMode,
+> = [Fill] extends [true]
+  ? ValidatePosition<
+      RawPos,
+      {
+        mode: [Mode] extends ["standard"] ? "standard" : "tsume";
+        defender: IsValidTurn<RawPos["turn"]> extends true
+          ? Opponent<RawPos["turn"]>
+          : "w";
+      }
+    > extends infer Val
+    ? Val extends { valid: false; reason: infer Reason extends ValidationError }
+      ? { ok: false; status: "invalid-position"; reason: Reason }
+      : Val extends { valid: true; position: infer ValidPos extends Position }
+        ? FillDefenderHand<
+            ValidPos,
+            Opponent<ValidPos["turn"]>
+          > extends infer Filled extends Position
+          ? [Filled] extends [never]
+            ? {
+                ok: false;
+                status: "invalid-position";
+                reason: "piece-limit-exceeded";
+              }
+            : { ok: true; position: Filled }
+          : {
+              ok: false;
+              status: "invalid-position";
+              reason: "piece-limit-exceeded";
+            }
+        : { ok: false; status: "invalid-position"; reason: "invalid-position" }
+    : { ok: false; status: "invalid-position"; reason: "invalid-position" }
+  : [Mode] extends [ValidationMode]
     ? ValidatePosition<
-        Pos,
-        { mode: "tsume"; defender: Opponent<Pos["turn"]> }
+        RawPos,
+        {
+          mode: Mode;
+          defender: IsValidTurn<RawPos["turn"]> extends true
+            ? Opponent<RawPos["turn"]>
+            : "w";
+        }
       > extends infer Val
-      ? Val extends { valid: false; reason: infer Reason extends ValidationError }
-        ? { status: "invalid-position"; reason: Reason }
-        : Val extends { valid: true; position: infer ValidPos extends Position }
-          ? FillDefenderHand<
-              ValidPos,
-              Opponent<ValidPos["turn"]>
-            > extends infer Filled extends Position
-            ? [Filled] extends [never]
-              ? { status: "invalid-position"; reason: "piece-limit-exceeded" }
-              : Filled
-            : { status: "invalid-position"; reason: "piece-limit-exceeded" }
-          : { status: "invalid-position"; reason: "invalid-position" }
+      ? Val extends {
+          valid: false;
+          reason: infer Reason extends ValidationError;
+        }
+        ? { ok: false; status: "invalid-position"; reason: Reason }
+        : Val extends {
+              valid: true;
+              position: infer ValidPos extends Position;
+            }
+          ? { ok: true; position: ValidPos }
+          : {
+              ok: false;
+              status: "invalid-position";
+              reason: "invalid-position";
+            }
+      : { ok: false; status: "invalid-position"; reason: "invalid-position" }
+    : [Mode] extends ["playable"]
+      ? ValidatePlayablePosition<RawPos>
+      : NormalizePosition<RawPos> extends infer Norm extends Position
+        ? [Norm] extends [never]
+          ? {
+              ok: false;
+              status: "invalid-position";
+              reason: "invalid-position";
+            }
+          : { ok: true; position: Norm }
+        : { ok: false; status: "invalid-position"; reason: "invalid-position" };
+
+/**
+ * 内部利用専用の局面解決パイプライン（デフォルト補完・検証モードを注入可能）。
+ * `src/index.ts` からは非公開とし、公開境界には 2 引数版の `ResolvePositionOutcome` / `ResolvePosition` を提供する。
+ */
+export type ResolvePositionOutcomeInternal<
+  Input extends string | Position,
+  Options extends PositionResolveOptions = {},
+  DefaultFill extends boolean = false,
+  DefaultMode extends DefaultResolveMode = "none",
+> = [Input] extends [never]
+  ? { ok: false; status: "invalid-position"; reason: "invalid-position" }
+  : IsUnion<Input> extends true
+    ? { ok: false; status: "invalid-position"; reason: "invalid-position" }
+    : IsValidPositionResolveOptions<Options> extends true
+      ? [Input] extends [string]
+        ? ParseSFENResult<Input> extends infer Parsed
+          ? Parsed extends {
+              ok: false;
+              status: "invalid-position";
+              reason: infer Reason extends SFENParseError;
+            }
+            ? { ok: false; status: "invalid-position"; reason: Reason }
+            : Parsed extends { ok: true; position: infer Pos extends Position }
+              ? FinalizeResolvedPosition<
+                  Pos,
+                  ResolveFillOption<Options, DefaultFill>,
+                  ResolveModeOption<Options, DefaultMode>
+                >
+              : {
+                  ok: false;
+                  status: "invalid-position";
+                  reason: "invalid-sfen-format";
+                }
+          : {
+              ok: false;
+              status: "invalid-position";
+              reason: "invalid-sfen-format";
+            }
+        : [Input] extends [Position]
+          ? FinalizeResolvedPosition<
+              Input,
+              ResolveFillOption<Options, DefaultFill>,
+              ResolveModeOption<Options, DefaultMode>
+            >
+          : {
+              ok: false;
+              status: "invalid-position";
+              reason: "invalid-position";
+            }
+      : { ok: false; status: "invalid-position"; reason: "invalid-position" };
+
+/**
+ * SFEN 文字列または `Position` を指定オプション（`fillDefenderHand` / `mode`）に従って解決し、
+ * 判別可能 Union（`{ ok: true; position }` / `{ ok: false; status: "invalid-position"; reason }`）を返す公開 API。
+ */
+export type ResolvePositionOutcome<
+  Input extends string | Position,
+  Options extends PositionResolveOptions = {},
+> = ResolvePositionOutcomeInternal<Input, Options, false, "none">;
+
+/**
+ * SFEN 文字列または `Position` を指定オプション（`fillDefenderHand` / `mode`）に従って
+ * 探索・盤面表示・手順適用で共通利用できる正規化済み `Position` へ変換する。
+ * 不正時は `{ status: "invalid-position"; reason: SFENParseError }` を返す。
+ */
+export type ResolvePosition<
+  Input extends string | Position,
+  Options extends PositionResolveOptions = {},
+> = ResolvePositionOutcome<Input, Options> extends infer R
+  ? R extends { ok: true; position: infer Pos extends Position }
+    ? Pos
+    : R extends {
+          ok: false;
+          status: "invalid-position";
+          reason: infer Reason extends SFENParseError;
+        }
+      ? { status: "invalid-position"; reason: Reason }
       : { status: "invalid-position"; reason: "invalid-position" }
+  : { status: "invalid-position"; reason: "invalid-position" };
+
+/**
+ * SFEN 文字列を詰将棋用局面として解析・妥当性検証し、残り駒を玉方の持ち駒として補完する。
+ * 共通の `ResolvePositionOutcomeInternal` を利用し、`Solve` と完全に同一の局面を生成する。
+ */
+export type ParseTsumeSFEN<S extends string> = ResolvePositionOutcomeInternal<
+  S,
+  { fillDefenderHand: true; mode: "tsume" },
+  true,
+  "tsume"
+> extends infer R
+  ? R extends { ok: true; position: infer Pos extends Position }
+    ? Pos
     : R extends {
           ok: false;
           status: "invalid-position";

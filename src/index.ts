@@ -147,10 +147,14 @@ export type {
 export type { IsValidSearchOptions, Solve, SolvePosition } from "./search/solve";
 
 export type {
+  IsValidPositionResolveOptions,
   ParseSFEN,
   ParseSFENOutcome,
   ParseSFENResult,
   ParseTsumeSFEN,
+  PositionResolveOptions,
+  ResolvePosition,
+  ResolvePositionOutcome,
   SFENParseError,
 } from "./notation/sfen";
 export type {

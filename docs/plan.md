@@ -108,14 +108,20 @@ type Answer = {
   mateIn: 1;
   solution: ["G*5b"];
   firstMoves: ["G*5b"];
+  remainingAttackerHand: EmptyHand;
+  hasExtraPieces: false;
+  hasMultipleShortestFirstMoves: false;
+  hasMultipleSolutions: false;
 };
 ```
 
 solutionには、攻め方が最短で詰ませ、玉方が最長となるように応じた場合の代表手順を格納する。
 
-firstMovesには、最短で詰ませることができる初手を格納する。
+firstMovesには、最短で詰ませることができる初手を格納する。`hasMultipleShortestFirstMoves`（互換エイリアス：`hasMultipleSolutions`）は最短詰み手数となる初手が複数存在するかを示し、途中手の別解や非限定手を含む作品完全性の保証とは明確に区別する。
 
-必要に応じて、複数の解答手順や変化手順も出力できるようにする。
+必要に応じて、`variations: true` により最短複数初手の解答一覧（`solutions`）や代表初手に対する変化手順（`variations`）も出力できるようにする。
+
+なお、`maxNodes` は AND/OR 探索で訪問する攻め方・玉方ノードの総数上限であり、TypeScript コンパイラの型インスタンス化回数そのものではない。詳細は `docs/tsume-rules.md` を参照。
 
 ### 4.4 探索結果の状態
 
@@ -388,6 +394,8 @@ type ExampleMoves =
 - 型の等価性判定
 
 座標計算については、汎用的なタプルによる計算だけでなく、有限の座標範囲を利用した対応表も検討する。
+
+数値演算（`Add`・`Sub`・`Compare`・`Inc`・`Dec` 等）は、小数値の高速対応表と 10 進文字列表現による桁演算（O(桁数)）を組み合わせ、巨大な非負整数（例：`maxDepth: 100000` や不正な持ち駒枚数 `100000`）に対してタプル生成による TS2589 を起こさない構造とする。
 
 探索中に頻繁に行われる処理では、汎用性よりも型展開の少なさを優先する。
 
@@ -729,7 +737,7 @@ type P = ParseSFEN<
 
 詰将棋として使用する場合は、残り駒を玉方の持ち駒として補完する。
 
-通常の将棋局面として解析する処理と、詰将棋用に正規化する処理は分離する。
+通常の将棋局面として解析する処理（`ParseSFEN` / `ParseSFENResult`）と、妥当性検証および詰将棋用の残り駒補完を行う共通解決処理（`ResolvePosition` / `ResolvePositionOutcome` / `ParseTsumeSFEN`）は分離しつつ単一パイプラインに集約し、`Solve`・`Render`・`ApplyMoves`・`RenderAfterMoves` の間で局面解釈（`fillDefenderHand` / `mode`）を完全に一致させる。
 
 ## 14. 盤面表示
 
@@ -737,6 +745,8 @@ type P = ParseSFEN<
 
 ```typescript
 type Display = Render<Problem>;
+// 詰将棋探索（Solve の SFEN デフォルト）と同一の玉方残り駒補完済み局面を表示する場合:
+type TsumeDisplay = Render<Problem, { fillDefenderHand: true }>;
 ```
 
 出力イメージ：
@@ -759,7 +769,7 @@ type Display = Render<Problem>;
 
 実際の出力は改行を含む文字列リテラル型とする。
 
-解答手順を適用した途中局面についても表示できるようにする。
+解答手順を適用した途中局面についても `ApplyMoves` / `RenderAfterMoves` で表示できるようにする。公開 API である `ApplyMoves` および `RenderAfterMoves` では、各指し手の将棋ルール上の合法性（`IsLegalMove`）を検証した上で適用し、反則手を含む手順は `never` を返す。また `{ fillDefenderHand: true }` を指定することで、`Solve` と同じ玉方残り駒補完済み局面上で玉方合駒を含む手順をそのまま再生・表示できる。
 
 ## 15. テスト設計
 

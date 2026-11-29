@@ -1,14 +1,13 @@
 import type { File, Rank, Square } from "../core/coordinate";
 import type { IsUnion } from "../core/types";
 import type { HandKind } from "../position/piece";
-import type {
-  BoardMove,
-  DropMove,
-  Move,
-  NormalizePosition,
-  Position,
-} from "../position/position";
+import type { BoardMove, DropMove, Move, Position } from "../position/position";
 import type { ApplyMoveUnchecked } from "../rules/apply";
+import type { IsLegalMove } from "../rules/legal";
+import type {
+  PositionResolveOptions,
+  ResolvePositionOutcomeInternal,
+} from "./sfen";
 
 /**
  * USI 形式の指し手文字列リテラル型（例: "7g7f", "2b3c+", "G*5b"）。
@@ -58,7 +57,7 @@ type IsValidSingleMove<M extends Move> = [M] extends [never]
 
 /**
  * 単一の構造化 `Move` を USI 形式の文字列リテラル型へ変換する。
- * `never`・Union・余剰キー・フィールドが Union/`never` の場合は `never`。
+ * `never`・Union・余剰キー・フィールドが Union/`never`・同一マス移動の場合は `never`。
  */
 export type MoveToUSI<M extends Move> = IsValidSingleMove<M> extends true
   ? [M] extends [BoardMove]
@@ -156,22 +155,31 @@ type ApplyMovesImpl<
     ? ResolveMoveInput<M> extends infer Resolved extends Move
       ? [Resolved] extends [never]
         ? never
-        : ApplyMoveUnchecked<P, Resolved> extends infer NextPos extends Position
-          ? [NextPos] extends [never]
-            ? never
-            : ApplyMovesImpl<NextPos, Rest>
+        : IsLegalMove<P, Resolved> extends true
+          ? ApplyMoveUnchecked<P, Resolved> extends infer NextPos extends Position
+            ? [NextPos] extends [never]
+              ? never
+              : ApplyMovesImpl<NextPos, Rest>
+            : never
           : never
       : never
     : never;
 
 /**
- * 構造化 `Move` または USI 文字列のタプルを先頭から順に適用した途中／最終局面を返す。
- * 入口で `NormalizePosition` により開始局面を構造検証し、各手は `ApplyMove` 相当の駒操作で適用する。
- * 不正な開始局面・不正な指し手・適用不能な手順・Union・オプショナル要素付きタプル・非タプル配列の場合は `never`。
+ * `Position` または SFEN 文字列に対し、構造化 `Move` または USI 文字列のタプルを
+ * 各手の将棋ルール上の合法性（`IsLegalMove`）を検証しながら先頭から順に適用した途中／最終局面を返す。
+ *
+ * - 開始局面は共通パイプライン `ResolvePositionOutcome` で解決・検証される（デフォルトは片玉・双玉・通常将棋いずれも許容しつつ基本盤面制約を検証）。
+ * - `Options` に `{ fillDefenderHand: true }` を指定すると、`Solve` と同一の玉方残り駒補完済み局面から手順を再生する。
+ * - `Options` に `{ mode: "tsume" | "standard" }` を指定すると、指定モードの玉数制約も含めて開始局面を検証する。
+ * - 通常の将棋における合法性（駒の動き・飛び駒経路・成り／強制成り・二歩・打ち歩詰め・行き所のない駒・自玉王手放置等）を検証し、
+ *   詰将棋の連続王手制約とは区別する。
+ * - 開始局面不正・反則手・不正形式・Union・オプショナル要素付きタプル・非タプル配列の場合は `never`。
  */
 export type ApplyMoves<
-  P extends Position,
+  Input extends Position | string,
   Moves extends readonly (Move | string)[],
+  Options extends PositionResolveOptions = {},
 > = [Moves] extends [never]
   ? never
   : IsUnion<Moves> extends true
@@ -180,8 +188,14 @@ export type ApplyMoves<
       ? never
       : IsUnion<Moves["length"]> extends true
         ? never
-        : NormalizePosition<P> extends infer NormP extends Position
-          ? [NormP] extends [never]
-            ? never
-            : ApplyMovesImpl<NormP, Moves>
+        : ResolvePositionOutcomeInternal<
+              Input,
+              Options,
+              false,
+              "playable"
+            > extends {
+              ok: true;
+              position: infer StartPos extends Position;
+            }
+          ? ApplyMovesImpl<StartPos, Moves>
           : never;

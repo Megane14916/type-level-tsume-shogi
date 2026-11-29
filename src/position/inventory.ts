@@ -136,10 +136,33 @@ export type CountPositionInventory<P extends Position> = [P] extends [never]
       : never;
 
 /**
- * 構造検証済みの単一局面に対して駒枚数上限のみを判定する内部ヘルパー。
+ * 構造検証済みの単一持ち駒について、駒種ごとの有限上限を超過していないかを
+ * 盤面集計や加算に先立って O(桁数) で高速に事前判定する。
  */
-export type IsInventoryWithinLimitsUnchecked<P extends Position> =
-  CountPositionInventoryUnchecked<P> extends infer Inv extends Inventory
+type IsHandWithinPieceLimitsUnchecked<H extends Hand> = All<
+  [
+    Lte<H["P"], PieceLimits["P"]>,
+    Lte<H["L"], PieceLimits["L"]>,
+    Lte<H["N"], PieceLimits["N"]>,
+    Lte<H["S"], PieceLimits["S"]>,
+    Lte<H["G"], PieceLimits["G"]>,
+    Lte<H["B"], PieceLimits["B"]>,
+    Lte<H["R"], PieceLimits["R"]>,
+  ]
+>;
+
+/**
+ * 構造検証済みの単一局面に対して駒枚数上限のみを判定する内部ヘルパー。
+ * まず双方の持ち駒が各駒種の有限上限内であることを事前確認し、極端な枚数入力を即座に拒否した上で
+ * 盤上と双方持ち駒の総枚数および玉枚数上限（各手番最大1枚）を検証する。
+ */
+export type IsInventoryWithinLimitsUnchecked<P extends Position> = All<
+  [
+    IsHandWithinPieceLimitsUnchecked<P["hands"]["b"]>,
+    IsHandWithinPieceLimitsUnchecked<P["hands"]["w"]>,
+  ]
+> extends true
+  ? CountPositionInventoryUnchecked<P> extends infer Inv extends Inventory
     ? All<
         [
           Lte<Inv["P"], PieceLimits["P"]>,
@@ -160,7 +183,8 @@ export type IsInventoryWithinLimitsUnchecked<P extends Position> =
           ? true
           : false
       : false
-    : false;
+    : false
+  : false;
 
 /**
  * 単一局面全体の駒枚数が本将棋の総枚数上限（および玉は各手番最大1枚）以内かを判定する。
@@ -199,23 +223,25 @@ export type ComputeRemainingHand<
   B extends Board,
   AttackerHand extends Hand,
 > = All<[IsValidBoardInput<B>, IsValidHandInput<AttackerHand>]> extends true
-  ? RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
-      HandKind,
-      number
-    >
-    ? HasNeverValue<Raw> extends true
-      ? never
-      : {
-            P: Raw["P"];
-            L: Raw["L"];
-            N: Raw["N"];
-            S: Raw["S"];
-            G: Raw["G"];
-            B: Raw["B"];
-            R: Raw["R"];
-          } extends infer R
-        ? { [K in keyof R]: R[K] }
-        : never
+  ? IsHandWithinPieceLimitsUnchecked<AttackerHand> extends true
+    ? RemainingHandRaw<B, AttackerHand> extends infer Raw extends Record<
+        HandKind,
+        number
+      >
+      ? HasNeverValue<Raw> extends true
+        ? never
+        : {
+              P: Raw["P"];
+              L: Raw["L"];
+              N: Raw["N"];
+              S: Raw["S"];
+              G: Raw["G"];
+              B: Raw["B"];
+              R: Raw["R"];
+            } extends infer R
+          ? { [K in keyof R]: R[K] }
+          : never
+      : never
     : never
   : never;
 

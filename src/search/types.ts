@@ -89,6 +89,8 @@ export type DefenseVariation = {
 
 /**
  * 公開ソルバー（構造化 Move 版）の解答結果。
+ * - `hasMultipleShortestFirstMoves`: 最短詰み手数となる初手が複数存在するかどうか。
+ * - `hasMultipleSolutions`: `hasMultipleShortestFirstMoves` の互換エイリアス（途中手の別解・非限定手・より長い別解の有無までは保証しない）。
  */
 export type SolvePositionResult =
   | {
@@ -98,6 +100,7 @@ export type SolvePositionResult =
       firstMoves: readonly Move[];
       remainingAttackerHand: Hand;
       hasExtraPieces: boolean;
+      hasMultipleShortestFirstMoves: boolean;
       hasMultipleSolutions: boolean;
       solutions?: readonly SolutionEntry[];
       variations?: readonly DefenseVariation[];
@@ -139,6 +142,8 @@ export type USIDefenseVariation = {
 
 /**
  * 公開 `Solve` API（SFEN / Position 入力・USI 出力）の解答結果。
+ * - `hasMultipleShortestFirstMoves`: 最短詰み手数となる初手が複数存在するかどうか。
+ * - `hasMultipleSolutions`: `hasMultipleShortestFirstMoves` の互換エイリアス（途中手の別解・非限定手・より長い別解の有無までは保証しない）。
  */
 export type SolveResult =
   | {
@@ -148,6 +153,7 @@ export type SolveResult =
       firstMoves: readonly USIMove[];
       remainingAttackerHand: Hand;
       hasExtraPieces: boolean;
+      hasMultipleShortestFirstMoves: boolean;
       hasMultipleSolutions: boolean;
       solutions?: readonly USISolutionEntry[];
       variations?: readonly USIDefenseVariation[];
