@@ -1,69 +1,61 @@
-# 正確性検証レポート（Phase 6-A）
+# 正確性検証レポート（Phase 6-A 改訂版）
 
-本ドキュメントは、Phase 6-A で実施した「残存正確性問題の修正」および「外部将棋エンジン（`cshogi 1.3.3` / `python-shogi 1.1.1`）によるルール・ソルバー検証」の結果を記録します。
+本ドキュメントは、Phase 6-A における残存正確性問題の修正、外部将棋エンジン（`cshogi 1.3.3` / `python-shogi 1.1.1`）の仕様検証、`DfPn` と独立 `ExactAndOrVerifier` のクロスチェック、ルール検証、ソルバー比較検証、および全データセット再検証の結果を記録します。
 
-## 1. Phase 6-A 冒頭で修正した残存正確性問題（`never` と空タプルの区別）
-
-PR #10 の最終レビューで指摘されていた「合法手生成やフィルタリングが内部的に失敗して `never` を返した場合に、空タプル `[]` と誤認して誤って詰み／不詰と判定する危険性」について、以下を修正し型レベル回帰テスト（`tests/search/internal-error.test.ts`）を追加しました。
+## 1. 残存正確性問題の修正（`never` と空タプルの厳密分離）
 
 - `src/search/types.ts`: `InternalErrorReason` に `"move-generation-failed"` を追加。
 - `src/tsume/mate.ts`: `IsCheckmateUnchecked` で `[Moves] extends [never]` を明示的に `false` とし、生成失敗を詰みと誤認しないよう修正。
-- `src/tsume/useless-interposition.ts`: `HasNoNonDropDefenses`・`FilterUselessInterpositionsUnchecked`・`FilterUselessInterpositionsSafe` で `never` と `readonly []` を厳密分離し、生成失敗時に誤って全合駒を除外しないよう修正。
-- `src/search/and-or.ts`:
-  - `GenerateDefenseMovesForRules` が失敗時に `[]` ではなく `never` を返すよう修正。
-  - 葉ノードの詰み判定（`ClassifyLeafDefenseMoves` / `HasNoEffectiveDefenseAtLeaf`）を `"mate" | "has-defense" | "error"` の 3 値へ拡張。
-  - `DispatchAttackMoves` / `DispatchDefenseMoves` を導入し、`AttackNode`・`DefendNode`・`RootDefendNode`・`SearchAtDepth` のすべてで `never`（`internal-error` / `move-generation-failed`）と `readonly []`（攻め手なし=`no-mate`、応手なし=`mate`）を厳密分離。
+- `src/tsume/useless-interposition.ts`: `HasNoNonDropDefenses`・`FilterUselessInterpositionsUnchecked`・`FilterUselessInterpositionsSafe` で `never` と `readonly []`、および判定結果 `never` を厳密分離。
+- `src/search/and-or.ts`: `GenerateDefenseMovesForRules`・3 値葉判定（`"mate" | "has-defense" | "error"`、先頭で `[LeafState] extends [never]` をガード）・内部専用 `DispatchAttackMoves` / `DispatchDefenseMoves` により、`never`（`internal-error`）と `readonly []`（`no-mate` / `mate`）を分離。
+- `tests/search/internal-error.test.ts`: 回帰テストを追加。
 
-## 2. 外部将棋エンジンの選定と比較
+## 2. 外部エンジン（`cshogi 1.3.3` `DfPn`）の仕様調査と実機検証
 
-| 候補 | 片玉対応 | 双玉・後手攻め | 詰み探索 API | 採用可否・理由 |
-|---|---|---|---|---|
-| **cshogi 1.3.3**（C++ Python バインディング） | 対応（`Board.is_ok()` 可） | 対応 | `mate_move_in_1ply`, `mate_move`, `cshogi.DfPn`（深さ・ノード上限指定、`search_andnode`、`get_pv`） | **採用（主検証エンジン）**。片玉・双玉・先後・打ち歩詰め・高速反復深化 `DfPn` に対応 |
-| **python-shogi 1.1.1**（Pure Python） | 対応 | 対応 | なし（ルールのみ） | **採用（副検証エンジン）**。合法手集合の独立クロスチェックに利用 |
-| やねうら王 / 外部 USI バイナリ単体 | 別途バイナリ配布要 | 対応 | USI `go mate` | 環境依存と再配布管理が重いため今回は見送り（将来の追加クロスチェック候補） |
+`cshogi 1.3.3` の `DfPn` を実局面・データセット上で実験検証し、以下の仕様・制約を確認しました:
 
-> [!NOTE]
-> `cshogi` / `python-shogi`（GPL-3.0）は `benchmarks/reference/engine_adapter.py` からサブプロセスとして開発・検証用途のみに呼び出しており、`src/` には一切組み込んでいません。
+1. **`result` の意味**:
+   - `MATE (1)`: `set_max_depth(d)` 以内の強制詰みを証明。
+   - `NO_MATE (2)`: 深さ上限・ノード上限に一度も到達せず反証木が閉じた**完全な不詰証明**。`max_depth < mateIn` の詰みあり局面（`evaluation.json` の 5〜19 手詰で検証）で `NO_MATE` を誤返却したケースは **0 件**。
+   - `UNKNOWN (0)`: 深さ上限到達、または `searched_node >= max_search_node` による未確定。
+2. **反復深化の必須性**: 単一の深い `max_depth` 呼び出しでは `get_pv()` が最短手数より長い手順を返すケースを実測確認（例: `eval-m5-001` は 5 手詰だが `max_depth=9` 単独探索では 7 手 PV を返却）。したがって `d = 1, 3, ..., max_depth` の反復深化が必須。
+3. **`get_pv()` の途中局面非最適性**: 反復深化で最短手数 `d` を特定した場合でも、`get_pv()` は手数 `d` でありながら途中の玉方応手が最長でない手順を返す場合がある。実際、全 611 問に対する新設の途中最適性検証（`bench:reverify`）により、**9〜15 手詰の 8 問**（`dev-m11-006..008`, `eval-m11-009..010`, `eval-m15-001`, `stress-m13-004`, `std-dev-m9-007`）でこの現象を機械検出した。
+   - 対策: `engine_adapter.py` に各手番で攻め方最短・玉方最長を再選択する `reconstruct_optimal_pv()` を実装し、8 問すべての代表手順をミニマックス最適な手順へ差し替え、全 611 問の `bench:reverify` で **0 エラー**を確認（`mateIn` / `firstMoves` 自体は全 8 問とも正当であったことを確認済み）。
+4. **全最短初手（`firstMovesVerified`）の厳密化**: 子局面 `search_andnode(d - 1)` がノード上限に到達した場合や、`firstMoves` 空から `pv[0]` へフォールバックした場合は必ず `firstMovesVerified: false` とするよう修正。
 
-## 3. ルール実装の外部検証結果（`npm run verify:rules`）
+## 3. `cshogi.DfPn` と独立 `ExactAndOrVerifier` の比較結果（`npm run verify:dfpn`）
 
-- **検証日時**: `2026-11-29T06:32:36Z`
-- **検証ツール**: `benchmarks/reference/verify-rules.ts`（結果ファイル: `benchmarks/results/verify-rules.json`）
-- **対象局面数**: **67 局面**（`benchmarks/datasets/rules.json`, `seed=42`）
-  - 手作成エッジケース 20 局面: 平手初期局面、飛び駒と遮断駒、成り・強制成り（先手・後手）、二歩・行き所のない駒（先手・後手）、打ち歩詰め（双玉・片玉・ピン付き非打ち歩詰め）、自玉ピン、開き王手・両王手、両王手への玉逃げ、合駒（打ち合・移動合・王手駒取り）、逆王手、片玉詰み、後手攻め、全成り駒の移動
-  - 固定シードランダム対局抽出 47 局面: 序盤・中盤・終盤・王手局面
+- **結果ファイル**: `benchmarks/results/dfpn-vs-andor.json`（実行時間 `1.19s`）
+- **対象**: 全 10 カテゴリ **71 局面**（`mate-1`: 8, `mate-3`: 10, `mate-5`: 10, `mate-7`: 6, `multiple-first-moves`: 8, `no-mate`: 8, `depth-limit-probe`: 6, `node-limit-probe`: 6, `dual-king`: 6, `white-attacker`: 3）
+- **結果**:
+  - **矛盾・不一致（`disagreements`）**: **0 / 71**
+  - 両者が確定解を得た全局面（`mate-1`, `mate-3`, `mate-5`, `mate-7` 4 問, `multiple-first-moves`, `no-mate` 3 問, `dual-king`, `white-attacker`）で、詰みの有無・最短手数・全最短初手集合・不詰証明が **100% 一致**。
+  - `depth-limit-probe`（6/6）・`node-limit-probe`（6/6）はいずれも両者が上限到達として整合。
+  - `DfPn` が解いた **51/51 局面**すべての PV が途中局面最適性検証（`optimalityStatus === "verified"`）に合格。
+- **検証範囲の制約**: 両検証器は合法手生成に共通して `cshogi.Board.legal_moves` を使用しているため、完全に独立した将棋ルール実装同士の比較ではない（ルール実装の独立性は下記の `python-shogi` 照合で検証）。
 
-### ルール検証サマリー
+## 4. ルール実装の厳密検証結果（`npm run verify:rules`）
 
-| 検証項目 | 比較件数 | 不一致件数 | 一致率 |
-|---|---:|---:|---:|
-| 対象局面（全項目完全一致） | 67 局面 | **0** | **100.0%** |
-| 全合法手集合（`GenerateLegalMoves` vs `cshogi`） | 2,722 手 | **0** | **100.0%** |
-| 副エンジン独立照合（`cshogi` vs `python-shogi`） | 67 局面 | **0** | **100.0%** |
-| 王手生成（`GenerateAttackMovesTuple`） | 122 手 | **0** | **100.0%** |
-| 王手回避手生成（`GenerateDefenseMovesTuple`） | 91 手 | **0** | **100.0%** |
-| 王手判定（`IsInCheck`）・詰み判定（`IsCheckmate`） | 67 局面 | **0** | **100.0%** |
-| 指し手適用後の盤面・両持ち駒・手番（`ApplyMoves`） | 116 手 | **0** | **100.0%** |
+- **検証ツール**: `benchmarks/reference/verify-rules.ts`（欠落・不正型抽出の黙殺禁止・`comparedPositions` / `skippedPositions` / `pythonShogiCheckedCount` 明示）
+- **結果ファイル**: `benchmarks/results/verify-rules.json`
 
-**発見されたルールエンジン側の不具合**: **0 件**（全 67 局面で `cshogi 1.3.3` および `python-shogi 1.1.1` と 100% 一致）。
+| 検証項目 | 比較件数 | スキップ | 不一致 | 一致率 |
+|---|---:|---:|---:|---:|
+| 対象局面（67 局面: 手作成 20＋ランダム 47） | 67 | 0 | **0** | **100.0%** |
+| 全合法手集合（`GenerateLegalMoves` vs `cshogi`） | 2,722 手 | 0 | **0** | **100.0%** |
+| 副エンジン独立照合（`cshogi` vs `python-shogi 1.1.1`） | 67 局面 | 0 | **0** | **100.0%** |
+| 王手生成（`GenerateAttackMovesTuple`） | 122 手 | 0 | **0** | **100.0%** |
+| 王手回避手生成（`GenerateDefenseMovesTuple`） | 91 手 | 0 | **0** | **100.0%** |
+| 指し手適用後の盤面・両持ち駒・手番（`ApplyMoves`） | 116 手 | 0 | **0** | **100.0%** |
 
-## 4. ソルバー出力の外部検証結果（`npm run verify:solver`）
+## 5. ソルバー比較検証結果（`npm run verify:solver`、共通 `evaluator.ts` 使用）
 
-TypeScript ソルバー（`Solve`）の評価結果型を `--declaration --emitDeclarationOnly` で抽出し、`cshogi`（`all-defenses` は反復深化 `DfPn`、`tsume` は `docs/tsume-rules.md` 4.2 節に準拠した独立 `ExactAndOrVerifier`）と照合しました。
-
-| 検証セット | ルールモード | 設定（`maxDepth` / `maxNodes`） | 対象件数 | 完全一致 | 不一致 | 予算・コンパイラ制限 | 結果ファイル |
-|---|---|---|---:|---:|---:|---:|---|
-| `smoke.json` | `all-defenses` + `tsume`（両方） | `7 / 500` | 32 | **30** | **0** | 2 | `benchmarks/results/verify-solver.json` |
-| `development.json`（先頭 25 問） | `all-defenses` | `7 / 500` | 25 | **25** | **0** | 0 | `benchmarks/results/verify-solver-dev.json` |
-| **合計** | - | - | **57** | **55** | **0** | **2** | - |
-
-### 制限到達（2 件）および無駄合い差分検証の内訳
-
-不一致（`mismatched`）は **0 件**であり、制限到達した 2 件はすべて探索予算上限による正当な打ち切りです。
-
-1. `smoke-m7-corridor-gold`（`all-defenses` / `tsume`、7 手詰の広分岐局面）: 両モードとも `maxNodes: 500` で `node-limit` に到達。
-
-また、無駄合い差分の代表 2 問について、TypeScript ソルバーと外部検証器が両モードで完全一致することを確認しました。
-
-- `smoke-interpose-useless`（`3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1`）: `all-defenses` で **3 手詰**、`tsume` で **1 手詰（無駄合い除外）**。
-- `smoke-interpose-distant`（`3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1`）: `all-defenses` で **5 手詰**、`tsume` で **1 手詰（遠距離連続無駄合い除外）**。
+- `smoke.json`（`all-defenses` + `tsume` 両モード計 32 件、`maxDepth=7, maxNodes=500` → `benchmarks/results/verify-solver.json`）:
+  - **完全一致 (`matched`): 30 / 32**
+  - **不一致 (`mismatched`): 0 / 32**
+  - **制限到達 (`limitedOrUnverified`): 2 / 32**（`smoke-m7-corridor-gold` が両モードで `node-limit`）
+  - **エラー・比較不能 (`errorOrUncomparable`): 0 / 32**
+  - 無駄合い差分 2 問（`smoke-interpose-useless`: `3手→1手`、`smoke-interpose-distant`: `5手→1手`）がいずれも両モードで完全一致。
+- `smoke-variations`（`variations: true`, 6 問）: 全 6 問合格（うち詰み 5 問で `solutions`・`variations` の玉方応手網羅性・全変化手順の合法性・詰み・残持ち駒検証を通過、不詰 1 問は `no-mate` 一致）。
+- `development.json` 先頭 25 問（`all-defenses` → `benchmarks/results/verify-solver-dev.json`）: **25/25 完全一致（不一致 0 件）**。
+- `evaluation.json` 全 182 問および `standard-eval.json` 全 93 問の v2 ベースライン計測でも、確定解答の誤答（`incorrect`）およびスキーマ違反（`schemaErrors`）は **0 件**。

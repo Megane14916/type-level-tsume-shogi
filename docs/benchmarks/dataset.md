@@ -1,84 +1,48 @@
-# ベンチマークデータセット仕様（Phase 6-A）
+# ベンチマークデータセット仕様（Phase 6-A 改訂版 / `manifest v1.1.0`）
 
-## 1. 概要と出典・ライセンス
+## 1. 用途別分類と標準詰将棋・強制詰み問題の違い
 
-本データセットは、第三者著作物の再配布リスクを完全に回避するため、**100% 自作のパラメトリック生成・ランダムミニチュア生成・本リポジトリ内既存サンプル**から構成されています（ライセンス: MIT、生成シード: `seed = 42`、生成器: `benchmarks/scripts/generate_datasets.py`）。
+本リポジトリでは、用途と局面解釈の違いを明確にするためデータセットを以下の 4 系統に分離しています（100% 自作生成およびリポジトリ内サンプル、ライセンス: MIT、無断転載・再配布なし）。
 
-すべての詰将棋問題（計 **418 問**）およびルール検証局面（計 **67 局面**）は、外部将棋エンジン `cshogi 1.3.3`（および `python-shogi 1.1.1`）によって機械検証済みであり、**未検証（`unverified`）の問題は 0 件**です。
+| 系統 | ファイル | 局面解釈の主軸 | 目的 |
+|---|---|---|---|
+| **将棋ルール検証** | `rules.json`（67 局面） | SFEN 記載どおり | 合法手・王手・応手・詰み・指し手適用の正確性検証 |
+| **厳格 CI スモーク** | `smoke.json`（16 問） | 両モード検証済み（`all-defenses` & `tsume`、`ciExpectation` 付き） | CI 退行検出・無駄合い差分確認 |
+| **強制詰み問題群** | `development.json`（180 問）, `evaluation.json`（182 問）, `stress.json`（40 問） | 主に持ち駒明示（`evaluation`: `fillDefenderHand: false` 169 問 / `true` 13 問）、`all-defenses` 検証済み | 探索性能・長手数（〜19 手詰）・広分岐・不詰証明の評価 |
+| **標準詰将棋問題群** | `standard-dev.json`（100 問）, `standard-eval.json`（93 問） | **全問 `fillDefenderHand: true`**（玉方残り駒補完あり）、**`rules: "tsume"`**（無駄合い除外）基準＋`all-defenses` 併記 | 実戦的な詰将棋仕様下での求解性能・合駒負荷の評価 |
 
-## 2. スプリット構成と手数分布
+## 2. 全スプリットの手数分布と SHA-256
 
-| スプリット | 合計 | 1手 | 3手 | 5手 | 7手 | 9手 | 11手 | 13手 | 15手 | 19手 | 不詰 | SHA-256（先頭 12 桁） |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `smoke.json` | 16 | 7 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 3 | `914009d2862e` |
-| `development.json` | 180 | 27 | 36 | 36 | 28 | 15 | 12 | 6 | 1 | 3 | 16 | `cce42b58c280` |
-| `evaluation.json` | 182 | 28 | 37 | 36 | 28 | 15 | 12 | 6 | 1 | 3 | 16 | `aa98e16b7858` |
-| `stress.json` | 40 | 0 | 2 | 3 | 5 | 6 | 6 | 4 | 4 | 6 | 4 | `c523f0589f14` |
-| **詰将棋合計** | **418** | **62** | **78** | **77** | **62** | **36** | **30** | **16** | **6** | **12** | **39** | - |
-| `rules.json` | 67 | - | - | - | - | - | - | - | - | - | - | `565f1dac1da9` |
+| スプリット | 合計 | 1手 | 3手 | 5手 | 7手 | 9手 | 11手 | 13手 | 15手 | 19手 | 不詰 | `tsume`検証済 / 未検証 | SHA-256（先頭 12 桁） |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `smoke.json` | 16 | 7 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 16 / 0 | `975d239a7ace` |
+| `development.json` | 180 | 27 | 36 | 36 | 28 | 15 | 12 | 6 | 1 | 3 | 16 | （`all-defenses` 180 / 0） | `669e5a27880d` |
+| `evaluation.json` | 182 | 28 | 37 | 36 | 28 | 15 | 12 | 6 | 1 | 3 | 16 | （`all-defenses` 182 / 0） | `cbb386687cb7` |
+| `stress.json` | 40 | 0 | 2 | 3 | 5 | 6 | 6 | 4 | 4 | 6 | 4 | （`all-defenses` 40 / 0） | `a1d9243a193f` |
+| `standard-dev.json` | 100 | 15 | 25 | 25 | 15 | 10 | 6 | 3 | 1 | 0 | 0 | **58 / 42**（※） | `787cdec46d29` |
+| `standard-eval.json` | 93 | 15 | 25 | 25 | 15 | 10 | 2 | 1 | 0 | 0 | 0 | **51 / 42**（※） | `e8ebafc2e31e` |
+| **詰将棋合計** | **611** | **92** | **128** | **127** | **92** | **56** | **38** | **20** | **7** | **12** | **39** | - | - |
+| `rules.json` | 67 | - | - | - | - | - | - | - | - | - | - | - | `565f1dac1da9` |
 
-### `development` と `evaluation` の分離方針
+（※）標準詰将棋（`standard-dev` / `standard-eval`）では、全 193 問について `expected["all-defenses"]` を `cshogi.DfPn` で厳密検証済みです。一方 `expected.tsume` は `ExactAndOrVerifier(rules="tsume")` が予算内で厳密証明できた **109 問**（`dev 58 + eval 51`）のみ検証済みとし、長手数・玉方大量持ち駒のため予算超過した **84 問**（`dev 42 + eval 42`）は無理に検証済みとせず、正直に `status: "unverified"` を記録しています。
 
-- Phase 6-B での最適化・チューニングによる過学習を防ぐため、`development.json`（180 問）と `evaluation.json`（182 問）を**完全に非重複**で分離しています。
-- 重複判定は単なる SFEN 文字列一致ではなく、**左右反転・先後反転（180度回転＋駒色反転）に対して不変な正規化キー（`canonicalPositionKey`）**で行い、`npm run bench:validate` で常に機械検証します。
-- `smoke.json` とも正規化キーで重複排除済みです。
+## 3. 多様性と `dev` / `eval` の分離方針
 
-## 3. 構造・特徴タグのカバレッジ
+- **既存強制詰み（`development` vs `evaluation`）**: 左右反転・先後反転（180度回転＋駒色反転）不変の正規化キー（`canonicalPositionKey`）による完全非重複を `npm run bench:validate` で機械検証。なお既存セットでは同一生成テンプレート由来の別局面が双方に含まれるため、その制約を明記した上でバージョン互換性を維持しています。
+- **新規標準詰将棋（`standard-dev` vs `standard-eval`）**:
+  - **生成テンプレート単位で完全分離**（`validate-dataset.ts` でテンプレート重複も機械禁止）:
+    - `standard-dev` 専用（4 テンプレート）: `std-dev-corner-cage`, `std-dev-mid-fortress`, `std-dev-corridor-chase`, `std-dev-white-and-dual`
+    - `standard-eval` 専用（4 テンプレート）: `std-eval-edge-ladder`, `std-eval-back-rank-net`, `std-eval-elevator-long`, `std-eval-interpose-motif`
+  - 既存の `smoke` / `development` / `evaluation` / `stress` とも正規化キーで完全非重複です。
+  - なお現状の標準詰将棋はすべて自作の人工生成問題であり、人間創作の古典詰将棋集（作意手順付き）は未収録です（将来拡張対象）。
 
-全スプリットを通じて、特定のパターンに偏らないよう以下の特徴タグを網羅しています（主要タグ件数）:
+## 4. 正解データが保証する範囲と検証状態の区分
 
-| タグ | `smoke` | `development` | `evaluation` | `stress` | 説明 |
-|---|---:|---:|---:|---:|---|
-| `single-king` | 15 | 166 | 170 | 25 | 片玉（詰将棋標準） |
-| `dual-king` | 1 | 14 | 12 | 15 | 双玉（攻め方玉あり・逆王手対象） |
-| `major-piece` | 8 | 165 | 172 | 29 | 飛・角・龍・馬が関与 |
-| `interposition` | 2 | 47 | 49 | 32 | 合駒選択肢を含む |
-| `distant-interposition` | 2 | 18 | 19 | 15 | 遠距離飛び駒王手（間マス2以上） |
-| `move-interposition` | 0 | 5 | 5 | 7 | 移動合を含む |
-| `useless-interposition` | 2 | - | - | - | `all-defenses` と `tsume` で手数差が発生する無駄合い問題（`smoke`: 3手→1手・5手→1手） |
-| `promotion-choice` | 4 | 21 | 23 | 19 | 成り・不成りの選択を含む |
-| `high-attack-branching` | 6 | 36 | 39 | 18 | ルート王手候補 8 手以上 |
-| `high-defense-branching` | 0 | 3 | 2 | 12 | PV 上の最大応手数 6 手以上 |
-| `multiple-first-moves` | 3 | 62 | 69 | 8 | 最短詰み初手が複数存在 |
-| `single-line` | 8 | 62 | 59 | 0 | 一本道に近い詰み |
-| `long-narrow` | 0 | 49 | 51 | 10 | 長手数・狭分岐 |
-| `short-wide` | 7 | 29 | 33 | 5 | 短手数・広分岐 |
-| `drop-pawn-mate-avoidance` | 2 | 4 | 5 | 0 | 打ち歩詰め禁則の回避・不詰 |
-| `counter-check` | 0 | 2 | 2 | 4 | 玉方からの逆王手を含む |
-| `extra-pieces` | 1 | 95 | 93 | 6 | 盤上 10 枚以上のノイズ駒あり |
-| `white-attacker` | 2 | 1 | 2 | 0 | 後手攻め（手番 `w`） |
-| `no-mate` | 3 | 16 | 16 | 4 | 外部エンジンで不詰を証明済み |
+`npm run bench:validate` および `npm run bench:reverify` は以下の検証状態を区別して集計します（全 611 問の最新集計: `benchmarks/results/dataset-reverify.json`）:
 
-## 4. 各問題のスキーマと検証保証
-
-```json
-{
-  "id": "eval-m3-001",
-  "title": "3手詰 (parametric-corridor)",
-  "sfen": "...",
-  "tags": ["corridor-chase", "major-piece", "single-king"],
-  "fillDefenderHand": false,
-  "source": { "name": "parametric-corridor", "license": "MIT", "generatorSeed": 42 },
-  "expected": {
-    "all-defenses": {
-      "status": "solved",
-      "mateIn": 3,
-      "firstMoves": ["..."],
-      "solution": ["...", "...", "..."],
-      "verification": {
-        "engine": "cshogi.DfPn",
-        "version": "1.3.3",
-        "method": "iterative-deepening-dfpn",
-        "shortestVerified": true,
-        "firstMovesVerified": true,
-        "noMateProven": false,
-        "searchedNodes": 42,
-        "elapsedMs": 1.23
-      }
-    }
-  }
-}
-```
-
-- **`solved` 問題**: `cshogi.DfPn` の反復深化（`d = 1, 3, ..., mateIn`）により `mateIn - 2` 手以下で詰まないことを証明（`shortestVerified: true`）し、さらに全王手候補に対し `search_andnode` で最短初手集合を全列挙（`firstMovesVerified: true`）、かつ `solution` 全手の合法性・連続王手・最終局面詰みを検証済み。
-- **`no-mate` 問題**: 探索上限内で反証木が閉じた不詰証明済み（`noMateProven: true`）のみを収録。`UNKNOWN` / 予算超過は一切 `no-mate` に分類しません。
+- **SFEN 構文・外部エンジン妥当性確認済み**: `611 / 611`
+- **主評価モードにおける期待詰み問題（`expectedSolvedTotal`）**: `488`（うち `forcedMateProven: 488`, `shortestVerified: 488`, `firstMovesVerified: 488`）
+- **期待不詰問題（`expectedNoMateTotal`）**: `39`（うち `noMateProven: 39`）
+- **主評価モード未検証（`unverified`）**: `84`（`standard-dev` 42 問＋`standard-eval` 42 問の `tsume` モード）
+- **全件再検証（`bench:reverify`）実測**: 代表手順 **701 本**（合法性・連続王手・最終詰み・途中局面最適性チェック含む）および全不詰 **39 問**の再証明が **0 エラー**で通過。
+- **無駄合いに関する注意**: 本プロジェクトの `rules: "tsume"` は `docs/tsume-rules.md` 4.2 節の「限定的な無駄合い判定（玉逃げ・移動合・王手駒取りが存在しない局面で、攻め方が直後に取って即詰みとなる打ち合のみ除外）」であり、人間創作詰将棋における高度な無駄合い判断（複数手先の同形反復的無駄合い等）とは厳密に区別されます。

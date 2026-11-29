@@ -1,11 +1,6 @@
 # ベンチマーク・外部検証基盤（`benchmarks/`）
 
-TypeScript の型システムのみで動作する詰将棋ソルバー（`src/`）について、以下を客観的・再現可能に評価するための独立ハーネスです。
-
-- **外部将棋エンジン（`cshogi 1.3.3` / `python-shogi 1.1.1`）によるルール・ソルバー正確性検証**
-- **外部検証済みの詰将棋・ルール検証データセット管理**
-- **1問題ごとの独立 `tsc` プロセスによる性能・コンパイラ制限計測**
-- **レポート生成および Phase 6-B 最適化前後の定量比較**
+TypeScript の型システムのみで動作する詰将棋ソルバー（`src/`）について、正確性検証・検証済みデータセット管理・独立 `tsc` プロセス計測・厳格 CI 退行検出・Phase 6-B 最適化前後比較を行う独立ハーネスです。
 
 > [!IMPORTANT]
 > `src/` は 100% 純粋な型レベル TypeScript を維持します。Node.js / Python の実行時コードは `benchmarks/` 配下の検証・データセット生成・計測ツールに限定し、ソルバー本体には一切組み込みません。
@@ -14,11 +9,11 @@ TypeScript の型システムのみで動作する詰将棋ソルバー（`src/`
 
 ```text
 benchmarks/
-├── datasets/                  # 外部エンジン検証済みデータセット（smoke/development/evaluation/stress/rules/manifest）
-├── reference/                 # 外部将棋エンジン連携（engine_adapter.py, adapter.ts, verify-rules.ts, verify-solver.ts）
-├── scripts/                   # 計測・検証・集計 CLI（run.ts, report.ts, compare.ts, validate-dataset.ts, generate_datasets.py 等）
-├── tests/                     # ベンチマーク基盤のユニットテスト（bench.test.ts）
-├── results/                   # 計測結果・ベースライン生データ（baseline/ 等）
+├── datasets/                  # 検証済みデータセット（smoke / development / evaluation / stress / standard-dev / standard-eval / rules / manifest）
+├── reference/                 # 外部将棋エンジン連携（engine_adapter.py, adapter.ts, verify-rules.ts, verify-solver.ts, cross-check-dfpn.py）
+├── scripts/                   # 計測・検証・集計 CLI（run.ts, evaluator.ts, report.ts, compare.ts, validate-dataset.ts, diagnostics.ts, tsc-runner.ts 等）
+├── tests/                     # ベンチマーク基盤・正誤判定・比較・CI 厳格モードの回帰テスト（bench.test.ts）
+├── results/                   # 計測結果・アーカイブ（baseline-v1/, baseline-v2/, verify-*.json, dfpn-vs-andor.json, dataset-reverify.json）
 └── generated/                 # 1問題ごとの一時生成 TS ファイル（.gitignore 対象）
 ```
 
@@ -26,33 +21,36 @@ benchmarks/
 
 | コマンド | 用途 |
 |---|---|
-| `npm run verify:rules` | 67 局面で `GenerateLegalMoves` / 王手 / 応手 / `IsInCheck` / `IsCheckmate` / `ApplyMoves` を `cshogi`・`python-shogi` と比較検証 |
-| `npm run verify:solver` | `Solve` の結果（詰み・不詰・最短手数・最短初手・解答手順合法性）を `cshogi` と比較検証 |
-| `npm run bench:validate` | 全データセットのスキーマ・SHA-256 ハッシュ・重複・`development`/`evaluation` 非重複・外部エンジン妥当性を検証 |
-| `npm run bench:smoke` | `smoke` データセット（16 問）のデフォルトプリセット計測（CI / スモーク確認用） |
-| `npm run bench:quick` | `evaluation` の先頭 20 問を素早く計測 |
-| `npm run bench -- <opts>` | 任意のデータセット・プリセット・オプションでベンチマーク実行 |
-| `npm run bench:report -- <dir>` | 保存済み結果から Markdown / JSON 集計レポートを生成 |
-| `npm run bench:compare -- <before> <after>` | 2 回の計測結果を同一問題・同一設定で比較（Phase 6-B 最適化評価用） |
-| `npm run test:bench` | ベンチマーク基盤のユニットテスト（`node --test`）を実行 |
+| `npm run verify:rules` | 67 局面で `GenerateLegalMoves`・王手・応手・`IsInCheck`・`IsCheckmate`・`ApplyMoves` を `cshogi` / `python-shogi` と厳密照合 |
+| `npm run verify:solver` | `Solve` の抽出結果を `evaluator.ts` 共通判定＋`cshogi` で比較検証（`all-defenses` / `tsume`） |
+| `npm run verify:dfpn` | `cshogi.DfPn` と独立 Python `ExactAndOrVerifier` のクロスチェック（10 カテゴリ 71 局面） |
+| `npm run bench:validate` | 軽量データセット検証（manifest SHA-256、スキーマ、ID 一意性、分割非重複、検証フラグ内訳、SFEN・smoke 手順チェック） |
+| `npm run bench:reverify` | 全問題（611 問）の代表手順・途中最適性・不詰証明を外部エンジンで全件再検証 |
+| `npm run bench:smoke -- --strict` | `smoke` 16 問の厳格 CI 退行ゲート（既知正常系の退行・抽出失敗・`internal-error`・0 問評価を非ゼロ終了で検出） |
+| `npm run bench:standard` | 標準詰将棋評価セット `standard-eval`（93 問、`fillDefenderHand: true`, `rules: "tsume"`）を計測 |
+| `npm run bench -- <opts>` | 任意データセット・プリセット・オプションでベンチマーク実行 |
+| `npm run bench:report -- <dir>` | 分母分子つき 14 指標・手数/補完/ルール/テンプレート/タグ別レポートを生成 |
+| `npm run bench:compare -- <before> <after> --strict` | 同一問題・同一条件での厳密最適化比較（`--allow-config-difference` / `--allow-env-difference` で設定比較・参考比較を明示分離） |
+| `npm run test:bench` | 評価基盤の回帰テスト（`node --test`, 16 テスト）を実行 |
 
 ## `npm run bench` の主なオプション
 
 ```bash
 node benchmarks/scripts/run.ts \
   --dataset evaluation \
-  --preset default \          # default(7/500) | small(9/1000) | medium(15/5000) | large(25/10000) | stress(51/100000)
-  --rules all-defenses \      # all-defenses | tsume
-  --timeout 30000 \           # 1問題あたりのタイムアウト(ms)
-  --jobs 1 \                  # 並列数（正確な時間計測は 1 を推奨）
-  --repeats 1 \               # 繰り返し回数（>1 で中央値を採用）
-  --out benchmarks/results/my-run \
-  --resume                    # 同一 fingerprint の中断結果を安全に再開
+  --preset default \             # default(7/500) | small(9/1000) | medium(15/5000) | large(25/10000) | stress(51/100000)
+  --rules all-defenses \         # all-defenses | tsume
+  --fill-defender-hand auto \    # auto（各問題固有） | true | false
+  --timeout 20000 \              # 性能測定プロセスのタイムアウト(ms)
+  --extract-timeout 30000 \      # 解答抽出プロセスのタイムアウト(ms)（省略時は --timeout と同値）
+  --jobs 1 \                     # 並列数（正確な計測は 1 を推奨）
+  --repeats 1 \                  # 繰り返し回数（途中失敗時は失敗を隠蔽せず記録）
+  --strict \                     # CI 退行検出用の厳格検証モード
+  --out benchmarks/results/my-run
 ```
 
-詳細は以下のドキュメントを参照してください。
-
-- [評価方法論](../docs/benchmarks/methodology.md)
-- [データセット仕様](../docs/benchmarks/dataset.md)
-- [外部エンジン検証結果](../docs/benchmarks/correctness.md)
-- [Phase 6-A ベースライン計測結果](../docs/benchmarks/baseline.md)
+詳細ドキュメント:
+- [評価方法論・正誤判定・エラー分類・比較規約](../docs/benchmarks/methodology.md)
+- [データセット仕様（強制詰み＋標準詰将棋）](../docs/benchmarks/dataset.md)
+- [外部エンジン仕様調査・検証結果](../docs/benchmarks/correctness.md)
+- [ベースライン計測結果（v1 保全・v2 最新・標準詰将棋）](../docs/benchmarks/baseline.md)

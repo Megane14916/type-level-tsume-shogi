@@ -1,0 +1,2660 @@
+{
+  "meta": {
+    "schemaVersion": "2.0.0",
+    "runId": "run_1795953190832_3984",
+    "fingerprint": "54ad87ce6eac3244feafc4f9",
+    "gitCommit": "6c89841cec46",
+    "gitSrcDirty": false,
+    "gitResultsOnlyDirty": true,
+    "srcHash": "e7e31ba7cc26c2b8",
+    "harnessHash": "5a663d0369df9065",
+    "verifierHash": "c8452f717c80492d",
+    "tsVersion": "7.0.2",
+    "nodeVersion": "v26.13.1",
+    "compilerFlags": [
+      "--ignoreConfig",
+      "--strict",
+      "--skipLibCheck",
+      "--target",
+      "ES2022",
+      "--module",
+      "ESNext",
+      "--moduleResolution",
+      "bundler",
+      "--verbatimModuleSyntax"
+    ],
+    "engineInfo": {
+      "python": "3.13.1",
+      "cshogi": "1.3.3",
+      "pythonShogi": "1.1.1"
+    },
+    "os": "win32 10.0.26200 (x64)",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "totalMemoryGB": 15.69,
+    "dataset": "smoke",
+    "datasetVersion": "1.1.0",
+    "datasetSha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e",
+    "fillDefenderHandMode": "auto",
+    "config": {
+      "preset": "default",
+      "rules": "all-defenses",
+      "maxDepth": 7,
+      "maxNodes": 500,
+      "fillDefenderHand": false,
+      "variations": false
+    },
+    "timeoutMs": 20000,
+    "extractTimeoutMs": 30000,
+    "jobs": 1,
+    "repeats": 1,
+    "skipExtract": false,
+    "validateWithEngine": true,
+    "selection": {
+      "ids": null,
+      "mateIn": null,
+      "tag": null,
+      "limit": null
+    },
+    "startedAt": "2026-11-29T11:53:12.321Z",
+    "overhead": {
+      "emptyFile": {
+        "diagnostics": {
+          "files": 64,
+          "lines": 56146,
+          "identifiers": 48091,
+          "symbols": 31631,
+          "types": 340,
+          "instantiations": 0,
+          "memoryUsedKB": 24577,
+          "memoryAllocs": 39438,
+          "configTimeSec": null,
+          "parseTimeSec": 0.028,
+          "bindTimeSec": 0.01,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": 0.039
+        },
+        "processTimeMs": 125.19
+      },
+      "importOnlyFile": {
+        "diagnostics": {
+          "files": 97,
+          "lines": 65950,
+          "identifiers": 59029,
+          "symbols": 94830,
+          "types": 102191,
+          "instantiations": 424108,
+          "memoryUsedKB": 187457,
+          "memoryAllocs": 1643821,
+          "configTimeSec": null,
+          "parseTimeSec": 0.035,
+          "bindTimeSec": 0.014,
+          "checkTimeSec": 1.146,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.196
+        },
+        "processTimeMs": 1355.98
+      }
+    },
+    "finishedAt": "2026-11-29T11:54:34.977Z"
+  },
+  "records": [
+    {
+      "id": "smoke-m1-head-gold",
+      "sfen": "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+      "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1",
+      "tags": [
+        "high-attack-branching",
+        "short-wide",
+        "single-king",
+        "single-line",
+        "smoke"
+      ],
+      "sourceName": "repo-example",
+      "template": "repo-example",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 1379.275
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1776,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 109939,
+          "types": 112099,
+          "instantiations": 592010,
+          "memoryUsedKB": 196990,
+          "memoryAllocs": 1969672,
+          "configTimeSec": null,
+          "parseTimeSec": 0.043,
+          "bindTimeSec": 0.012,
+          "checkTimeSec": 1.56,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.618
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1406,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 109939,
+        "types": 112099,
+        "instantiations": 592010,
+        "memoryUsedKB": 196990,
+        "memoryAllocs": 1969672,
+        "configTimeSec": null,
+        "parseTimeSec": 0.043,
+        "bindTimeSec": 0.012,
+        "checkTimeSec": 1.56,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.618
+      },
+      "processTimeMs": 1776,
+      "extractTimeMs": 1406,
+      "memoryUsedKB": 196990,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:16.206Z"
+    },
+    {
+      "id": "smoke-m1-double-check",
+      "sfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b - 1",
+      "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1",
+      "tags": [
+        "discovered-check",
+        "double-check",
+        "high-attack-branching",
+        "major-piece",
+        "promotion-choice",
+        "short-wide",
+        "single-king",
+        "single-line",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 33.691
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "solution": [
+          "5c5b+"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "5c5b+"
+        ],
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1535,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 114720,
+          "types": 113442,
+          "instantiations": 642612,
+          "memoryUsedKB": 198175,
+          "memoryAllocs": 2027165,
+          "configTimeSec": null,
+          "parseTimeSec": 0.041,
+          "bindTimeSec": 0.014,
+          "checkTimeSec": 1.296,
+          "emitTimeSec": 0.001,
+          "totalTimeSec": 1.353
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1543,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 114720,
+        "types": 113442,
+        "instantiations": 642612,
+        "memoryUsedKB": 198175,
+        "memoryAllocs": 2027165,
+        "configTimeSec": null,
+        "parseTimeSec": 0.041,
+        "bindTimeSec": 0.014,
+        "checkTimeSec": 1.296,
+        "emitTimeSec": 0.001,
+        "totalTimeSec": 1.353
+      },
+      "processTimeMs": 1535,
+      "extractTimeMs": 1543,
+      "memoryUsedKB": 198175,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:19.920Z"
+    },
+    {
+      "id": "smoke-m1-drop-pawn-avoid",
+      "sfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b PG 1",
+      "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1",
+      "tags": [
+        "drop-pawn-mate-avoidance",
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "short-wide",
+        "single-king",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 137.085
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "4c5b+",
+          "5c5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1422,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 114511,
+          "types": 114406,
+          "instantiations": 661474,
+          "memoryUsedKB": 198447,
+          "memoryAllocs": 2053521,
+          "configTimeSec": null,
+          "parseTimeSec": 0.031,
+          "bindTimeSec": 0.012,
+          "checkTimeSec": 1.201,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.244
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1516,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 114511,
+        "types": 114406,
+        "instantiations": 661474,
+        "memoryUsedKB": 198447,
+        "memoryAllocs": 2053521,
+        "configTimeSec": null,
+        "parseTimeSec": 0.031,
+        "bindTimeSec": 0.012,
+        "checkTimeSec": 1.201,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.244
+      },
+      "processTimeMs": 1422,
+      "extractTimeMs": 1516,
+      "memoryUsedKB": 198447,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:23.485Z"
+    },
+    {
+      "id": "smoke-m1-white-attacker",
+      "sfen": "9/9/9/9/9/9/4g4/9/4K4 w g 1",
+      "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1",
+      "tags": [
+        "high-attack-branching",
+        "short-wide",
+        "single-king",
+        "single-line",
+        "smoke",
+        "white-attacker"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 158.842
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "solution": [
+          "G*5h"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5h"
+        ],
+        "firstMoves": [
+          "G*5h"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1613,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 109939,
+          "types": 112103,
+          "instantiations": 592025,
+          "memoryUsedKB": 196747,
+          "memoryAllocs": 1969519,
+          "configTimeSec": null,
+          "parseTimeSec": 0.036,
+          "bindTimeSec": 0.011,
+          "checkTimeSec": 1.354,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.405
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1457,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 109939,
+        "types": 112103,
+        "instantiations": 592025,
+        "memoryUsedKB": 196747,
+        "memoryAllocs": 1969519,
+        "configTimeSec": null,
+        "parseTimeSec": 0.036,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 1.354,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.405
+      },
+      "processTimeMs": 1613,
+      "extractTimeMs": 1457,
+      "memoryUsedKB": 196747,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:27.255Z"
+    },
+    {
+      "id": "smoke-m1-multi-first",
+      "sfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGP 1",
+      "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1",
+      "tags": [
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "short-wide",
+        "single-king",
+        "smoke"
+      ],
+      "sourceName": "repo-example",
+      "template": "repo-example",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 30.711
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "solution": [
+          "R*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 1
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1503,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 126485,
+          "types": 117533,
+          "instantiations": 718129,
+          "memoryUsedKB": 202639,
+          "memoryAllocs": 2159855,
+          "configTimeSec": null,
+          "parseTimeSec": 0.04,
+          "bindTimeSec": 0.011,
+          "checkTimeSec": 1.253,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.306
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1509,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 126485,
+        "types": 117533,
+        "instantiations": 718129,
+        "memoryUsedKB": 202639,
+        "memoryAllocs": 2159855,
+        "configTimeSec": null,
+        "parseTimeSec": 0.04,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 1.253,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.306
+      },
+      "processTimeMs": 1503,
+      "extractTimeMs": 1509,
+      "memoryUsedKB": 202639,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:30.935Z"
+    },
+    {
+      "id": "smoke-m1-dual-king",
+      "sfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1",
+      "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1",
+      "tags": [
+        "dual-king",
+        "high-attack-branching",
+        "major-piece",
+        "short-wide",
+        "single-line",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 82.79
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*2b"
+        ],
+        "firstMoves": [
+          "G*2b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1547,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 117158,
+          "types": 114661,
+          "instantiations": 689219,
+          "memoryUsedKB": 199691,
+          "memoryAllocs": 2089679,
+          "configTimeSec": null,
+          "parseTimeSec": 0.039,
+          "bindTimeSec": 0.011,
+          "checkTimeSec": 1.292,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.343
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1475,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 117158,
+        "types": 114661,
+        "instantiations": 689219,
+        "memoryUsedKB": 199691,
+        "memoryAllocs": 2089679,
+        "configTimeSec": null,
+        "parseTimeSec": 0.039,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 1.292,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.343
+      },
+      "processTimeMs": 1547,
+      "extractTimeMs": 1475,
+      "memoryUsedKB": 199691,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:34.630Z"
+    },
+    {
+      "id": "smoke-m1-corner-rook",
+      "sfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1",
+      "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1",
+      "tags": [
+        "major-piece",
+        "multiple-first-moves",
+        "promotion-choice",
+        "short-wide",
+        "single-king",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 104.485
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "solution": [
+          "2d2b+"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "1c2b"
+        ],
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1512,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 112802,
+          "types": 113365,
+          "instantiations": 615154,
+          "memoryUsedKB": 197635,
+          "memoryAllocs": 1985464,
+          "configTimeSec": null,
+          "parseTimeSec": 0.037,
+          "bindTimeSec": 0.011,
+          "checkTimeSec": 1.275,
+          "emitTimeSec": 0.001,
+          "totalTimeSec": 1.328
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1464,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 112802,
+        "types": 113365,
+        "instantiations": 615154,
+        "memoryUsedKB": 197635,
+        "memoryAllocs": 1985464,
+        "configTimeSec": null,
+        "parseTimeSec": 0.037,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 1.275,
+        "emitTimeSec": 0.001,
+        "totalTimeSec": 1.328
+      },
+      "processTimeMs": 1512,
+      "extractTimeMs": 1464,
+      "memoryUsedKB": 197635,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:38.426Z"
+    },
+    {
+      "id": "smoke-m3-example",
+      "sfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1",
+      "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1",
+      "tags": [
+        "single-king",
+        "single-line",
+        "smoke"
+      ],
+      "sourceName": "repo-example",
+      "template": "repo-example",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1,
+          "elapsedMs": 6.747
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "2f1e"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "1f1e"
+        ],
+        "firstMoves": [
+          "S*2d"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1509,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 116126,
+          "types": 115056,
+          "instantiations": 752371,
+          "memoryUsedKB": 199473,
+          "memoryAllocs": 2177445,
+          "configTimeSec": null,
+          "parseTimeSec": 0.04,
+          "bindTimeSec": 0.01,
+          "checkTimeSec": 1.224,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.276
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1587,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 116126,
+        "types": 115056,
+        "instantiations": 752371,
+        "memoryUsedKB": 199473,
+        "memoryAllocs": 2177445,
+        "configTimeSec": null,
+        "parseTimeSec": 0.04,
+        "bindTimeSec": 0.01,
+        "checkTimeSec": 1.224,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.276
+      },
+      "processTimeMs": 1509,
+      "extractTimeMs": 1587,
+      "memoryUsedKB": 199473,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:42.219Z"
+    },
+    {
+      "id": "smoke-m3-white-attacker",
+      "sfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w s 1",
+      "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1",
+      "tags": [
+        "single-king",
+        "single-line",
+        "smoke",
+        "white-attacker"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1,
+          "elapsedMs": 9.171
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "8d9e"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "8d9e"
+        ],
+        "firstMoves": [
+          "S*8f"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1493,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 114534,
+          "types": 114191,
+          "instantiations": 689116,
+          "memoryUsedKB": 198453,
+          "memoryAllocs": 2088997,
+          "configTimeSec": null,
+          "parseTimeSec": 0.039,
+          "bindTimeSec": 0.009,
+          "checkTimeSec": 1.255,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.303
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1759,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 114534,
+        "types": 114191,
+        "instantiations": 689116,
+        "memoryUsedKB": 198453,
+        "memoryAllocs": 2088997,
+        "configTimeSec": null,
+        "parseTimeSec": 0.039,
+        "bindTimeSec": 0.009,
+        "checkTimeSec": 1.255,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.303
+      },
+      "processTimeMs": 1493,
+      "extractTimeMs": 1759,
+      "memoryUsedKB": 198453,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:46.201Z"
+    },
+    {
+      "id": "smoke-m5-example",
+      "sfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S 1",
+      "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1",
+      "tags": [
+        "extra-pieces",
+        "single-king",
+        "single-line",
+        "smoke"
+      ],
+      "sourceName": "repo-example",
+      "template": "repo-example",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 18,
+          "elapsedMs": 162.277
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g1f"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 5,
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g2f"
+        ],
+        "firstMoves": [
+          "S*2d"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 3131,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 176274,
+          "types": 135832,
+          "instantiations": 2692570,
+          "memoryUsedKB": 224228,
+          "memoryAllocs": 4848379,
+          "configTimeSec": null,
+          "parseTimeSec": 0.038,
+          "bindTimeSec": 0.013,
+          "checkTimeSec": 2.822,
+          "emitTimeSec": null,
+          "totalTimeSec": 2.875
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 2972,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 176274,
+        "types": 135832,
+        "instantiations": 2692570,
+        "memoryUsedKB": 224228,
+        "memoryAllocs": 4848379,
+        "configTimeSec": null,
+        "parseTimeSec": 0.038,
+        "bindTimeSec": 0.013,
+        "checkTimeSec": 2.822,
+        "emitTimeSec": null,
+        "totalTimeSec": 2.875
+      },
+      "processTimeMs": 3131,
+      "extractTimeMs": 2972,
+      "memoryUsedKB": 224228,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:53:53.287Z"
+    },
+    {
+      "id": "smoke-m7-corridor-gold",
+      "sfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1",
+      "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1",
+      "tags": [
+        "major-piece",
+        "single-king",
+        "single-line",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 545,
+          "elapsedMs": 72.663
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "4a3a",
+          "5b4b",
+          "3a2a",
+          "4b3b",
+          "2a1b",
+          "G*1c"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "node-limit"
+      },
+      "category": "node-limit",
+      "failureStage": null,
+      "correctnessReason": "Solver reached maxNodes",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 8516,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 406488,
+          "types": 245135,
+          "instantiations": 10267398,
+          "memoryUsedKB": 333834,
+          "memoryAllocs": 16022730,
+          "configTimeSec": null,
+          "parseTimeSec": 0.053,
+          "bindTimeSec": 0.012,
+          "checkTimeSec": 8.082,
+          "emitTimeSec": 0.004,
+          "totalTimeSec": 8.158
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 6539,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 406488,
+        "types": 245135,
+        "instantiations": 10267398,
+        "memoryUsedKB": 333834,
+        "memoryAllocs": 16022730,
+        "configTimeSec": null,
+        "parseTimeSec": 0.053,
+        "bindTimeSec": 0.012,
+        "checkTimeSec": 8.082,
+        "emitTimeSec": 0.004,
+        "totalTimeSec": 8.158
+      },
+      "processTimeMs": 8516,
+      "extractTimeMs": 6539,
+      "memoryUsedKB": 333834,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "externalValidation": null,
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:54:08.482Z"
+    },
+    {
+      "id": "smoke-interpose-useless",
+      "sfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1",
+      "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1",
+      "tags": [
+        "distant-interposition",
+        "interposition",
+        "major-piece",
+        "promotion-choice",
+        "single-king",
+        "smoke",
+        "useless-interposition"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 11,
+          "elapsedMs": 51.32
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "solution": [
+          "4e5e",
+          "P*5b",
+          "5e5b+"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "4e5e",
+          "P*5b",
+          "3d5b+"
+        ],
+        "firstMoves": [
+          "4e5e"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1981,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 139937,
+          "types": 124366,
+          "instantiations": 1268036,
+          "memoryUsedKB": 210322,
+          "memoryAllocs": 2876165,
+          "configTimeSec": null,
+          "parseTimeSec": 0.044,
+          "bindTimeSec": 0.011,
+          "checkTimeSec": 1.71,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.766
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1981,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 139937,
+        "types": 124366,
+        "instantiations": 1268036,
+        "memoryUsedKB": 210322,
+        "memoryAllocs": 2876165,
+        "configTimeSec": null,
+        "parseTimeSec": 0.044,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 1.71,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.766
+      },
+      "processTimeMs": 1981,
+      "extractTimeMs": 1981,
+      "memoryUsedKB": 210322,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:54:13.124Z"
+    },
+    {
+      "id": "smoke-interpose-distant",
+      "sfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1",
+      "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1",
+      "tags": [
+        "distant-interposition",
+        "interposition",
+        "major-piece",
+        "promotion-choice",
+        "single-king",
+        "smoke",
+        "useless-interposition"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 59,
+          "elapsedMs": 4.677
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "solution": [
+          "4f5f",
+          "P*5c",
+          "5f5c+",
+          "P*5b",
+          "5c5b"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "solved",
+        "mateIn": 5,
+        "solution": [
+          "4f5f",
+          "P*5c",
+          "5f5c+",
+          "P*5b",
+          "5c5b"
+        ],
+        "firstMoves": [
+          "4f5f"
+        ],
+        "remainingAttackerHand": {
+          "P": 2,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 5811,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 275126,
+          "types": 181106,
+          "instantiations": 5312577,
+          "memoryUsedKB": 269449,
+          "memoryAllocs": 8728104,
+          "configTimeSec": null,
+          "parseTimeSec": 0.075,
+          "bindTimeSec": 0.018,
+          "checkTimeSec": 5.278,
+          "emitTimeSec": null,
+          "totalTimeSec": 5.373
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 3083,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 275126,
+        "types": 181106,
+        "instantiations": 5312577,
+        "memoryUsedKB": 269449,
+        "memoryAllocs": 8728104,
+        "configTimeSec": null,
+        "parseTimeSec": 0.075,
+        "bindTimeSec": 0.018,
+        "checkTimeSec": 5.278,
+        "emitTimeSec": null,
+        "totalTimeSec": 5.373
+      },
+      "processTimeMs": 5811,
+      "extractTimeMs": 3083,
+      "memoryUsedKB": 269449,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:54:22.700Z"
+    },
+    {
+      "id": "smoke-nomate-uchifuzume",
+      "sfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P 1",
+      "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1",
+      "tags": [
+        "drop-pawn-mate-avoidance",
+        "no-mate",
+        "single-king",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 58,
+          "elapsedMs": 43.356
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "no-mate"
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1784,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 147703,
+          "types": 127927,
+          "instantiations": 1466780,
+          "memoryUsedKB": 214155,
+          "memoryAllocs": 3310940,
+          "configTimeSec": null,
+          "parseTimeSec": 0.046,
+          "bindTimeSec": 0.013,
+          "checkTimeSec": 1.509,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.569
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1944,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 147703,
+        "types": 127927,
+        "instantiations": 1466780,
+        "memoryUsedKB": 214155,
+        "memoryAllocs": 3310940,
+        "configTimeSec": null,
+        "parseTimeSec": 0.046,
+        "bindTimeSec": 0.013,
+        "checkTimeSec": 1.509,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.569
+      },
+      "processTimeMs": 1784,
+      "extractTimeMs": 1944,
+      "memoryUsedKB": 214155,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "externalValidation": null,
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:54:26.623Z"
+    },
+    {
+      "id": "smoke-nomate-escape",
+      "sfen": "4k4/9/9/9/9/9/9/9/9 b G 1",
+      "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1",
+      "tags": [
+        "no-mate",
+        "single-king",
+        "smoke"
+      ],
+      "sourceName": "self-generated",
+      "template": "self-generated",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 23,
+          "elapsedMs": 94.111
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "no-mate"
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 2525,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 115906,
+          "types": 114210,
+          "instantiations": 672697,
+          "memoryUsedKB": 199258,
+          "memoryAllocs": 2115468,
+          "configTimeSec": null,
+          "parseTimeSec": 0.035,
+          "bindTimeSec": 0.009,
+          "checkTimeSec": 2.268,
+          "emitTimeSec": null,
+          "totalTimeSec": 2.316
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1709,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 115906,
+        "types": 114210,
+        "instantiations": 672697,
+        "memoryUsedKB": 199258,
+        "memoryAllocs": 2115468,
+        "configTimeSec": null,
+        "parseTimeSec": 0.035,
+        "bindTimeSec": 0.009,
+        "checkTimeSec": 2.268,
+        "emitTimeSec": null,
+        "totalTimeSec": 2.316
+      },
+      "processTimeMs": 2525,
+      "extractTimeMs": 1709,
+      "memoryUsedKB": 199258,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "externalValidation": null,
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:54:31.047Z"
+    },
+    {
+      "id": "smoke-nomate-no-check",
+      "sfen": "4k4/9/9/9/9/9/9/9/4P4 b - 1",
+      "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1",
+      "tags": [
+        "no-mate",
+        "single-king",
+        "smoke"
+      ],
+      "sourceName": "repo-example",
+      "template": "repo-example",
+      "dataset": "smoke",
+      "config": {
+        "preset": "default",
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 0,
+          "elapsedMs": 81.105
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
+      },
+      "expectedSource": "dataset",
+      "actual": {
+        "status": "no-mate"
+      },
+      "category": "correct",
+      "failureStage": null,
+      "correctnessReason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "performance": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 20000,
+        "elapsedMs": 1933,
+        "diagnostics": {
+          "files": 97,
+          "lines": 65965,
+          "identifiers": 59044,
+          "symbols": 101029,
+          "types": 108464,
+          "instantiations": 489951,
+          "memoryUsedKB": 191964,
+          "memoryAllocs": 1792313,
+          "configTimeSec": null,
+          "parseTimeSec": 0.044,
+          "bindTimeSec": 0.011,
+          "checkTimeSec": 1.688,
+          "emitTimeSec": null,
+          "totalTimeSec": 1.745
+        }
+      },
+      "extraction": {
+        "status": "success",
+        "exitCode": 0,
+        "signal": null,
+        "errorCodes": [],
+        "timedOut": false,
+        "outOfMemory": false,
+        "timeoutMs": 30000,
+        "elapsedMs": 1774,
+        "diagnostics": {
+          "files": null,
+          "lines": null,
+          "identifiers": null,
+          "symbols": null,
+          "types": null,
+          "instantiations": null,
+          "memoryUsedKB": null,
+          "memoryAllocs": null,
+          "configTimeSec": null,
+          "parseTimeSec": null,
+          "bindTimeSec": null,
+          "checkTimeSec": null,
+          "emitTimeSec": null,
+          "totalTimeSec": null
+        }
+      },
+      "diagnostics": {
+        "files": 97,
+        "lines": 65965,
+        "identifiers": 59044,
+        "symbols": 101029,
+        "types": 108464,
+        "instantiations": 489951,
+        "memoryUsedKB": 191964,
+        "memoryAllocs": 1792313,
+        "configTimeSec": null,
+        "parseTimeSec": 0.044,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 1.688,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.745
+      },
+      "processTimeMs": 1933,
+      "extractTimeMs": 1774,
+      "memoryUsedKB": 191964,
+      "peakRssKB": null,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "externalValidation": null,
+      "fingerprint": "54ad87ce6eac3244feafc4f9",
+      "measuredAt": "2026-11-29T11:54:34.957Z"
+    }
+  ]
+}

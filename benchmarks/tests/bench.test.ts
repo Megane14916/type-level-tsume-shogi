@@ -966,6 +966,56 @@ test("P2-7: compareBenchmarkRuns enforces strict comparability, detects SFEN/fil
     assert.ok(cmpBad.blockingMismatches.some((m) => m.includes("SFEN differs")));
     assert.ok(cmpBad.blockingMismatches.some((m) => m.includes("Parallelism")));
 
+    // Case C: --allow-config-difference allows config/fill diffs, but STILL blocks integrity (SFEN/dataset) and env (jobs/tsVersion)!
+    const dirConfigOnly = path.join(tmp, "cfg");
+    fs.mkdirSync(dirConfigOnly);
+    fs.writeFileSync(
+      path.join(dirConfigOnly, "results.json"),
+      JSON.stringify({
+        meta: {
+          ...baseMeta,
+          fillDefenderHandMode: false,
+          config: { ...baseMeta.config, maxDepth: 9, fillDefenderHand: false },
+        },
+        records: [mkRec("p1", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 1.5, 80_000, false)],
+      }),
+    );
+    const cmpCfgOk = compareBenchmarkRuns(dirA, dirConfigOnly, { allowConfigDifference: true });
+    assert.equal(cmpCfgOk.comparable, true);
+    assert.equal(cmpCfgOk.commonCount, 1);
+    assert.ok(cmpCfgOk.warnings.some((w) => w.includes("[config-diff]") && w.includes("maxDepth")));
+    assert.ok(
+      cmpCfgOk.warnings.some((w) => w.includes("[config-diff]") && w.includes("fillDefenderHand")),
+    );
+
+    // allowConfigDifference must STILL reject integrity (SFEN) and env (jobs) mismatches in dirC!
+    const cmpCfgStillBlocks = compareBenchmarkRuns(dirA, dirC, { allowConfigDifference: true });
+    assert.equal(cmpCfgStillBlocks.comparable, false);
+    assert.ok(cmpCfgStillBlocks.blockingMismatches.some((m) => m.includes("SFEN differs")));
+    assert.ok(cmpCfgStillBlocks.blockingMismatches.some((m) => m.includes("Parallelism")));
+
+    // Case D: --allow-env-difference allows env diffs (jobs/tsVersion), but STILL blocks integrity and config!
+    const dirEnvOnly = path.join(tmp, "env");
+    fs.mkdirSync(dirEnvOnly);
+    fs.writeFileSync(
+      path.join(dirEnvOnly, "results.json"),
+      JSON.stringify({
+        meta: { ...baseMeta, jobs: 4, tsVersion: "7.1.0" },
+        records: [mkRec("p1", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 1.5, 80_000)],
+      }),
+    );
+    const cmpEnvOk = compareBenchmarkRuns(dirA, dirEnvOnly, { allowEnvDifference: true });
+    assert.equal(cmpEnvOk.comparable, true);
+    assert.ok(cmpEnvOk.warnings.some((w) => w.includes("[env-diff]") && w.includes("Parallelism")));
+
+    const cmpEnvBlocksCfg = compareBenchmarkRuns(dirA, dirConfigOnly, { allowEnvDifference: true });
+    assert.equal(cmpEnvBlocksCfg.comparable, false);
+    assert.ok(cmpEnvBlocksCfg.blockingMismatches.some((m) => m.includes("maxDepth")));
+
+    const cmpEnvBlocksIntegrity = compareBenchmarkRuns(dirA, dirC, { allowEnvDifference: true });
+    assert.equal(cmpEnvBlocksIntegrity.comparable, false);
+    assert.ok(cmpEnvBlocksIntegrity.blockingMismatches.some((m) => m.includes("SFEN differs")));
+
     const md = renderComparisonMarkdown(cmpStrict);
     assert.ok(md.includes("ペアワイズ中央値比較"));
     assert.ok(md.includes("比較対象外の問題"));

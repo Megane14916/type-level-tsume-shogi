@@ -1,0 +1,4 @@
+id,category,failureStage,fillDefenderHand,expectedStatus,expectedMateIn,actualStatus,actualMateIn,externalVerificationStatus,processTimeMs,extractTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+smoke-m1-head-gold,correct,,true,solved,1,solved,1,verified,1469,1452,1.251,1.299,592010,112099,196850,false,false,,high-attack-branching|short-wide|single-king|single-line|smoke,Verified shortest mateIn=1 (externally verified (line + minimax optimality))
+smoke-m3-example,correct,,true,solved,3,solved,3,verified,1566,1485,1.271,1.325,752375,115056,199725,false,false,,single-king|single-line|smoke,Verified shortest mateIn=3 (externally verified (line + minimax optimality))
+smoke-m5-example,correct,,true,solved,5,solved,5,verified,2020,2008,1.688,1.742,2692574,135832,224343,false,false,,extra-pieces|single-king|single-line|smoke,Verified shortest mateIn=5 (externally verified (line + minimax optimality))

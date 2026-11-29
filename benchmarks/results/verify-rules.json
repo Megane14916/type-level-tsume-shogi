@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-29T06:32:36.306Z",
+  "verifiedAt": "2026-11-29T11:51:42.016Z",
   "engine": {
     "python": "3.13.1",
     "cshogi": "1.3.3",
@@ -7,15 +7,20 @@
   },
   "seed": 42,
   "totalPositions": 67,
+  "comparedPositions": 67,
+  "skippedPositions": 0,
   "passedPositions": 67,
   "mismatchedPositions": 0,
   "batchErrors": [],
+  "pythonShogiCheckedCount": 67,
+  "pythonShogiSkippedCount": 0,
   "pythonShogiDisagreements": 0,
   "totals": {
     "legalMovesCompared": 2722,
     "checkingMovesCompared": 122,
     "defenseMovesCompared": 91,
-    "appliedMovesCompared": 116
+    "appliedMovesCompared": 116,
+    "appliedMovesSkipped": 0
   },
   "comparisons": [
     {
@@ -30,6 +35,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -44,6 +50,7 @@
       "checkingMoveCount": 1,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -58,6 +65,7 @@
       "checkingMoveCount": 9,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -73,6 +81,7 @@
       "checkingMoveCount": 9,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -87,6 +96,7 @@
       "checkingMoveCount": 4,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -102,6 +112,7 @@
       "checkingMoveCount": 6,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -116,6 +127,7 @@
       "checkingMoveCount": 5,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -130,6 +142,7 @@
       "checkingMoveCount": 5,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -144,6 +157,7 @@
       "checkingMoveCount": 5,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -158,6 +172,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -172,6 +187,7 @@
       "checkingMoveCount": 10,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -187,6 +203,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 3,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -203,6 +220,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -218,6 +236,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -232,6 +251,7 @@
       "checkingMoveCount": 7,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -246,6 +266,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -261,6 +282,7 @@
       "checkingMoveCount": 7,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -275,6 +297,7 @@
       "checkingMoveCount": 11,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -290,6 +313,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 2,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -305,6 +329,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 9,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -319,6 +344,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -333,6 +359,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -347,6 +374,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 4,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -361,6 +389,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -375,6 +404,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 4,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -389,6 +419,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 2,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -403,6 +434,7 @@
       "checkingMoveCount": 3,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -417,6 +449,7 @@
       "checkingMoveCount": 3,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -431,6 +464,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 4,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -445,6 +479,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 2,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -459,6 +494,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -473,6 +509,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -487,6 +524,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 5,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -501,6 +539,7 @@
       "checkingMoveCount": 5,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -515,6 +554,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -529,6 +569,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -543,6 +584,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 5,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -557,6 +599,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -571,6 +614,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -585,6 +629,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 4,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -599,6 +644,7 @@
       "checkingMoveCount": 2,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -613,6 +659,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 5,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -627,6 +674,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 6,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -641,6 +689,7 @@
       "checkingMoveCount": 1,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -655,6 +704,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -669,6 +719,7 @@
       "checkingMoveCount": 4,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -683,6 +734,7 @@
       "checkingMoveCount": 4,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -697,6 +749,7 @@
       "checkingMoveCount": 2,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -711,6 +764,7 @@
       "checkingMoveCount": 2,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -725,6 +779,7 @@
       "checkingMoveCount": 2,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -739,6 +794,7 @@
       "checkingMoveCount": 1,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -753,6 +809,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -767,6 +824,7 @@
       "checkingMoveCount": 1,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -781,6 +839,7 @@
       "checkingMoveCount": 1,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -795,6 +854,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -809,6 +869,7 @@
       "checkingMoveCount": 2,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -823,6 +884,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -837,6 +899,7 @@
       "checkingMoveCount": 1,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -851,6 +914,7 @@
       "checkingMoveCount": 7,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -865,6 +929,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -879,6 +944,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -893,6 +959,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -907,6 +974,7 @@
       "checkingMoveCount": 2,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -921,6 +989,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -935,6 +1004,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -949,6 +1019,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     },
     {
@@ -963,6 +1034,7 @@
       "checkingMoveCount": 0,
       "defenseMoveCount": 0,
       "mismatches": [],
+      "pythonShogiChecked": true,
       "pythonShogiDiff": null
     }
   ]

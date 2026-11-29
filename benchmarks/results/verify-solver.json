@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-29T08:02:53.860Z",
+  "verifiedAt": "2026-11-29T11:53:09.573Z",
   "engine": {
     "python": "3.13.1",
     "cshogi": "1.3.3",
@@ -10,6 +10,7 @@
   "matched": 30,
   "mismatched": 0,
   "limitedOrUnverified": 2,
+  "errorOrUncomparable": 0,
   "records": [
     {
       "id": "smoke-m1-head-gold",
@@ -23,7 +24,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -59,21 +63,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 39.446
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 36.084
         },
         "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
       },
-      "processTimeMs": 1637.83
+      "processTimeMs": 1254.91
     },
     {
       "id": "smoke-m1-double-check",
@@ -87,7 +97,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -123,21 +136,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 1.813
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.759
         },
         "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
       },
-      "processTimeMs": 1470.23
+      "processTimeMs": 1460.76
     },
     {
       "id": "smoke-m1-drop-pawn-avoid",
@@ -151,7 +170,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -191,21 +213,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 2.055
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.463
         },
         "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
       },
-      "processTimeMs": 1727.72
+      "processTimeMs": 1432.14
     },
     {
       "id": "smoke-m1-white-attacker",
@@ -219,7 +247,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -255,21 +286,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 1.794
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.806
         },
         "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
       },
-      "processTimeMs": 1872.4
+      "processTimeMs": 1498.8
     },
     {
       "id": "smoke-m1-multi-first",
@@ -283,7 +320,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -321,21 +361,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 1.683
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.448
         },
         "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
       },
-      "processTimeMs": 1599.4
+      "processTimeMs": 1507.5
     },
     {
       "id": "smoke-m1-dual-king",
@@ -349,7 +395,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -385,21 +434,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 1.675
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.177
         },
         "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
       },
-      "processTimeMs": 2119.69
+      "processTimeMs": 1588.15
     },
     {
       "id": "smoke-m1-corner-rook",
@@ -413,7 +468,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -451,21 +509,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 0,
-          "elapsedMs": 1.802
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.186
         },
         "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
       },
-      "processTimeMs": 1847.08
+      "processTimeMs": 1375.02
     },
     {
       "id": "smoke-m3-example",
@@ -479,7 +543,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 3,
@@ -513,27 +580,33 @@
         "solution": [
           "S*2d",
           "1c1d",
-          "2f1e"
+          "1f1e"
         ],
         "verification": {
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 1,
-          "elapsedMs": 1.828
+          "depthLimitedUnknownChildren": 1,
+          "elapsedMs": 1.379
         },
         "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
       },
-      "processTimeMs": 1660.94
+      "processTimeMs": 1547.42
     },
     {
       "id": "smoke-m3-white-attacker",
@@ -547,7 +620,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 3,
@@ -581,27 +657,33 @@
         "solution": [
           "S*8f",
           "9g9f",
-          "8d9e"
+          "9d9e"
         ],
         "verification": {
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 1,
-          "elapsedMs": 1.674
+          "depthLimitedUnknownChildren": 1,
+          "elapsedMs": 1.395
         },
         "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
       },
-      "processTimeMs": 3973.93
+      "processTimeMs": 1495.81
     },
     {
       "id": "smoke-m5-example",
@@ -615,7 +697,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 5,
@@ -659,21 +744,27 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 18,
-          "elapsedMs": 1.568
+          "depthLimitedUnknownChildren": 1,
+          "elapsedMs": 2.239
         },
         "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
       },
-      "processTimeMs": 3372.43
+      "processTimeMs": 1848.95
     },
     {
       "id": "smoke-m7-corridor-gold",
@@ -687,7 +778,10 @@
         "variations": false
       },
       "outcome": "limit-or-unverified",
-      "issues": [],
+      "category": "node-limit",
+      "failureStage": null,
+      "reason": "Solver reached maxNodes",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "node-limit"
       },
@@ -710,16 +804,23 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 545,
-          "elapsedMs": 2.223
+          "depthLimitedUnknownChildren": 5,
+          "elapsedMs": 4.222
         },
         "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 18415.65
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 8038.3
     },
     {
       "id": "smoke-interpose-useless",
@@ -733,7 +834,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 3,
@@ -767,27 +871,33 @@
         "solution": [
           "4e5e",
           "P*5b",
-          "5e5b+"
+          "3d5b+"
         ],
         "verification": {
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 11,
-          "elapsedMs": 1.66
+          "depthLimitedUnknownChildren": 2,
+          "elapsedMs": 2.218
         },
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
       },
-      "processTimeMs": 1562.62
+      "processTimeMs": 1475.01
     },
     {
       "id": "smoke-interpose-distant",
@@ -801,7 +911,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 5,
@@ -839,27 +952,33 @@
           "P*5c",
           "5f5c+",
           "P*5b",
-          "5c5b"
+          "3d5b+"
         ],
         "verification": {
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 59,
-          "elapsedMs": 1.965
+          "depthLimitedUnknownChildren": 2,
+          "elapsedMs": 3.176
         },
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
       },
-      "processTimeMs": 5505.37
+      "processTimeMs": 3417.29
     },
     {
       "id": "smoke-nomate-uchifuzume",
@@ -873,7 +992,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "no-mate"
       },
@@ -883,16 +1005,22 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": false,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": true,
           "searchedNodes": 58,
-          "elapsedMs": 1.8
+          "elapsedMs": 1.581
         },
         "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 1693.17
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1495.79
     },
     {
       "id": "smoke-nomate-escape",
@@ -906,7 +1034,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "no-mate"
       },
@@ -916,16 +1047,22 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": false,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": true,
           "searchedNodes": 23,
-          "elapsedMs": 1.798
+          "elapsedMs": 1.7
         },
         "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 1480.12
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1642.01
     },
     {
       "id": "smoke-nomate-no-check",
@@ -939,7 +1076,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "no-mate"
       },
@@ -949,16 +1089,22 @@
           "engine": "cshogi.DfPn",
           "version": "1.3.3",
           "method": "iterative-deepening-dfpn",
+          "forcedMateProven": false,
           "shortestVerified": true,
           "firstMovesVerified": true,
           "noMateProven": true,
           "searchedNodes": 0,
-          "elapsedMs": 2.145
+          "elapsedMs": 1.714
         },
         "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 1528.67
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1468.17
     },
     {
       "id": "smoke-m1-head-gold",
@@ -972,7 +1118,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1012,17 +1161,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 8,
-          "elapsedMs": 39.352
+          "elapsedMs": 39.202
         },
         "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
       },
-      "processTimeMs": 1545.1
+      "processTimeMs": 1453.49
     },
     {
       "id": "smoke-m1-double-check",
@@ -1036,7 +1189,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1076,17 +1232,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 10,
-          "elapsedMs": 3.68
+          "elapsedMs": 3.846
         },
         "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
       },
-      "processTimeMs": 1434.05
+      "processTimeMs": 1539.63
     },
     {
       "id": "smoke-m1-drop-pawn-avoid",
@@ -1100,7 +1260,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1144,17 +1307,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 8,
-          "elapsedMs": 2.06
+          "elapsedMs": 1.472
         },
         "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
       },
-      "processTimeMs": 1359.6
+      "processTimeMs": 2096.53
     },
     {
       "id": "smoke-m1-white-attacker",
@@ -1168,7 +1335,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1208,17 +1378,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 8,
-          "elapsedMs": 1.901
+          "elapsedMs": 1.579
         },
         "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
       },
-      "processTimeMs": 1723.81
+      "processTimeMs": 1845.82
     },
     {
       "id": "smoke-m1-multi-first",
@@ -1232,7 +1406,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1274,17 +1451,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 14,
-          "elapsedMs": 7.047
+          "elapsedMs": 7.239
         },
         "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
       },
-      "processTimeMs": 1401.35
+      "processTimeMs": 1543.27
     },
     {
       "id": "smoke-m1-dual-king",
@@ -1298,7 +1479,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1338,17 +1522,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 9,
-          "elapsedMs": 2.011
+          "elapsedMs": 2.193
         },
         "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
       },
-      "processTimeMs": 1401.95
+      "processTimeMs": 1551.4
     },
     {
       "id": "smoke-m1-corner-rook",
@@ -1362,7 +1550,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1404,17 +1595,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 7,
-          "elapsedMs": 1.877
+          "elapsedMs": 1.737
         },
         "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
       },
-      "processTimeMs": 1434.66
+      "processTimeMs": 1718.93
     },
     {
       "id": "smoke-m3-example",
@@ -1428,7 +1623,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 3,
@@ -1472,17 +1670,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 9,
-          "elapsedMs": 1.585
+          "elapsedMs": 2.584
         },
         "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
       },
-      "processTimeMs": 1357.56
+      "processTimeMs": 1622.85
     },
     {
       "id": "smoke-m3-white-attacker",
@@ -1496,7 +1698,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 3,
@@ -1540,17 +1745,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 9,
-          "elapsedMs": 2.238
+          "elapsedMs": 2.8
         },
         "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
       },
-      "processTimeMs": 1378.86
+      "processTimeMs": 1432.22
     },
     {
       "id": "smoke-m5-example",
@@ -1564,7 +1773,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 5,
@@ -1612,17 +1824,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 81,
-          "elapsedMs": 2.386
+          "elapsedMs": 2.244
         },
         "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
       },
-      "processTimeMs": 1767.3
+      "processTimeMs": 1791.54
     },
     {
       "id": "smoke-m7-corridor-gold",
@@ -1636,7 +1852,10 @@
         "variations": false
       },
       "outcome": "limit-or-unverified",
-      "issues": [],
+      "category": "node-limit",
+      "failureStage": null,
+      "reason": "Solver reached maxNodes",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "node-limit"
       },
@@ -1663,12 +1882,17 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 22892,
-          "elapsedMs": 109.598
+          "elapsedMs": 107.013
         },
         "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 9380.21
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 7744.97
     },
     {
       "id": "smoke-interpose-useless",
@@ -1682,7 +1906,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1722,17 +1949,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 4,
-          "elapsedMs": 2.166
+          "elapsedMs": 2.206
         },
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
       },
-      "processTimeMs": 1345.56
+      "processTimeMs": 1828.31
     },
     {
       "id": "smoke-interpose-distant",
@@ -1746,7 +1977,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "solved",
         "mateIn": 1,
@@ -1786,17 +2020,21 @@
           "firstMovesVerified": true,
           "noMateProven": false,
           "searchedNodes": 4,
-          "elapsedMs": 2.291
+          "elapsedMs": 1.901
         },
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
       },
-      "solutionValidation": {
+      "externalVerification": {
+        "status": "verified",
         "valid": true,
         "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
         "issues": [],
         "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
       },
-      "processTimeMs": 1277.7
+      "processTimeMs": 2141.22
     },
     {
       "id": "smoke-nomate-uchifuzume",
@@ -1810,7 +2048,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "no-mate"
       },
@@ -1824,12 +2065,17 @@
           "firstMovesVerified": true,
           "noMateProven": true,
           "searchedNodes": 67,
-          "elapsedMs": 2.65
+          "elapsedMs": 3.289
         },
         "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 1320.09
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1778.46
     },
     {
       "id": "smoke-nomate-escape",
@@ -1843,7 +2089,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "no-mate"
       },
@@ -1857,12 +2106,17 @@
           "firstMovesVerified": true,
           "noMateProven": true,
           "searchedNodes": 22,
-          "elapsedMs": 1.756
+          "elapsedMs": 2.306
         },
         "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 1420.43
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1561.48
     },
     {
       "id": "smoke-nomate-no-check",
@@ -1876,7 +2130,10 @@
         "variations": false
       },
       "outcome": "match",
-      "issues": [],
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
       "tsAnswer": {
         "status": "no-mate"
       },
@@ -1890,12 +2147,17 @@
           "firstMovesVerified": true,
           "noMateProven": true,
           "searchedNodes": 0,
-          "elapsedMs": 1.794
+          "elapsedMs": 2.328
         },
         "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
       },
-      "solutionValidation": null,
-      "processTimeMs": 1206.75
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1506.06
     }
   ]
 }

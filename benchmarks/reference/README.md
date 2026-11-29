@@ -1,34 +1,31 @@
 # 外部将棋エンジン連携（`benchmarks/reference/`）
 
-TypeScript 型レベル詰将棋ソルバー（`src/`）とは独立した外部将棋エンジンを用いて、ルール実装および探索結果の正確性を機械検証するためのモジュール群です。
+TypeScript 型レベル詰将棋ソルバー（`src/`）とは独立した外部将棋エンジンを用い、ルール・探索結果・代表手順・変化手順・データセット正解を機械検証するためのモジュール群です。
 
 ## 選定エンジンとバージョン
 
 | エンジン | バージョン | ライセンス | 役割 |
 |---|---|---|---|
-| **cshogi**（`cshogi.Board`, `cshogi.DfPn`） | `1.3.3`（Python `3.13.1`） | GPL-3.0（検証ツールとして独立実行・ソルバー本体へ非組込） | 主検証エンジン。片玉・双玉・先後反転・打ち歩詰め禁則・高速 C++ `DfPn` 詰み探索による最短詰み手数および全最短初手の厳密検証 |
-| **python-shogi**（`shogi.Board`） | `1.1.1` | GPL-3.0（同上） | 副検証エンジン。合法手集合の独立クロスチェック（`cshogi` と `python-shogi` の二重照合） |
+| **cshogi**（`cshogi.Board`, `cshogi.DfPn`） | `1.3.3`（Python `3.13.1`） | GPL-3.0（検証ツールとしてサブプロセス実行・`src/` 非組込） | 主検証エンジン。片玉・双玉・後手攻め・打ち歩詰め・反復深化 `DfPn` 探索 |
+| **python-shogi**（`shogi.Board`） | `1.1.1` | GPL-3.0（同上） | 副検証エンジン。合法手集合の独立クロスチェック |
 
-### 選定理由
+## `cshogi 1.3.3` `DfPn` の仕様と結果解釈
 
-- **片玉詰将棋への完全対応**: 詰将棋特有の「玉方のみ玉あり（攻め方玉なし）」局面を標準の `cshogi.Board(sfen)` および `cshogi.DfPn` がそのまま合法局面として扱える。
-- **双玉・後手攻め・打ち歩詰め禁則への対応**: 先手攻め・後手攻め・双玉局面における逆王手や打ち歩詰めを C++ 実装の高速なルールエンジンで厳密に処理できる。
-- **高速かつ再現可能な `DfPn` 詰み探索**: `set_max_depth(d)` と `set_max_search_node(n)` による反復深化で、`1`〜`19` 手詰の厳密な最短手数証明（`shortestVerified`）と `search_andnode` による全最短初手列挙（`firstMovesVerified`）を数十〜数百ミリ秒で完了できる。
-- **ライセンス分離**: GPL-3.0 ライブラリは `benchmarks/reference/engine_adapter.py` からサブプロセス経由で開発・検証用途のみに呼び出し、`src/` には一切リンク・配布しない。
+実機検証で確認した `cshogi.DfPn` の挙動は以下の通りです:
+
+- `MATE (1)`: 指定 `max_depth` 以内の強制詰みを証明。ただし単一の深い `max_depth` 呼び出しでは `get_pv()` が最短手数より長い手順を返す場合がある（実測確認済み）ため、`d = 1, 3, 5, ...` の反復深化が必須。
+- `NO_MATE (2)`: 深さ上限・ノード上限に一度も到達せず反証木が閉じた完全な不詰証明。
+- `UNKNOWN (0)`: 深さ上限到達またはノード上限（`searched_node >= max_search_node`）による未確定。
+- **`get_pv()` の最適性限界**: 反復深化で `d` 手詰を見つけた場合でも、`get_pv()` は手数 `d` でありながら途中の玉方応手が最長でない手順を返す場合がある（全 611 問再検証で 9〜15 手詰の 8 問で実測検出）。そのため `engine_adapter.py` に各手番で攻め方最短・玉方最長を再選択する `reconstruct_optimal_pv()` を実装しています。
+- **全最短初手検証**: `d == 1` は完全判定、`d <= 5` は `ExactAndOrVerifier` で完全判定、`d >= 7` は各王手子局面への `search_andnode(d - 1)` により検証し、ノード上限到達や PV フォールバック発生時は `firstMovesVerified: false` として厳密に区別します。
 
 ## ファイル構成
 
-- `engine_adapter.py`: `cshogi` / `python-shogi` をラップする Python CLI（`info`, `fill-hand`, `analyze`, `verify-tsume`, `validate-solution`, `generate-rule-positions`）。`tsume` モード用に `docs/tsume-rules.md` 4.2 節の無駄合い判定を独立実装した `ExactAndOrVerifier` も備える。
-- `adapter.ts`: Node.js から `engine_adapter.py` を JSON-over-stdio で呼び出す TypeScript ラッパー。
-- `verify-rules.ts`: `GenerateLegalMoves`・`GenerateAttackMovesTuple`・`GenerateDefenseMovesTuple`・`IsInCheck`・`IsCheckmate`・`ApplyMoves` を `cshogi` / `python-shogi` と突き合わせる CLI（`npm run verify:rules`）。
-- `verify-solver.ts`: `Solve` の評価結果型を抽出し、`cshogi` の検証結果および解答手順妥当性検証と照合する CLI（`npm run verify:solver`）。
+- `engine_adapter.py`: `cshogi` / `python-shogi` ラッパー、`ExactAndOrVerifier`（`docs/tsume-rules.md` 4.2 節の無駄合い判定実装）、`reconstruct_optimal_pv`、途中局面最適性および `solutions`/`variations` 検証機能を備えた Python CLI。
+- `adapter.ts`: Node.js ラッパー。タイムアウト（`EngineTimeoutError`）と実行失敗（`EngineExecutionError`）を明確に分離。
+- `verify-rules.ts`: 67 局面のルール検証 CLI（欠落・不正型抽出の黙殺禁止、`comparedCount` / `skippedCount` / `pythonShogiCheckedCount` 明示）。
+- `verify-solver.ts`: `run.ts` と同一の `evaluator.ts` 共通正誤判定を使用するソルバー比較検証 CLI（初期状態は常に `limit-or-unverified`）。
+- `cross-check-dfpn.py`: `cshogi.DfPn` と `ExactAndOrVerifier` の比較検証 CLI（`npm run verify:dfpn`）。
 
-## セットアップ（ローカル検証用）
-
-```bash
-pip install cshogi python-shogi
-npm run verify:rules
-npm run verify:solver
-```
-
-外部エンジンが未導入の環境（CI 等）では、データセットに記録済みの検証メタデータ（`expected.*.verification`）を利用して `npm run bench:validate -- --skip-engine` や `npm run bench:smoke -- --no-engine-validate` を実行でき、ユニットテスト（`npm run test:bench`）では外部エンジン依存テストが明示的に `skipped` 扱いとなります。
+> [!NOTE]
+> `ExactAndOrVerifier` と `cshogi.DfPn` はいずれも合法手生成に `cshogi.Board.legal_moves` を共有しているため、両者の比較は「完全に独立したルール実装同士の比較」ではなく「探索アルゴリズム・上限解釈・最短性/最長性の整合性検証」です。ルール自体の独立性は `python-shogi 1.1.1` とのクロスチェックで担保しています。

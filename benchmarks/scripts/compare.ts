@@ -89,7 +89,7 @@ export function compareBenchmarkRuns(
 
   const allowConfig = Boolean(options.allowConfigDifference);
   const allowEnv = Boolean(options.allowEnvDifference);
-  const strict = options.strict ?? (!allowConfig && !allowEnv);
+  const strict = options.strict ?? true;
   const mode: CompareMode = allowEnv
     ? "env-difference"
     : allowConfig
@@ -235,9 +235,11 @@ export function compareBenchmarkRuns(
     }
     if (b.config.fillDefenderHand !== a.config.fillDefenderHand) {
       const msg = `${id}: fillDefenderHand differs (before=${b.config.fillDefenderHand}, after=${a.config.fillDefenderHand})`;
-      excludedProblems.push({ id, reason: "fillDefenderHand mismatch" });
       addCheck("config", msg);
-      continue;
+      if (!allowConfig) {
+        excludedProblems.push({ id, reason: "fillDefenderHand mismatch" });
+        continue;
+      }
     }
     if (!allowConfig && b.config.rules !== a.config.rules) {
       excludedProblems.push({ id, reason: "rules mismatch" });
@@ -440,7 +442,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   const cmp = compareBenchmarkRuns(positional[0], positional[1], {
-    strict: strict || (!allowConfigDifference && !allowEnvDifference),
+    strict: true,
     allowConfigDifference,
     allowEnvDifference,
   });
