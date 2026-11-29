@@ -2,7 +2,10 @@ import type { EmptyHand } from "../../src/position/hand";
 import type { CreatePosition, Move } from "../../src/position/position";
 import type {
   AttackLoop,
+  ClassifyLeafDefenseMoves,
   DefendLoop,
+  DispatchAttackMoves,
+  DispatchDefenseMoves,
   RootAttackLoop,
   RootDefendLoop,
 } from "../../src/search/and-or";
@@ -14,6 +17,7 @@ import type {
   SolvePositionResult,
   SolveResult,
 } from "../../src/search/types";
+import type { FilterUselessInterpositionsUnchecked } from "../../src/tsume/useless-interposition";
 import type { Equal, Expect, ExpectExtends, IsTrue } from "../helpers";
 
 // ============================================================
@@ -222,6 +226,102 @@ type _IE_WideFirstMovesGuard = Expect<
       }
     >,
     { status: "internal-error"; reason: "unexpected-search-state" }
+  >
+>;
+
+// 9. Phase 6-A Section 2 回帰: 合法手生成の失敗（never）と空タプル（[]）の厳密な区別
+type _IE_GenFail_Leaf = Expect<
+  Equal<ClassifyLeafDefenseMoves<InCheckDefPos, "tsume", never>, "error">
+>;
+type _IE_GenEmpty_Leaf = Expect<
+  Equal<ClassifyLeafDefenseMoves<InCheckDefPos, "tsume", readonly []>, "mate">
+>;
+type _IE_GenFail_Atk = Expect<
+  Equal<
+    DispatchAttackMoves<
+      Mate1Pos,
+      1,
+      Budget5,
+      "tsume",
+      readonly [],
+      never
+    >,
+    {
+      kind: "internal-error";
+      reason: "move-generation-failed";
+      remainingBudget: Budget5;
+    }
+  >
+>;
+type _IE_GenEmpty_Atk = Expect<
+  Equal<
+    DispatchAttackMoves<
+      Mate1Pos,
+      1,
+      Budget5,
+      "tsume",
+      readonly [],
+      readonly []
+    >,
+    { kind: "no-mate"; remainingBudget: Budget5 }
+  >
+>;
+type _IE_GenFail_Def = Expect<
+  Equal<
+    DispatchDefenseMoves<
+      InCheckDefPos,
+      1,
+      Budget5,
+      "tsume",
+      readonly [Mate1Pos],
+      never
+    >,
+    {
+      kind: "internal-error";
+      reason: "move-generation-failed";
+      remainingBudget: Budget5;
+    }
+  >
+>;
+type _IE_GenEmpty_Def = Expect<
+  Equal<
+    DispatchDefenseMoves<
+      InCheckDefPos,
+      1,
+      Budget5,
+      "tsume",
+      readonly [Mate1Pos],
+      readonly []
+    >,
+    {
+      kind: "mate";
+      length: 0;
+      line: readonly [];
+      remainingBudget: Budget5;
+      remainingAttackerHand: EmptyHand;
+    }
+  >
+>;
+type _IE_FilterNever = Expect<
+  Equal<FilterUselessInterpositionsUnchecked<InCheckDefPos, never>, never>
+>;
+type _IE_GenFail_Propagate = Expect<
+  Equal<
+    FormatSolveResultToUSI<
+      HandleSearchAtDepthResult<
+        Mate1Pos,
+        5,
+        "tsume",
+        false,
+        1,
+        {
+          kind: "internal-error";
+          reason: "move-generation-failed";
+          remainingBudget: Budget5;
+        }
+      >
+    >,
+    { status: "internal-error"; reason: "move-generation-failed" }
   >
 >;
 
