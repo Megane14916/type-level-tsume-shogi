@@ -6,7 +6,7 @@ import type { Move, Position } from "../position/position";
 import type { PositionResolveOptions, ResolvePositionOutcome } from "./sfen";
 import type { ApplyMoves } from "./usi";
 
-type RankLabelMap = {
+export type RankLabelMap = {
   a: "一";
   b: "二";
   c: "三";
@@ -18,7 +18,7 @@ type RankLabelMap = {
   i: "九";
 };
 
-type PieceLabelMap = {
+export type PieceLabelMap = {
   bP: "歩";
   bL: "香";
   bN: "桂";
@@ -49,7 +49,7 @@ type PieceLabelMap = {
   "w+R": "v龍";
 };
 
-type HandKindLabelMap = {
+export type HandKindLabelMap = {
   R: "飛";
   B: "角";
   G: "金";
@@ -132,7 +132,7 @@ type JoinTokens<A extends string, B extends string> = [A] extends [""]
     ? A
     : `${A} ${B}`;
 
-type RenderHandTokens<H extends Hand> = JoinTokens<
+export type RenderHandTokens<H extends Hand> = JoinTokens<
   JoinTokens<
     JoinTokens<
       RenderSingleHandToken<"R", H["R"]>,
@@ -156,7 +156,7 @@ type RenderHandTokens<H extends Hand> = JoinTokens<
     : Res
   : "なし";
 
-type RenderTurn<S extends Side> = [S] extends ["b"] ? "先手" : "後手";
+export type RenderTurn<S extends Side> = [S] extends ["b"] ? "先手" : "後手";
 
 type FormatHandsSection<
   BText extends string,
