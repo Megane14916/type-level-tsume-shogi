@@ -79,33 +79,113 @@ type GenerateDefenseMovesForRules<
   Pos extends Position,
   Rules extends SearchRulesMode,
 > = GenerateDefenseMovesTupleUnchecked<Pos> extends infer Raw extends readonly Move[]
-  ? [Rules] extends ["tsume"]
-    ? FilterUselessInterpositionsUnchecked<Pos, Raw>
-    : Raw
-  : readonly [];
+  ? [Raw] extends [never]
+    ? never
+    : [Rules] extends ["tsume"]
+      ? FilterUselessInterpositionsUnchecked<Pos, Raw> extends infer Filtered extends readonly Move[]
+        ? [Filtered] extends [never]
+          ? never
+          : Filtered
+        : never
+      : Raw
+  : never;
 
 /**
- * 深さ 0（葉ノード）での玉方終端判定専用ヘルパー。
- * - 合法応手が空なら `true`（詰み）。
+ * 深さ 0（葉ノード）での玉方終端判定専用ヘルパー（3 値: `"mate" | "has-defense" | "error"`）。
+ * - 合法応手生成または無駄合除外が `never` になった場合は空タプルと区別し `"error"` を返す。
+ * - 合法応手が空タプル `[]` なら `"mate"`（詰み）。
  * - 盤上応手（`BoardMove` は先頭に生成され無駄合除外の対象外）が 1 つでも存在すれば、
- *   無駄合判定や応手整列を行わずに即座に `false`（詰みではない → `depth-limit`）を返す。
+ *   無駄合判定や応手整列を行わずに即座に `"has-defense"` を返す。
  */
+export type ClassifyLeafDefenseMoves<
+  Pos extends Position,
+  Rules extends SearchRulesMode,
+  Raw extends readonly Move[],
+> = [Raw] extends [never]
+  ? "error"
+  : [Raw] extends [readonly []]
+    ? "mate"
+    : [Rules] extends ["tsume"]
+      ? Raw extends readonly [infer First extends Move, ...readonly Move[]]
+        ? [First] extends [BoardMove]
+          ? "has-defense"
+          : FilterUselessInterpositionsUnchecked<Pos, Raw> extends infer Filtered extends readonly Move[]
+            ? [Filtered] extends [never]
+              ? "error"
+              : [Filtered] extends [readonly []]
+                ? "mate"
+                : "has-defense"
+            : "error"
+        : "error"
+      : "has-defense";
+
 type HasNoEffectiveDefenseAtLeaf<
   Pos extends Position,
   Rules extends SearchRulesMode,
 > = GenerateDefenseMovesTupleUnchecked<Pos> extends infer Raw extends readonly Move[]
-  ? Raw extends readonly []
-    ? true
-    : [Rules] extends ["tsume"]
-      ? Raw extends readonly [infer First extends Move, ...readonly Move[]]
-        ? [First] extends [BoardMove]
-          ? false
-          : FilterUselessInterpositionsUnchecked<Pos, Raw> extends readonly []
-            ? true
-            : false
-        : false
-      : false
-  : false;
+  ? ClassifyLeafDefenseMoves<Pos, Rules, Raw>
+  : "error";
+
+/**
+ * 攻め方ノードで生成された王手候補タプルを評価する内部ディスパッチ（`src/index.ts` 非公開）。
+ * `never` を空タプル（`no-mate`）と混同せず `move-generation-failed` として伝播させる。
+ */
+export type DispatchAttackMoves<
+  Pos extends Position,
+  RemainingPly extends number,
+  NextBudget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
+  Moves extends readonly Move[],
+> = [Moves] extends [never]
+  ? {
+      kind: "internal-error";
+      reason: "move-generation-failed";
+      remainingBudget: NextBudget;
+    }
+  : [Moves] extends [readonly []]
+    ? { kind: "no-mate"; remainingBudget: NextBudget }
+    : [RemainingPly] extends [0]
+      ? {
+          kind: "unknown";
+          reason: "depth-limit";
+          remainingBudget: NextBudget;
+        }
+      : AttackLoop<
+          Pos,
+          RemainingPly,
+          NextBudget,
+          Rules,
+          readonly [Pos, ...History],
+          Moves
+        >;
+
+/**
+ * 玉方ノードで生成された応手候補タプルを評価する内部ディスパッチ（`src/index.ts` 非公開）。
+ * `never` を空タプル（`mate`）と混同せず `move-generation-failed` として伝播させる。
+ */
+export type DispatchDefenseMoves<
+  Pos extends Position,
+  RemainingPly extends number,
+  NextBudget extends NodeBudget,
+  Rules extends SearchRulesMode,
+  History extends PositionHistory,
+  Replies extends readonly Move[],
+> = [Replies] extends [never]
+  ? {
+      kind: "internal-error";
+      reason: "move-generation-failed";
+      remainingBudget: NextBudget;
+    }
+  : [Replies] extends [readonly []]
+    ? {
+        kind: "mate";
+        length: 0;
+        line: readonly [];
+        remainingBudget: NextBudget;
+        remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+      }
+    : DefendLoop<Pos, RemainingPly, NextBudget, Rules, History, Replies>;
 
 /**
  * 攻め方（OR ノード）の子手ループ（内部用・`src/index.ts` 非公開）。
@@ -257,29 +337,30 @@ export type AttackNode<
   : IsBudgetExhausted<Budget> extends true
     ? { kind: "unknown"; reason: "node-limit"; remainingBudget: ZeroBudget }
     : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
-      ? OrderAttackMoves<
-          Pos,
-          GenerateAttackMovesTupleUnchecked<Pos>
-        > extends infer Moves extends readonly Move[]
-        ? Moves extends readonly []
-          ? { kind: "no-mate"; remainingBudget: NextBudget }
-          : [RemainingPly] extends [0]
-            ? {
-                kind: "unknown";
-                reason: "depth-limit";
-                remainingBudget: NextBudget;
-              }
-            : AttackLoop<
+      ? GenerateAttackMovesTupleUnchecked<Pos> extends infer RawMoves extends readonly Move[]
+        ? [RawMoves] extends [never]
+          ? {
+              kind: "internal-error";
+              reason: "move-generation-failed";
+              remainingBudget: NextBudget;
+            }
+          : OrderAttackMoves<Pos, RawMoves> extends infer Moves extends readonly Move[]
+            ? DispatchAttackMoves<
                 Pos,
                 RemainingPly,
                 NextBudget,
                 Rules,
-                readonly [Pos, ...History],
+                History,
                 Moves
               >
+            : {
+                kind: "internal-error";
+                reason: "move-generation-failed";
+                remainingBudget: NextBudget;
+              }
         : {
             kind: "internal-error";
-            reason: "unexpected-search-state";
+            reason: "move-generation-failed";
             remainingBudget: NextBudget;
           }
       : {
@@ -422,35 +503,61 @@ export type DefendNode<
       }
     : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
       ? [RemainingPly] extends [0]
-        ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends true
-          ? {
-              kind: "mate";
-              length: 0;
-              line: readonly [];
-              remainingBudget: NextBudget;
-              remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
-            }
-          : {
-              kind: "unknown";
-              reason: "depth-limit";
-              remainingBudget: NextBudget;
-            }
-        : OrderDefenseMoves<
-              Pos,
-              GenerateDefenseMovesForRules<Pos, Rules>
-            > extends infer Replies extends readonly Move[]
-          ? Replies extends readonly []
+        ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends infer LeafState
+          ? [LeafState] extends [never]
             ? {
-                kind: "mate";
-                length: 0;
-                line: readonly [];
+                kind: "internal-error";
+                reason: "move-generation-failed";
                 remainingBudget: NextBudget;
-                remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
               }
-            : DefendLoop<Pos, RemainingPly, NextBudget, Rules, History, Replies>
+            : [LeafState] extends ["mate"]
+              ? {
+                  kind: "mate";
+                  length: 0;
+                  line: readonly [];
+                  remainingBudget: NextBudget;
+                  remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+                }
+              : [LeafState] extends ["has-defense"]
+                ? {
+                    kind: "unknown";
+                    reason: "depth-limit";
+                    remainingBudget: NextBudget;
+                  }
+                : {
+                    kind: "internal-error";
+                    reason: "move-generation-failed";
+                    remainingBudget: NextBudget;
+                  }
           : {
               kind: "internal-error";
-              reason: "unexpected-search-state";
+              reason: "move-generation-failed";
+              remainingBudget: NextBudget;
+            }
+        : GenerateDefenseMovesForRules<Pos, Rules> extends infer RawReplies extends readonly Move[]
+          ? [RawReplies] extends [never]
+            ? {
+                kind: "internal-error";
+                reason: "move-generation-failed";
+                remainingBudget: NextBudget;
+              }
+            : OrderDefenseMoves<Pos, RawReplies> extends infer Replies extends readonly Move[]
+              ? DispatchDefenseMoves<
+                  Pos,
+                  RemainingPly,
+                  NextBudget,
+                  Rules,
+                  History,
+                  Replies
+                >
+              : {
+                  kind: "internal-error";
+                  reason: "move-generation-failed";
+                  remainingBudget: NextBudget;
+                }
+          : {
+              kind: "internal-error";
+              reason: "move-generation-failed";
               remainingBudget: NextBudget;
             }
       : {
@@ -631,45 +738,78 @@ type RootDefendNode<
         }
       : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
         ? [RemainingPly] extends [0]
-          ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends true
-            ? {
-                kind: "mate";
-                length: 0;
-                line: readonly [];
-                variations: readonly [];
-                remainingBudget: NextBudget;
-                remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
-              }
-            : {
-                kind: "unknown";
-                reason: "depth-limit";
-                remainingBudget: NextBudget;
-              }
-          : OrderDefenseMoves<
-                Pos,
-                GenerateDefenseMovesForRules<Pos, Rules>
-              > extends infer Replies extends readonly Move[]
-            ? Replies extends readonly []
+          ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends infer LeafState
+            ? [LeafState] extends [never]
               ? {
-                  kind: "mate";
-                  length: 0;
-                  line: readonly [];
-                  variations: readonly [];
+                  kind: "internal-error";
+                  reason: "move-generation-failed";
                   remainingBudget: NextBudget;
-                  remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
                 }
-              : RootDefendLoop<
-                  Pos,
-                  FirstMove,
-                  RemainingPly,
-                  NextBudget,
-                  Rules,
-                  History,
-                  Replies
-                >
+              : [LeafState] extends ["mate"]
+                ? {
+                    kind: "mate";
+                    length: 0;
+                    line: readonly [];
+                    variations: readonly [];
+                    remainingBudget: NextBudget;
+                    remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+                  }
+                : [LeafState] extends ["has-defense"]
+                  ? {
+                      kind: "unknown";
+                      reason: "depth-limit";
+                      remainingBudget: NextBudget;
+                    }
+                  : {
+                      kind: "internal-error";
+                      reason: "move-generation-failed";
+                      remainingBudget: NextBudget;
+                    }
             : {
                 kind: "internal-error";
-                reason: "unexpected-search-state";
+                reason: "move-generation-failed";
+                remainingBudget: NextBudget;
+              }
+          : GenerateDefenseMovesForRules<Pos, Rules> extends infer RawReplies extends readonly Move[]
+            ? [RawReplies] extends [never]
+              ? {
+                  kind: "internal-error";
+                  reason: "move-generation-failed";
+                  remainingBudget: NextBudget;
+                }
+              : OrderDefenseMoves<Pos, RawReplies> extends infer Replies extends readonly Move[]
+                ? [Replies] extends [never]
+                  ? {
+                      kind: "internal-error";
+                      reason: "move-generation-failed";
+                      remainingBudget: NextBudget;
+                    }
+                  : [Replies] extends [readonly []]
+                    ? {
+                        kind: "mate";
+                        length: 0;
+                        line: readonly [];
+                        variations: readonly [];
+                        remainingBudget: NextBudget;
+                        remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
+                      }
+                    : RootDefendLoop<
+                        Pos,
+                        FirstMove,
+                        RemainingPly,
+                        NextBudget,
+                        Rules,
+                        History,
+                        Replies
+                      >
+                : {
+                    kind: "internal-error";
+                    reason: "move-generation-failed";
+                    remainingBudget: NextBudget;
+                  }
+            : {
+                kind: "internal-error";
+                reason: "move-generation-failed";
                 remainingBudget: NextBudget;
               }
         : {
@@ -891,30 +1031,45 @@ export type SearchAtDepth<
 > = IsBudgetExhausted<Budget> extends true
   ? { kind: "unknown"; reason: "node-limit"; remainingBudget: ZeroBudget }
   : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
-    ? OrderAttackMoves<
-        Pos,
-        GenerateAttackMovesTupleUnchecked<Pos>
-      > extends infer Moves extends readonly Move[]
-      ? Moves extends readonly []
-        ? { kind: "no-mate"; remainingBudget: NextBudget }
-        : [Depth] extends [0]
-          ? {
-              kind: "unknown";
-              reason: "depth-limit";
+    ? GenerateAttackMovesTupleUnchecked<Pos> extends infer RawMoves extends readonly Move[]
+      ? [RawMoves] extends [never]
+        ? {
+            kind: "internal-error";
+            reason: "move-generation-failed";
+            remainingBudget: NextBudget;
+          }
+        : OrderAttackMoves<Pos, RawMoves> extends infer Moves extends readonly Move[]
+          ? [Moves] extends [never]
+            ? {
+                kind: "internal-error";
+                reason: "move-generation-failed";
+                remainingBudget: NextBudget;
+              }
+            : [Moves] extends [readonly []]
+              ? { kind: "no-mate"; remainingBudget: NextBudget }
+              : [Depth] extends [0]
+                ? {
+                    kind: "unknown";
+                    reason: "depth-limit";
+                    remainingBudget: NextBudget;
+                  }
+                : RootAttackLoop<
+                    Pos,
+                    Depth,
+                    NextBudget,
+                    Rules,
+                    IncludeVariations,
+                    readonly [Pos],
+                    Moves
+                  >
+          : {
+              kind: "internal-error";
+              reason: "move-generation-failed";
               remainingBudget: NextBudget;
             }
-          : RootAttackLoop<
-              Pos,
-              Depth,
-              NextBudget,
-              Rules,
-              IncludeVariations,
-              readonly [Pos],
-              Moves
-            >
       : {
           kind: "internal-error";
-          reason: "unexpected-search-state";
+          reason: "move-generation-failed";
           remainingBudget: NextBudget;
         }
     : {

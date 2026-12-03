@@ -1,0 +1,7 @@
+id,category,expectedStatus,expectedMateIn,actualStatus,actualMateIn,processTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+smoke-m1-head-gold,correct,solved,1,solved,1,1500,1.283,1.338,592408,112105,196775,false,false,,high-attack-branching|short-wide|single-king|single-line|smoke,Verified shortest mateIn=1
+smoke-m1-multi-first,correct,solved,1,solved,1,3695,3.169,3.316,718727,117570,202381,false,false,,high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king|smoke,Verified shortest mateIn=1
+smoke-m1-corner-rook,correct,solved,1,solved,1,2259,1.938,2.019,615914,113423,197972,false,false,,major-piece|multiple-first-moves|promotion-choice|short-wide|single-king|smoke,Verified shortest mateIn=1
+smoke-m3-example,correct,solved,3,solved,3,7864,7.113,7.235,753711,115151,199611,false,false,,single-king|single-line|smoke,Verified shortest mateIn=3
+smoke-m5-example,correct,solved,5,solved,5,5467,4.919,5.002,2697269,136182,224827,false,false,,extra-pieces|single-king|single-line|smoke,Verified shortest mateIn=5
+smoke-nomate-escape,correct,no-mate,,no-mate,,2129,1.827,1.901,672193,114207,199113,false,false,,no-mate|single-king|smoke,Verified proven no-mate

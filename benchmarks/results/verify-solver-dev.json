@@ -1,0 +1,1935 @@
+{
+  "verifiedAt": "2026-11-29T13:15:12.849Z",
+  "engine": {
+    "python": "3.13.1",
+    "cshogi": "1.3.3",
+    "pythonShogi": "1.1.1"
+  },
+  "dataset": "benchmarks\\datasets\\development.json",
+  "totalChecks": 25,
+  "matched": 25,
+  "mismatched": 0,
+  "limitedOrUnverified": 0,
+  "errorOrUncomparable": 0,
+  "records": [
+    {
+      "id": "dev-m1-001",
+      "sfen": "3pkl3/9/1+b1KG4/9/9/9/9/9/9 b GS 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "S*5b",
+          "5c5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 1,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b",
+          "G*5b",
+          "S*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 38.026
+        },
+        "effectiveSfen": "3pkl3/9/1+b1KG4/9/9/9/9/9/9 b GS 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3pkl3/9/1+b1KG4/9/9/9/9/9/9 b GS 1"
+      },
+      "processTimeMs": 1568.98
+    },
+    {
+      "id": "dev-m1-002",
+      "sfen": "1lk6/8L/1P+PP+PP+PP+P/2+R6/9/9/9/9/9 b GS 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*7b"
+        ],
+        "firstMoves": [
+          "G*7b",
+          "G*6b",
+          "S*7b",
+          "S*6b",
+          "5c6b",
+          "6c6b+",
+          "7c7b",
+          "7c6b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 1,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c6b",
+          "6c6b+",
+          "7c6b",
+          "7c7b",
+          "G*6b",
+          "G*7b",
+          "S*6b",
+          "S*7b"
+        ],
+        "solution": [
+          "G*6b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.996
+        },
+        "effectiveSfen": "1lk6/8L/1P+PP+PP+PP+P/2+R6/9/9/9/9/9 b GS 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "1lk6/8L/1P+PP+PP+PP+P/2+R6/9/9/9/9/9 b GS 1"
+      },
+      "processTimeMs": 1468.01
+    },
+    {
+      "id": "dev-m1-003",
+      "sfen": "lk7/8L/+PP+PP+PP+PP+P/1+R7/9/9/9/9/9 b 2GS 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*8b"
+        ],
+        "firstMoves": [
+          "G*8b",
+          "G*7b",
+          "S*8b",
+          "S*7b",
+          "7c8b",
+          "8c8b+",
+          "9c8b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 1,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "7c8b",
+          "8c8b+",
+          "9c8b",
+          "G*7b",
+          "G*8b",
+          "S*7b",
+          "S*8b"
+        ],
+        "solution": [
+          "G*7b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.781
+        },
+        "effectiveSfen": "lk7/8L/+PP+PP+PP+PP+P/1+R7/9/9/9/9/9 b 2GS 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "lk7/8L/+PP+PP+PP+PP+P/1+R7/9/9/9/9/9 b 2GS 1"
+      },
+      "processTimeMs": 1402.63
+    },
+    {
+      "id": "dev-m1-004",
+      "sfen": "3pkl3/9/4G4/2g1K4/9/9/9/9/9 b RG 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 1
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "solution": [
+          "R*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.649
+        },
+        "effectiveSfen": "3pkl3/9/4G4/2g1K4/9/9/9/9/9 b RG 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3pkl3/9/4G4/2g1K4/9/9/9/9/9 b RG 1"
+      },
+      "processTimeMs": 1366.65
+    },
+    {
+      "id": "dev-m1-005",
+      "sfen": "5pkl1/9/3b1KG2/9/9/9/9/9/9 b RG 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*3b"
+        ],
+        "firstMoves": [
+          "G*3b",
+          "R*3b",
+          "3c3b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 1
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "3c3b",
+          "G*3b",
+          "R*3b"
+        ],
+        "solution": [
+          "R*3b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.337
+        },
+        "effectiveSfen": "5pkl1/9/3b1KG2/9/9/9/9/9/9 b RG 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "5pkl1/9/3b1KG2/9/9/9/9/9/9 b RG 1"
+      },
+      "processTimeMs": 1423.34
+    },
+    {
+      "id": "dev-m1-006",
+      "sfen": "3pkl3/9/4G4/2g1K4/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.364
+        },
+        "effectiveSfen": "3pkl3/9/4G4/2g1K4/9/9/9/9/9 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3pkl3/9/4G4/2g1K4/9/9/9/9/9 b G 1"
+      },
+      "processTimeMs": 1461.35
+    },
+    {
+      "id": "dev-m1-007",
+      "sfen": "3pkl3/9/4G4/9/2g1K4/9/9/9/9 b 2G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.486
+        },
+        "effectiveSfen": "3pkl3/9/4G4/9/2g1K4/9/9/9/9 b 2G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3pkl3/9/4G4/9/2g1K4/9/9/9/9 b 2G 1"
+      },
+      "processTimeMs": 1649.58
+    },
+    {
+      "id": "dev-m1-008",
+      "sfen": "7pk/9/5g1KG/9/9/9/9/9/9 b GS 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*1b"
+        ],
+        "firstMoves": [
+          "G*1b",
+          "S*1b",
+          "1c1b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 1,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c1b",
+          "G*1b",
+          "S*1b"
+        ],
+        "solution": [
+          "G*1b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.314
+        },
+        "effectiveSfen": "7pk/9/5g1KG/9/9/9/9/9/9 b GS 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7pk/9/5g1KG/9/9/9/9/9/9 b GS 1"
+      },
+      "processTimeMs": 1362.67
+    },
+    {
+      "id": "dev-m1-009",
+      "sfen": "3lkl3/9/3SG4/9/9/9/9/9/9 b SP 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "S*5b"
+        ],
+        "firstMoves": [
+          "S*5b",
+          "5c5b",
+          "6c5b+",
+          "6c5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b",
+          "6c5b",
+          "6c5b+",
+          "S*5b"
+        ],
+        "solution": [
+          "S*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.975
+        },
+        "effectiveSfen": "3lkl3/9/3SG4/9/9/9/9/9/9 b SP2r2b3g2s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/3SG4/9/9/9/9/9/9 b SP2r2b3g2s4n2l17p 1"
+      },
+      "processTimeMs": 1306.14
+    },
+    {
+      "id": "dev-m1-010",
+      "sfen": "2lk5/8l/2pP+BPpPp/9/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*6b"
+        ],
+        "firstMoves": [
+          "G*6b",
+          "5c6b",
+          "6c6b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c6b",
+          "6c6b+",
+          "G*6b"
+        ],
+        "solution": [
+          "G*6b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.781
+        },
+        "effectiveSfen": "2lk5/8l/2pP+BPpPp/9/9/9/9/9/9 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "2lk5/8l/2pP+BPpPp/9/9/9/9/9/9 b G 1"
+      },
+      "processTimeMs": 1393.28
+    },
+    {
+      "id": "dev-m1-011",
+      "sfen": "5lk2/8l/5Pp+Bp/9/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*3b"
+        ],
+        "firstMoves": [
+          "G*3b",
+          "G*2b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b",
+          "G*3b"
+        ],
+        "solution": [
+          "G*2b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.525
+        },
+        "effectiveSfen": "5lk2/8l/5Pp+Bp/9/9/9/9/9/9 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "5lk2/8l/5Pp+Bp/9/9/9/9/9/9 b G 1"
+      },
+      "processTimeMs": 1251.2
+    },
+    {
+      "id": "dev-m1-012",
+      "sfen": "7pk/9/8G/6s1K/9/9/9/9/9 b 2G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*1b"
+        ],
+        "firstMoves": [
+          "G*1b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*1b"
+        ],
+        "solution": [
+          "G*1b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.14
+        },
+        "effectiveSfen": "7pk/9/8G/6s1K/9/9/9/9/9 b 2G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7pk/9/8G/6s1K/9/9/9/9/9 b 2G 1"
+      },
+      "processTimeMs": 1613.62
+    },
+    {
+      "id": "dev-m1-013",
+      "sfen": "2lk5/8l/2pPGPpPp/3+R5/9/9/9/9/9 b 3G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*6b"
+        ],
+        "firstMoves": [
+          "G*6b",
+          "5c6b",
+          "6c6b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 2,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c6b",
+          "6c6b+",
+          "G*6b"
+        ],
+        "solution": [
+          "G*6b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.269
+        },
+        "effectiveSfen": "2lk5/8l/2pPGPpPp/3+R5/9/9/9/9/9 b 3G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "2lk5/8l/2pPGPpPp/3+R5/9/9/9/9/9 b 3G 1"
+      },
+      "processTimeMs": 1537.88
+    },
+    {
+      "id": "dev-m1-014",
+      "sfen": "4lk3/8l/4pPGPp/5+R3/9/9/9/9/9 b GN 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*4b"
+        ],
+        "firstMoves": [
+          "G*4b",
+          "3c4b",
+          "4c4b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 1,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "3c4b",
+          "4c4b+",
+          "G*4b"
+        ],
+        "solution": [
+          "G*4b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.913
+        },
+        "effectiveSfen": "4lk3/8l/4pPGPp/5+R3/9/9/9/9/9 b GN 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "4lk3/8l/4pPGPp/5+R3/9/9/9/9/9 b GN 1"
+      },
+      "processTimeMs": 1387.91
+    },
+    {
+      "id": "dev-m1-015",
+      "sfen": "k8/8L/+PP+PP+PP+PP+P/+R8/9/9/9/9/9 b GL 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*9b"
+        ],
+        "firstMoves": [
+          "G*9b",
+          "G*8b",
+          "7c8b",
+          "8c8b+",
+          "9c9b",
+          "9c8b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 1,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "7c8b",
+          "8c8b+",
+          "9c8b",
+          "9c9b",
+          "G*8b",
+          "G*9b"
+        ],
+        "solution": [
+          "G*8b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.777
+        },
+        "effectiveSfen": "k8/8L/+PP+PP+PP+PP+P/+R8/9/9/9/9/9 b GL 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "k8/8L/+PP+PP+PP+PP+P/+R8/9/9/9/9/9 b GL 1"
+      },
+      "processTimeMs": 1248.39
+    },
+    {
+      "id": "dev-m1-016",
+      "sfen": "1lk6/1pp1ppppp/3G5/2+R6/9/9/9/9/9 b GN 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*6b"
+        ],
+        "firstMoves": [
+          "G*6b",
+          "6c7b",
+          "7d7b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 1,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "6c7b",
+          "7d7b",
+          "G*6b"
+        ],
+        "solution": [
+          "G*6b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.378
+        },
+        "effectiveSfen": "1lk6/1pp1ppppp/3G5/2+R6/9/9/9/9/9 b GN 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "1lk6/1pp1ppppp/3G5/2+R6/9/9/9/9/9 b GN 1"
+      },
+      "processTimeMs": 1392.75
+    },
+    {
+      "id": "dev-m1-017",
+      "sfen": "3lk4/3pp1ppp/5+R3/9/9/9/9/9/9 b 2GS 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*4b"
+        ],
+        "firstMoves": [
+          "G*4b",
+          "G*4a",
+          "S*4b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 1,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*4a",
+          "G*4b",
+          "S*4b"
+        ],
+        "solution": [
+          "G*4a"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.409
+        },
+        "effectiveSfen": "3lk4/3pp1ppp/5+R3/9/9/9/9/9/9 b 2GS 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lk4/3pp1ppp/5+R3/9/9/9/9/9/9 b 2GS 1"
+      },
+      "processTimeMs": 1338.02
+    },
+    {
+      "id": "dev-m1-018",
+      "sfen": "6lkl/9/6+PG1/9/9/9/9/9/9 b NP 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "2c2b"
+        ],
+        "firstMoves": [
+          "2c2b",
+          "3c2b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 1,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "2c2b",
+          "3c2b"
+        ],
+        "solution": [
+          "2c2b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.631
+        },
+        "effectiveSfen": "6lkl/9/6+PG1/9/9/9/9/9/9 b NP2r2b3g4s3n2l16p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "6lkl/9/6+PG1/9/9/9/9/9/9 b NP2r2b3g4s3n2l16p 1"
+      },
+      "processTimeMs": 1488.28
+    },
+    {
+      "id": "dev-m1-019",
+      "sfen": "k8/8l/1+BpPpPpPp/9/9/9/9/9/9 b 2G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*9b"
+        ],
+        "firstMoves": [
+          "G*9b",
+          "G*8b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*8b",
+          "G*9b"
+        ],
+        "solution": [
+          "G*8b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.884
+        },
+        "effectiveSfen": "k8/8l/1+BpPpPpPp/9/9/9/9/9/9 b 2G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "k8/8l/1+BpPpPpPp/9/9/9/9/9/9 b 2G 1"
+      },
+      "processTimeMs": 1750.69
+    },
+    {
+      "id": "dev-m1-020",
+      "sfen": "2lk5/2PpPpPpP/4G4/3+R5/9/9/9/9/9 b GL 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "5c6b"
+        ],
+        "firstMoves": [
+          "5c6b",
+          "6d6b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 1,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c6b",
+          "6d6b"
+        ],
+        "solution": [
+          "6d6b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.719
+        },
+        "effectiveSfen": "2lk5/2PpPpPpP/4G4/3+R5/9/9/9/9/9 b GL 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "2lk5/2PpPpPpP/4G4/3+R5/9/9/9/9/9 b GL 1"
+      },
+      "processTimeMs": 1503.81
+    },
+    {
+      "id": "dev-m1-021",
+      "sfen": "3lkl3/9/3BG4/9/9/9/9/9/9 b P 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "5c5b"
+        ],
+        "firstMoves": [
+          "5c5b",
+          "6c5b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b",
+          "6c5b+"
+        ],
+        "solution": [
+          "6c5b+"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.383
+        },
+        "effectiveSfen": "3lkl3/9/3BG4/9/9/9/9/9/9 b P2rb3g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/3BG4/9/9/9/9/9/9 b P2rb3g4s4n2l17p 1"
+      },
+      "processTimeMs": 1286.96
+    },
+    {
+      "id": "dev-m1-022",
+      "sfen": "4lk3/4pp1pp/6G2/5+R3/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*3b"
+        ],
+        "firstMoves": [
+          "G*3b",
+          "3c4b",
+          "4d4b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "3c4b",
+          "4d4b",
+          "G*3b"
+        ],
+        "solution": [
+          "G*3b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.648
+        },
+        "effectiveSfen": "4lk3/4pp1pp/6G2/5+R3/9/9/9/9/9 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "4lk3/4pp1pp/6G2/5+R3/9/9/9/9/9 b G 1"
+      },
+      "processTimeMs": 1378.51
+    },
+    {
+      "id": "dev-m1-023",
+      "sfen": "5lkl1/9/5+PG2/9/9/9/9/9/9 b P 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "3c3b"
+        ],
+        "firstMoves": [
+          "3c3b",
+          "4c3b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "3c3b",
+          "4c3b"
+        ],
+        "solution": [
+          "3c3b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 2.556
+        },
+        "effectiveSfen": "5lkl1/9/5+PG2/9/9/9/9/9/9 b P2r2b3g4s4n2l16p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "5lkl1/9/5+PG2/9/9/9/9/9/9 b P2r2b3g4s4n2l16p 1"
+      },
+      "processTimeMs": 1336.76
+    },
+    {
+      "id": "dev-m1-024",
+      "sfen": "k8/1pPpPpPpP/1+B6G/9/9/9/9/9/9 b 2GS 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*9b"
+        ],
+        "firstMoves": [
+          "G*9b",
+          "S*9b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 1,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*9b",
+          "S*9b"
+        ],
+        "solution": [
+          "G*9b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.632
+        },
+        "effectiveSfen": "k8/1pPpPpPpP/1+B6G/9/9/9/9/9/9 b 2GS 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "k8/1pPpPpPpP/1+B6G/9/9/9/9/9/9 b 2GS 1"
+      },
+      "processTimeMs": 1480.69
+    },
+    {
+      "id": "dev-m1-025",
+      "sfen": "3lk4/3PpPpPp/4+R4/9/9/9/9/9/9 b 2G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*4a"
+        ],
+        "firstMoves": [
+          "G*4a"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*4a"
+        ],
+        "solution": [
+          "G*4a"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.556
+        },
+        "effectiveSfen": "3lk4/3PpPpPp/4+R4/9/9/9/9/9/9 b 2G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lk4/3PpPpPp/4+R4/9/9/9/9/9/9 b 2G 1"
+      },
+      "processTimeMs": 1448.4
+    }
+  ]
+}

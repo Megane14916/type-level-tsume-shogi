@@ -1,0 +1,655 @@
+{
+  "meta": {
+    "runId": "run_1795937699758_30240",
+    "fingerprint": "39f4ef431cf5954d93063aaa",
+    "gitCommit": "b25ec3890d56-dirty",
+    "tsVersion": "7.0.2",
+    "nodeVersion": "v26.13.1",
+    "engineInfo": {
+      "python": "3.13.1",
+      "cshogi": "1.3.3",
+      "pythonShogi": "1.1.1"
+    },
+    "os": "win32 10.0.26200 (x64)",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "totalMemoryGB": 15.69,
+    "dataset": "evaluation",
+    "datasetVersion": "1.0.0",
+    "datasetSha256": "aa98e16b785886544ab9b2a8e3b49bbdfc1752b5568dd5e46b5ecf14db9eef2a",
+    "config": {
+      "preset": "medium",
+      "rules": "all-defenses",
+      "maxDepth": 15,
+      "maxNodes": 5000,
+      "fillDefenderHand": true,
+      "variations": false
+    },
+    "timeoutMs": 25000,
+    "jobs": 1,
+    "startedAt": "2026-11-29T07:34:59.759Z",
+    "finishedAt": "2026-11-29T07:37:37.092Z"
+  },
+  "records": [
+    {
+      "id": "eval-m5-003",
+      "sfen": "lk6l/1pppppppp/9/2R6/9/9/9/9/9 b RG 1",
+      "tags": [
+        "corridor-chase",
+        "extra-pieces",
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "short-wide",
+        "single-king"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 102,
+          "elapsedMs": 6.645
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "R*2a",
+          "R*3a",
+          "R*4a",
+          "R*5a",
+          "R*6a"
+        ],
+        "solution": [
+          "R*2a",
+          "8a9b",
+          "7d9d",
+          "9b8c",
+          "G*8d"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 768185,
+        "types": 325236,
+        "instantiations": 20913480,
+        "memoryUsedKB": 473234,
+        "memoryAllocs": 28427983,
+        "configTimeSec": null,
+        "parseTimeSec": 0.038,
+        "bindTimeSec": 0.014,
+        "checkTimeSec": 21.673,
+        "emitTimeSec": 0.002,
+        "totalTimeSec": 21.732
+      },
+      "processTimeMs": 22324,
+      "extractTimeMs": null,
+      "peakRssKB": 473234,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:35:22.103Z"
+    },
+    {
+      "id": "eval-m5-004",
+      "sfen": "2lk5/2PpPpPpP/4+R4/9/9/9/9/9/9 b GN 1",
+      "tags": [
+        "corridor-chase",
+        "extra-pieces",
+        "major-piece",
+        "single-king",
+        "single-line"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 87,
+          "elapsedMs": 5.922
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "solution": [
+          "5b5a+",
+          "6a7b",
+          "N*8d",
+          "7b8b",
+          "G*9b"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 896168,
+        "types": 366940,
+        "instantiations": 23364542,
+        "memoryUsedKB": 528323,
+        "memoryAllocs": 33282414,
+        "configTimeSec": null,
+        "parseTimeSec": 0.073,
+        "bindTimeSec": 0.026,
+        "checkTimeSec": 23.943,
+        "emitTimeSec": null,
+        "totalTimeSec": 24.046
+      },
+      "processTimeMs": 24619,
+      "extractTimeMs": null,
+      "peakRssKB": 528323,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:35:46.735Z"
+    },
+    {
+      "id": "eval-m7-001",
+      "sfen": "5knl1/9/3n5/6L2/9/9/9/9/9 b 2RG 1",
+      "tags": [
+        "distant-interposition",
+        "high-attack-branching",
+        "interposition",
+        "major-piece",
+        "move-interposition",
+        "promotion-choice",
+        "single-king"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 16772,
+          "elapsedMs": 164.449
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "R*4d"
+        ],
+        "solution": [
+          "R*4d",
+          "4a5a",
+          "R*4a",
+          "5a6b",
+          "4a4b+",
+          "6b6a",
+          "G*6b"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 544406,
+        "types": 257587,
+        "instantiations": 10607545,
+        "memoryUsedKB": 379006,
+        "memoryAllocs": 16305574,
+        "configTimeSec": null,
+        "parseTimeSec": 0.052,
+        "bindTimeSec": 0.016,
+        "checkTimeSec": 6.406,
+        "emitTimeSec": null,
+        "totalTimeSec": 6.476
+      },
+      "processTimeMs": 6863,
+      "extractTimeMs": null,
+      "peakRssKB": 379006,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:35:53.610Z"
+    },
+    {
+      "id": "eval-m7-003",
+      "sfen": "9/9/7k1/9/5s1+B1/6L2/3+B5/9/9 b GP 1",
+      "tags": [
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "single-king"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 2526,
+          "elapsedMs": 23.5
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "2e3d",
+          "6g4e"
+        ],
+        "solution": [
+          "2e3d",
+          "2c2b",
+          "3d3c",
+          "2b1b",
+          "G*2b",
+          "1b1c",
+          "3c2c"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 627101,
+        "types": 308198,
+        "instantiations": 15853211,
+        "memoryUsedKB": 425354,
+        "memoryAllocs": 23781353,
+        "configTimeSec": null,
+        "parseTimeSec": 0.066,
+        "bindTimeSec": 0.017,
+        "checkTimeSec": 12.358,
+        "emitTimeSec": null,
+        "totalTimeSec": 12.443
+      },
+      "processTimeMs": 12812,
+      "extractTimeMs": null,
+      "peakRssKB": 425354,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:36:06.437Z"
+    },
+    {
+      "id": "eval-m9-001",
+      "sfen": "7pk/9/8G/6+b1K/9/9/9/9/9 b GS 1",
+      "tags": [
+        "counter-check",
+        "dual-king",
+        "interposition",
+        "promotion-choice"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1020,
+          "elapsedMs": 6.314
+        },
+        "mateIn": 9,
+        "firstMoves": [
+          "S*1b"
+        ],
+        "solution": [
+          "S*1b",
+          "3d1b",
+          "1c1b",
+          "1a1b",
+          "B*3d",
+          "G*2c",
+          "3d2c+",
+          "1b1a",
+          "G*1b"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 978634,
+        "types": 464240,
+        "instantiations": 25798617,
+        "memoryUsedKB": 593328,
+        "memoryAllocs": 40087867,
+        "configTimeSec": null,
+        "parseTimeSec": 0.04,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": 19.596,
+        "emitTimeSec": null,
+        "totalTimeSec": 19.649
+      },
+      "processTimeMs": 20464,
+      "extractTimeMs": null,
+      "peakRssKB": 593328,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:36:26.912Z"
+    },
+    {
+      "id": "eval-m11-001",
+      "sfen": "5pkl1/9/6G2/4b1K2/9/9/9/9/9 b RG 1",
+      "tags": [
+        "dual-king",
+        "interposition",
+        "major-piece",
+        "promotion-choice"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 10447,
+          "elapsedMs": 53.857
+        },
+        "mateIn": 11,
+        "firstMoves": [
+          "G*3b"
+        ],
+        "solution": [
+          "G*3b",
+          "5d3b",
+          "3c3b",
+          "3a3b",
+          "B*4c",
+          "3b2b",
+          "R*2c",
+          "2b3a",
+          "2c3c+",
+          "G*3b",
+          "3c3b"
+        ]
+      },
+      "actual": null,
+      "category": "timeout",
+      "correctnessReason": "tsc process exceeded timeout",
+      "diagnostics": {
+        "files": null,
+        "lines": null,
+        "identifiers": null,
+        "symbols": null,
+        "types": null,
+        "instantiations": null,
+        "memoryUsedKB": null,
+        "memoryAllocs": null,
+        "configTimeSec": null,
+        "parseTimeSec": null,
+        "bindTimeSec": null,
+        "checkTimeSec": null,
+        "emitTimeSec": null,
+        "totalTimeSec": null
+      },
+      "processTimeMs": 25777,
+      "extractTimeMs": null,
+      "peakRssKB": null,
+      "exitCode": 1,
+      "errorCodes": [],
+      "timedOut": true,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:36:52.703Z"
+    },
+    {
+      "id": "eval-m19-001",
+      "sfen": "4lk3/4PpPpP/6+R2/9/9/9/9/9/9 b G 1",
+      "tags": [
+        "corridor-chase",
+        "distant-interposition",
+        "interposition",
+        "major-piece",
+        "single-king"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 196293,
+          "elapsedMs": 1223.981
+        },
+        "mateIn": 19,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "solution": [
+          "5b5a+",
+          "4a5a",
+          "3c5c",
+          "P*5b",
+          "G*6b",
+          "5a4a",
+          "6b5b",
+          "4a3b",
+          "5b4b",
+          "3b2a",
+          "1b1a+",
+          "2a1a",
+          "L*1d",
+          "1a2a",
+          "5c5a",
+          "P*4a",
+          "5a4a",
+          "P*3a",
+          "4a3a"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 605832,
+        "types": 285088,
+        "instantiations": 14659340,
+        "memoryUsedKB": 412574,
+        "memoryAllocs": 21884275,
+        "configTimeSec": null,
+        "parseTimeSec": 0.101,
+        "bindTimeSec": 0.029,
+        "checkTimeSec": 17.961,
+        "emitTimeSec": 0.002,
+        "totalTimeSec": 18.099
+      },
+      "processTimeMs": 18660,
+      "extractTimeMs": null,
+      "peakRssKB": 412574,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:37:11.392Z"
+    },
+    {
+      "id": "eval-nomate-005",
+      "sfen": "lk7/1pPpPpPpP/2+B5G/9/9/9/9/9/9 b GN 1",
+      "tags": [
+        "corridor-chase",
+        "extra-pieces",
+        "major-piece",
+        "no-mate",
+        "single-king"
+      ],
+      "dataset": "evaluation",
+      "config": {
+        "preset": "medium",
+        "rules": "all-defenses",
+        "maxDepth": 15,
+        "maxNodes": 5000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 95437,
+          "elapsedMs": 262.426
+        }
+      },
+      "actual": null,
+      "category": "timeout",
+      "correctnessReason": "tsc process exceeded timeout",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 999810,
+        "types": 414966,
+        "instantiations": 29988278,
+        "memoryUsedKB": 582368,
+        "memoryAllocs": 41486909,
+        "configTimeSec": null,
+        "parseTimeSec": 0.085,
+        "bindTimeSec": 0.023,
+        "checkTimeSec": 24.686,
+        "emitTimeSec": null,
+        "totalTimeSec": 24.802
+      },
+      "processTimeMs": 25678,
+      "extractTimeMs": null,
+      "peakRssKB": 582368,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": true,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "39f4ef431cf5954d93063aaa",
+      "measuredAt": "2026-11-29T07:37:37.089Z"
+    }
+  ]
+}

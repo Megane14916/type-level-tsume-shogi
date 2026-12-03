@@ -1,0 +1,17 @@
+id,category,expectedStatus,expectedMateIn,actualStatus,actualMateIn,processTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+smoke-m1-head-gold,correct,solved,1,solved,1,1649,1.404,1.456,592772,112217,197158,false,false,,high-attack-branching|short-wide|single-king|single-line|smoke,Verified shortest mateIn=1
+smoke-m1-double-check,correct,solved,1,solved,1,1523,1.297,1.343,643957,113620,198244,false,false,,discovered-check|double-check|high-attack-branching|major-piece|promotion-choice|short-wide|single-king|single-line|smoke,Verified shortest mateIn=1
+smoke-m1-drop-pawn-avoid,correct,solved,1,solved,1,1795,1.451,1.525,661978,114484,198707,false,false,,drop-pawn-mate-avoidance|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king|smoke,Verified shortest mateIn=1
+smoke-m1-white-attacker,correct,solved,1,solved,1,1576,1.339,1.388,592798,112221,196929,false,false,,high-attack-branching|short-wide|single-king|single-line|smoke|white-attacker,Verified shortest mateIn=1
+smoke-m1-multi-first,correct,solved,1,solved,1,1691,1.445,1.49,719797,117770,203330,false,false,,high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king|smoke,Verified shortest mateIn=1
+smoke-m1-dual-king,correct,solved,1,solved,1,2228,1.913,1.997,690360,114786,200007,false,false,,dual-king|high-attack-branching|major-piece|short-wide|single-line|smoke,Verified shortest mateIn=1
+smoke-m1-corner-rook,correct,solved,1,solved,1,1691,1.405,1.485,615802,113443,198144,false,false,,major-piece|multiple-first-moves|promotion-choice|short-wide|single-king|smoke,Verified shortest mateIn=1
+smoke-m3-example,correct,solved,3,solved,3,1582,1.345,1.396,753877,115200,199890,false,false,,single-king|single-line|smoke,Verified shortest mateIn=3
+smoke-m3-white-attacker,correct,solved,3,solved,3,1546,1.302,1.354,689994,114274,198684,false,false,,single-king|single-line|smoke|white-attacker,Verified shortest mateIn=3
+smoke-m5-example,correct,solved,5,solved,5,2477,2.179,2.252,2704965,136594,226093,false,false,,extra-pieces|single-king|single-line|smoke,Verified shortest mateIn=5
+smoke-m7-corridor-gold,node-limit,solved,7,node-limit,,11435,10.937,10.985,10350852,252590,350960,false,false,,major-piece|single-king|single-line|smoke,Solver reached maxNodes
+smoke-interpose-useless,correct,solved,1,solved,1,1485,1.269,1.325,677236,114609,198585,false,false,,distant-interposition|interposition|major-piece|promotion-choice|single-king|smoke|useless-interposition,Verified shortest mateIn=1
+smoke-interpose-distant,correct,solved,1,solved,1,1517,1.295,1.346,791763,116395,200252,false,false,,distant-interposition|interposition|major-piece|promotion-choice|single-king|smoke|useless-interposition,Verified shortest mateIn=1
+smoke-nomate-uchifuzume,correct,no-mate,,no-mate,,2250,1.936,2.014,1478785,128847,215708,false,false,,drop-pawn-mate-avoidance|no-mate|single-king|smoke,Verified proven no-mate
+smoke-nomate-escape,correct,no-mate,,no-mate,,1759,1.472,1.548,675741,114534,199814,false,false,,no-mate|single-king|smoke,Verified proven no-mate
+smoke-nomate-no-check,correct,no-mate,,no-mate,,1480,1.253,1.307,489905,108452,191997,false,false,,no-mate|single-king|smoke,Verified proven no-mate

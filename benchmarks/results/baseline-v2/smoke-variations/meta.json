@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "2.2.0",
+  "hashSchemaVersion": "2.2.0",
+  "runId": "run_1795953364032_28924",
+  "fingerprint": "10c613848c2db0cff74bbc63",
+  "gitCommit": "6c89841cec46",
+  "gitSrcDirty": false,
+  "gitResultsOnlyDirty": true,
+  "srcHash": "dc15aa7352253a03",
+  "measurementHash": "df5d3924e90a49ed",
+  "evaluatorHash": "180983c717253cf1",
+  "verifierHash": "89597f72ed0ddea7",
+  "reportingHash": "23ab0235861e67a1",
+  "harnessHash": "5a663d0369df9065",
+  "tsVersion": "7.0.2",
+  "nodeVersion": "v26.13.1",
+  "compilerFlags": [
+    "--ignoreConfig",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "ESNext",
+    "--moduleResolution",
+    "bundler",
+    "--verbatimModuleSyntax"
+  ],
+  "engineInfo": {
+    "python": "3.13.1",
+    "cshogi": "1.3.3",
+    "pythonShogi": "1.1.1"
+  },
+  "os": "win32 10.0.26200 (x64)",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "totalMemoryGB": 15.69,
+  "dataset": "smoke",
+  "datasetVersion": "1.1.0",
+  "datasetSha256": "9f82618e79176eb8a655f2bc279123fa00414badb0ad6f90297bcee9e76b26a5",
+  "fillDefenderHandMode": "auto",
+  "config": {
+    "preset": "default",
+    "rules": "all-defenses",
+    "maxDepth": 7,
+    "maxNodes": 500,
+    "fillDefenderHand": false,
+    "variations": true
+  },
+  "timeoutMs": 25000,
+  "extractTimeoutMs": 30000,
+  "jobs": 1,
+  "repeats": 1,
+  "skipExtract": false,
+  "validateWithEngine": true,
+  "selection": {
+    "ids": [
+      "smoke-m1-head-gold",
+      "smoke-m3-example",
+      "smoke-m1-multi-first",
+      "smoke-m5-example",
+      "smoke-m1-corner-rook",
+      "smoke-nomate-escape"
+    ],
+    "mateIn": null,
+    "tag": null,
+    "limit": null
+  },
+  "startedAt": "2026-11-29T11:56:04.032Z",
+  "finishedAt": "2026-11-29T11:56:32.042Z",
+  "metaMigration": {
+    "migratedAt": "2026-12-03T15:21:01.271Z",
+    "fromSchemaVersion": "2.0.0",
+    "toSchemaVersion": "2.2.0",
+    "sourceCommit": "6c89841cec46",
+    "originalMetaFile": "meta.original.json",
+    "datasetHashNormalization": "utf8-lf",
+    "method": "Recomputed responsibility-separated hashes (including run.ts in measurementHash) and LF-normalized datasetSha256 strictly from sourceCommit via `git show <commit>:<path>`, verified LF-normalized dataset content identity against current datasets, and preserved meta.original.json, measured records, overhead, timestamps, and gitCommit untouched.",
+    "hashTargets": {
+      "measurement": [
+        "benchmarks/scripts/run.ts",
+        "benchmarks/scripts/tsc-runner.ts",
+        "benchmarks/scripts/diagnostics.ts"
+      ],
+      "evaluator": [
+        "benchmarks/scripts/evaluator.ts",
+        "benchmarks/scripts/tsc-runner.ts",
+        "benchmarks/scripts/diagnostics.ts"
+      ],
+      "verifier": [
+        "benchmarks/reference/engine_adapter.py",
+        "benchmarks/reference/adapter.ts"
+      ],
+      "reporting": [
+        "benchmarks/scripts/compare.ts",
+        "benchmarks/scripts/report.ts",
+        "benchmarks/scripts/validate-dataset.ts"
+      ]
+    },
+    "previousFields": {
+      "schemaVersion": "2.0.0",
+      "srcHash": "e7e31ba7cc26c2b8",
+      "harnessHash": "5a663d0369df9065",
+      "verifierHash": "c8452f717c80492d",
+      "datasetSha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e"
+    }
+  }
+}

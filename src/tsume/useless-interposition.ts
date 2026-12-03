@@ -16,14 +16,19 @@ type EmptyHandInternal = { P: 0; L: 0; N: 0; S: 0; G: 0; B: 0; R: 0 };
 
 /**
  * 盤面上で、玉方 `DefSide` に「駒打ち以外の合法応手（玉逃げ・捕獲・移動合）」が存在しないかを判定する。
+ * 応手生成が `never` になった場合は空タプルと区別して安全側（`false`＝除外しない）を返す。
  */
 type HasNoNonDropDefenses<B extends Board, DefSide extends Side> =
   GenerateDefenseMovesTupleUnchecked<{
     board: B;
     hands: { b: EmptyHandInternal; w: EmptyHandInternal };
     turn: DefSide;
-  }> extends readonly []
-    ? true
+  }> extends infer Moves extends readonly Move[]
+    ? [Moves] extends [never]
+      ? false
+      : [Moves] extends [readonly []]
+        ? true
+        : false
     : false;
 
 type PromoTuple<Opt extends boolean> = [Opt] extends [true]
@@ -86,7 +91,7 @@ type TryCaptureInterpositionPromos<
             ? (SquaresBetween<DefKingSq, TargetSq> extends infer Closer extends readonly Square[]
                 ? [Closer] extends [never]
                   ? false
-                  : Closer extends readonly []
+                  : [Closer] extends [readonly []]
                     ? true
                     : HasAttackerKing extends true
                       ? // 双玉で残余マスがある場合は後続合駒が逆王手になる可能性があるため保守的に除外しない
@@ -303,33 +308,47 @@ export type FilterUselessInterpositionsUnchecked<
   P extends Position,
   Moves extends readonly Move[],
   Acc extends readonly Move[] = [],
-> = Moves extends readonly [
-  infer M extends Move,
-  ...infer Rest extends readonly Move[],
-]
-  ? [M] extends [DropMove]
-    ? IsUselessDropInterpositionUnchecked<P, M> extends true
-      ? FilterUselessInterpositionsUnchecked<P, Rest, Acc>
-      : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
-    : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
-  : Acc;
+> = [Moves] extends [never]
+  ? never
+  : [Moves] extends [readonly []]
+    ? Acc
+    : Moves extends readonly [
+          infer M extends Move,
+          ...infer Rest extends readonly Move[],
+        ]
+      ? [M] extends [DropMove]
+        ? IsUselessDropInterpositionUnchecked<P, M> extends infer IsUseless
+          ? [IsUseless] extends [never]
+            ? FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
+            : [IsUseless] extends [true]
+              ? FilterUselessInterpositionsUnchecked<P, Rest, Acc>
+              : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
+          : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
+        : FilterUselessInterpositionsUnchecked<P, Rest, [...Acc, M]>
+      : never;
 
 type FilterUselessInterpositionsSafe<
   P extends Position,
   Moves extends readonly Move[],
   Acc extends readonly Move[] = [],
-> = Moves extends readonly [
-  infer M extends Move,
-  ...infer Rest extends readonly Move[],
-]
-  ? [M] extends [never]
-    ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
-    : IsUnion<M> extends true
+> = [Moves] extends [readonly []]
+  ? Acc
+  : Moves extends readonly [
+        infer M extends Move,
+        ...infer Rest extends readonly Move[],
+      ]
+    ? [M] extends [never]
       ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
-      : IsUselessDropInterposition<P, M> extends true
-        ? FilterUselessInterpositionsSafe<P, Rest, Acc>
-        : FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
-  : Acc;
+      : IsUnion<M> extends true
+        ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+        : IsUselessDropInterposition<P, M> extends infer IsUseless
+          ? [IsUseless] extends [never]
+            ? FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+            : [IsUseless] extends [true]
+              ? FilterUselessInterpositionsSafe<P, Rest, Acc>
+              : FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+          : FilterUselessInterpositionsSafe<P, Rest, [...Acc, M]>
+    : never;
 
 /**
  * 玉方の合法応手タプルから、証明可能な無駄合を除外する公開ヘルパー。

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "2.0.0",
+  "runId": "run_1795953393103_30160",
+  "fingerprint": "6597af43f01a4d9e5d7d743c",
+  "gitCommit": "6c89841cec46",
+  "gitSrcDirty": false,
+  "gitResultsOnlyDirty": true,
+  "srcHash": "e7e31ba7cc26c2b8",
+  "harnessHash": "5a663d0369df9065",
+  "verifierHash": "c8452f717c80492d",
+  "tsVersion": "7.0.2",
+  "nodeVersion": "v26.13.1",
+  "compilerFlags": [
+    "--ignoreConfig",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "ESNext",
+    "--moduleResolution",
+    "bundler",
+    "--verbatimModuleSyntax"
+  ],
+  "engineInfo": {
+    "python": "3.13.1",
+    "cshogi": "1.3.3",
+    "pythonShogi": "1.1.1"
+  },
+  "os": "win32 10.0.26200 (x64)",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "totalMemoryGB": 15.69,
+  "dataset": "smoke",
+  "datasetVersion": "1.1.0",
+  "datasetSha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e",
+  "fillDefenderHandMode": "auto",
+  "config": {
+    "preset": "default",
+    "rules": "all-defenses",
+    "maxDepth": 7,
+    "maxNodes": 500,
+    "fillDefenderHand": false,
+    "variations": false
+  },
+  "timeoutMs": 25000,
+  "extractTimeoutMs": 30000,
+  "jobs": 1,
+  "repeats": 3,
+  "skipExtract": false,
+  "validateWithEngine": true,
+  "selection": {
+    "ids": [
+      "smoke-m1-head-gold",
+      "smoke-m3-example",
+      "smoke-m5-example"
+    ],
+    "mateIn": null,
+    "tag": null,
+    "limit": null
+  },
+  "startedAt": "2026-11-29T11:56:33.103Z",
+  "finishedAt": "2026-11-29T11:56:55.665Z"
+}

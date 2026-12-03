@@ -1,0 +1,308 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "dev-m13-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 11 ply within budget)",
+    "dev-m15-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "dev-m19-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "dev-m19-002 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget; ply 4: defender-longest check after P*5b hit budget; ply 5: could not disprove shorter mate in 13 ply within budget)",
+    "dev-m19-003 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget; ply 4: defender-longest check after P*5b hit budget; ply 5: could not disprove shorter mate in 13 ply within budget)",
+    "eval-m15-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "eval-m19-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "eval-m19-002 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "eval-m19-003 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "stress-m13-004 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 11 ply within budget)",
+    "stress-m15-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "stress-m15-002 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "stress-m15-003 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 6a7a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "stress-m15-004 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 4a5a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "stress-m19-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "stress-m19-002 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "stress-m19-003 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget; ply 4: defender-longest check after P*6b hit budget; ply 5: could not disprove shorter mate in 13 ply within budget)",
+    "stress-m19-004 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget)",
+    "stress-m19-005 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget; ply 4: defender-longest check after P*6b hit budget; ply 5: could not disprove shorter mate in 13 ply within budget)",
+    "stress-m19-006 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 17 ply within budget; ply 2: defender-longest check after 5a6a hit budget; ply 3: could not disprove shorter mate in 15 ply within budget; ply 4: defender-longest check after P*6b hit budget; ply 5: could not disprove shorter mate in 13 ply within budget)",
+    "std-dev-m13-006 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 11 ply within budget)",
+    "std-dev-m15-007 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 13 ply within budget; ply 2: defender-longest check after 3a4a hit budget; ply 3: could not disprove shorter mate in 11 ply within budget)",
+    "std-dev-m13-008 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 11 ply within budget)",
+    "std-eval-m13-001 [all-defenses]: representative line legal & checkmate, but intermediate optimality is unverified (ply 1: could not disprove shorter mate in 11 ply within budget; ply 2: defender-longest check after 8c8b hit budget; ply 3: could not disprove shorter mate in 9 ply within budget)"
+  ],
+  "stats": {
+    "splits": {
+      "smoke": 16,
+      "development": 180,
+      "evaluation": 182,
+      "stress": 40,
+      "standard-dev": 100,
+      "standard-eval": 93,
+      "rules": 67
+    },
+    "totalProblems": 611,
+    "rulesCount": 67,
+    "verifiedShortestCount": 527,
+    "unverifiedCount": 84,
+    "breakdown": {
+      "sfenSyntaxValid": 611,
+      "expectedSolvedTotal": 488,
+      "forcedMateProven": 488,
+      "shortestVerified": 488,
+      "firstMovesVerified": 488,
+      "expectedNoMateTotal": 39,
+      "noMateProven": 39,
+      "unverified": 84
+    },
+    "reverification": {
+      "mode": "all-solutions",
+      "checkedSolutions": 701,
+      "representativeLineLegal": 701,
+      "terminalCheckmate": 701,
+      "intermediateOptimalityVerified": 677,
+      "intermediateOptimalityUnverified": 24,
+      "intermediateOptimalityMismatch": 0,
+      "groundTruthRecomputed": false,
+      "forcedMateProven": 0,
+      "shortestVerified": 0,
+      "firstMovesVerified": 0,
+      "noMateReverified": 39,
+      "noMateProven": 39,
+      "unverified": 24,
+      "guaranteedChecks": [
+        "sfen-syntax-cshogi",
+        "representative-line-legality",
+        "continuous-check",
+        "terminal-checkmate",
+        "intermediate-minimax-optimality (counted only when optimalityStatus==='verified')",
+        "no-mate-proof (all-defenses)"
+      ],
+      "notGuaranteedChecks": [
+        "independent-forced-mate-recomputation (use --reverify-ground-truth)",
+        "independent-shortest-mateIn-recomputation (use --reverify-ground-truth)",
+        "independent-all-shortest-firstMoves-recomputation (use --reverify-ground-truth)",
+        "intermediate-optimality-when-engine-budget-exceeded (listed in optimalityUnverifiedItems)"
+      ],
+      "optimalityUnverifiedItems": [
+        {
+          "id": "dev-m13-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "dev-m15-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "dev-m19-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "dev-m19-002",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget",
+            "ply 4: defender-longest check after P*5b hit budget",
+            "ply 5: could not disprove shorter mate in 13 ply within budget"
+          ]
+        },
+        {
+          "id": "dev-m19-003",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget",
+            "ply 4: defender-longest check after P*5b hit budget",
+            "ply 5: could not disprove shorter mate in 13 ply within budget"
+          ]
+        },
+        {
+          "id": "eval-m15-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "eval-m19-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "eval-m19-002",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "eval-m19-003",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m13-004",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m15-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m15-002",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m15-003",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 6a7a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m15-004",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 4a5a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m19-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m19-002",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m19-003",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget",
+            "ply 4: defender-longest check after P*6b hit budget",
+            "ply 5: could not disprove shorter mate in 13 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m19-004",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m19-005",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget",
+            "ply 4: defender-longest check after P*6b hit budget",
+            "ply 5: could not disprove shorter mate in 13 ply within budget"
+          ]
+        },
+        {
+          "id": "stress-m19-006",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 17 ply within budget",
+            "ply 2: defender-longest check after 5a6a hit budget",
+            "ply 3: could not disprove shorter mate in 15 ply within budget",
+            "ply 4: defender-longest check after P*6b hit budget",
+            "ply 5: could not disprove shorter mate in 13 ply within budget"
+          ]
+        },
+        {
+          "id": "std-dev-m13-006",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "std-dev-m15-007",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 13 ply within budget",
+            "ply 2: defender-longest check after 3a4a hit budget",
+            "ply 3: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "std-dev-m13-008",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 11 ply within budget"
+          ]
+        },
+        {
+          "id": "std-eval-m13-001",
+          "mode": "all-defenses",
+          "reasons": [
+            "ply 1: could not disprove shorter mate in 11 ply within budget",
+            "ply 2: defender-longest check after 8c8b hit budget",
+            "ply 3: could not disprove shorter mate in 9 ply within budget"
+          ]
+        }
+      ]
+    },
+    "engineChecked": true,
+    "reverifiedSolutionsCount": 701,
+    "reverifiedGroundTruthCount": 39
+  }
+}

@@ -3,3 +3,7 @@ dist/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+benchmarks/generated/
+benchmarks/results/tmp/
+__pycache__/
+*.pyc

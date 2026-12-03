@@ -1,0 +1,2163 @@
+{
+  "verifiedAt": "2026-11-29T11:53:09.573Z",
+  "engine": {
+    "python": "3.13.1",
+    "cshogi": "1.3.3",
+    "pythonShogi": "1.1.1"
+  },
+  "dataset": "benchmarks\\datasets\\smoke.json",
+  "totalChecks": 32,
+  "matched": 30,
+  "mismatched": 0,
+  "limitedOrUnverified": 2,
+  "errorOrUncomparable": 0,
+  "records": [
+    {
+      "id": "smoke-m1-head-gold",
+      "sfen": "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 36.084
+        },
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "processTimeMs": 1254.91
+    },
+    {
+      "id": "smoke-m1-double-check",
+      "sfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b - 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "5c5b+"
+        ],
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "solution": [
+          "5c5b+"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.759
+        },
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "processTimeMs": 1460.76
+    },
+    {
+      "id": "smoke-m1-drop-pawn-avoid",
+      "sfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b PG 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "4c5b+",
+          "5c5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.463
+        },
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "processTimeMs": 1432.14
+    },
+    {
+      "id": "smoke-m1-white-attacker",
+      "sfen": "9/9/9/9/9/9/4g4/9/4K4 w g 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5h"
+        ],
+        "firstMoves": [
+          "G*5h"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "solution": [
+          "G*5h"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.806
+        },
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "processTimeMs": 1498.8
+    },
+    {
+      "id": "smoke-m1-multi-first",
+      "sfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGP 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 1
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "solution": [
+          "R*5b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.448
+        },
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "processTimeMs": 1507.5
+    },
+    {
+      "id": "smoke-m1-dual-king",
+      "sfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*2b"
+        ],
+        "firstMoves": [
+          "G*2b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.177
+        },
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "processTimeMs": 1588.15
+    },
+    {
+      "id": "smoke-m1-corner-rook",
+      "sfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "1c2b"
+        ],
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "solution": [
+          "2d2b+"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "depthLimitedUnknownChildren": 0,
+          "elapsedMs": 1.186
+        },
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "processTimeMs": 1375.02
+    },
+    {
+      "id": "smoke-m3-example",
+      "sfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "1f1e"
+        ],
+        "firstMoves": [
+          "S*2d"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "1f1e"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1,
+          "depthLimitedUnknownChildren": 1,
+          "elapsedMs": 1.379
+        },
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "processTimeMs": 1547.42
+    },
+    {
+      "id": "smoke-m3-white-attacker",
+      "sfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w s 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "8d9e"
+        ],
+        "firstMoves": [
+          "S*8f"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "9d9e"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1,
+          "depthLimitedUnknownChildren": 1,
+          "elapsedMs": 1.395
+        },
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "processTimeMs": 1495.81
+    },
+    {
+      "id": "smoke-m5-example",
+      "sfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 5,
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g2f"
+        ],
+        "firstMoves": [
+          "S*2d"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g1f"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 18,
+          "depthLimitedUnknownChildren": 1,
+          "elapsedMs": 2.239
+        },
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "processTimeMs": 1848.95
+    },
+    {
+      "id": "smoke-m7-corridor-gold",
+      "sfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "limit-or-unverified",
+      "category": "node-limit",
+      "failureStage": null,
+      "reason": "Solver reached maxNodes",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "node-limit"
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "4a3a",
+          "5b4b",
+          "3a2a",
+          "4b3b",
+          "2a1b",
+          "G*1c"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 545,
+          "depthLimitedUnknownChildren": 5,
+          "elapsedMs": 4.222
+        },
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 8038.3
+    },
+    {
+      "id": "smoke-interpose-useless",
+      "sfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "4e5e",
+          "P*5b",
+          "3d5b+"
+        ],
+        "firstMoves": [
+          "4e5e"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "solution": [
+          "4e5e",
+          "P*5b",
+          "3d5b+"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 11,
+          "depthLimitedUnknownChildren": 2,
+          "elapsedMs": 2.218
+        },
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "processTimeMs": 1475.01
+    },
+    {
+      "id": "smoke-interpose-distant",
+      "sfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 5,
+        "solution": [
+          "4f5f",
+          "P*5c",
+          "5f5c+",
+          "P*5b",
+          "5c5b"
+        ],
+        "firstMoves": [
+          "4f5f"
+        ],
+        "remainingAttackerHand": {
+          "P": 2,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "solution": [
+          "4f5f",
+          "P*5c",
+          "5f5c+",
+          "P*5b",
+          "3d5b+"
+        ],
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": true,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 59,
+          "depthLimitedUnknownChildren": 2,
+          "elapsedMs": 3.176
+        },
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "processTimeMs": 3417.29
+    },
+    {
+      "id": "smoke-nomate-uchifuzume",
+      "sfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "no-mate"
+      },
+      "externalResult": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": false,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 58,
+          "elapsedMs": 1.581
+        },
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1495.79
+    },
+    {
+      "id": "smoke-nomate-escape",
+      "sfen": "4k4/9/9/9/9/9/9/9/9 b G 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "no-mate"
+      },
+      "externalResult": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": false,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 23,
+          "elapsedMs": 1.7
+        },
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1642.01
+    },
+    {
+      "id": "smoke-nomate-no-check",
+      "sfen": "4k4/9/9/9/9/9/9/9/4P4 b - 1",
+      "rules": "all-defenses",
+      "config": {
+        "rules": "all-defenses",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "no-mate"
+      },
+      "externalResult": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "forcedMateProven": false,
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 0,
+          "elapsedMs": 1.714
+        },
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1468.17
+    },
+    {
+      "id": "smoke-m1-head-gold",
+      "sfen": "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 8,
+          "elapsedMs": 39.202
+        },
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "processTimeMs": 1453.49
+    },
+    {
+      "id": "smoke-m1-double-check",
+      "sfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b - 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "5c5b+"
+        ],
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "solution": [
+          "5c5b+"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 10,
+          "elapsedMs": 3.846
+        },
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "processTimeMs": 1539.63
+    },
+    {
+      "id": "smoke-m1-drop-pawn-avoid",
+      "sfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b PG 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "4c5b+",
+          "5c5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 8,
+          "elapsedMs": 1.472
+        },
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "processTimeMs": 2096.53
+    },
+    {
+      "id": "smoke-m1-white-attacker",
+      "sfen": "9/9/9/9/9/9/4g4/9/4K4 w g 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5h"
+        ],
+        "firstMoves": [
+          "G*5h"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "solution": [
+          "G*5h"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 8,
+          "elapsedMs": 1.579
+        },
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "processTimeMs": 1845.82
+    },
+    {
+      "id": "smoke-m1-multi-first",
+      "sfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGP 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*5b"
+        ],
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 1
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 14,
+          "elapsedMs": 7.239
+        },
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "processTimeMs": 1543.27
+    },
+    {
+      "id": "smoke-m1-dual-king",
+      "sfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "G*2b"
+        ],
+        "firstMoves": [
+          "G*2b"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9,
+          "elapsedMs": 2.193
+        },
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "processTimeMs": 1551.4
+    },
+    {
+      "id": "smoke-m1-corner-rook",
+      "sfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "1c2b"
+        ],
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "remainingAttackerHand": {
+          "P": 1,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 1,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": true,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "solution": [
+          "2d2b+"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 7,
+          "elapsedMs": 1.737
+        },
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "processTimeMs": 1718.93
+    },
+    {
+      "id": "smoke-m3-example",
+      "sfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "1f1e"
+        ],
+        "firstMoves": [
+          "S*2d"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "1f1e"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9,
+          "elapsedMs": 2.584
+        },
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "processTimeMs": 1622.85
+    },
+    {
+      "id": "smoke-m3-white-attacker",
+      "sfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w s 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=3 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "8d9e"
+        ],
+        "firstMoves": [
+          "S*8f"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "9d9e"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9,
+          "elapsedMs": 2.8
+        },
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "processTimeMs": 1432.22
+    },
+    {
+      "id": "smoke-m5-example",
+      "sfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=5 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 5,
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g2f"
+        ],
+        "firstMoves": [
+          "S*2d"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g1f"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 81,
+          "elapsedMs": 2.244
+        },
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "processTimeMs": 1791.54
+    },
+    {
+      "id": "smoke-m7-corridor-gold",
+      "sfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "limit-or-unverified",
+      "category": "node-limit",
+      "failureStage": null,
+      "reason": "Solver reached maxNodes",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "node-limit"
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "4a3a",
+          "5b4b",
+          "3a2a",
+          "4b3b",
+          "2a1b",
+          "G*1c"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 22892,
+          "elapsedMs": 107.013
+        },
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 7744.97
+    },
+    {
+      "id": "smoke-interpose-useless",
+      "sfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "4e5e"
+        ],
+        "firstMoves": [
+          "4e5e"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "solution": [
+          "4e5e"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 4,
+          "elapsedMs": 2.206
+        },
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "processTimeMs": 1828.31
+    },
+    {
+      "id": "smoke-interpose-distant",
+      "sfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified shortest mateIn=1 (externally verified (line + minimax optimality))",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "solved",
+        "mateIn": 1,
+        "solution": [
+          "4f5f"
+        ],
+        "firstMoves": [
+          "4f5f"
+        ],
+        "remainingAttackerHand": {
+          "P": 0,
+          "L": 0,
+          "N": 0,
+          "S": 0,
+          "G": 0,
+          "B": 0,
+          "R": 0
+        },
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": false,
+        "hasMultipleSolutions": false
+      },
+      "externalResult": {
+        "status": "solved",
+        "mateIn": 1,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "solution": [
+          "4f5f"
+        ],
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 4,
+          "elapsedMs": 1.901
+        },
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "externalVerification": {
+        "status": "verified",
+        "valid": true,
+        "checked": true,
+        "optimalityStatus": "verified",
+        "optimalityUnverifiedReasons": [],
+        "variationsValidation": null,
+        "issues": [],
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "processTimeMs": 2141.22
+    },
+    {
+      "id": "smoke-nomate-uchifuzume",
+      "sfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "no-mate"
+      },
+      "externalResult": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 67,
+          "elapsedMs": 3.289
+        },
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1778.46
+    },
+    {
+      "id": "smoke-nomate-escape",
+      "sfen": "4k4/9/9/9/9/9/9/9/9 b G 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "no-mate"
+      },
+      "externalResult": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 22,
+          "elapsedMs": 2.306
+        },
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1561.48
+    },
+    {
+      "id": "smoke-nomate-no-check",
+      "sfen": "4k4/9/9/9/9/9/9/9/4P4 b - 1",
+      "rules": "tsume",
+      "config": {
+        "rules": "tsume",
+        "maxDepth": 7,
+        "maxNodes": 500,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "outcome": "match",
+      "category": "correct",
+      "failureStage": null,
+      "reason": "Verified proven no-mate",
+      "schemaErrors": [],
+      "tsAnswer": {
+        "status": "no-mate"
+      },
+      "externalResult": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 0,
+          "elapsedMs": 2.328
+        },
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
+      },
+      "externalVerification": {
+        "status": "not-applicable",
+        "valid": null,
+        "checked": false,
+        "optimalityStatus": "not-applicable"
+      },
+      "processTimeMs": 1506.06
+    }
+  ]
+}

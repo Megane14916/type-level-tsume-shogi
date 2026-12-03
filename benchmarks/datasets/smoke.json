@@ -1,0 +1,1338 @@
+[
+  {
+    "id": "smoke-m1-head-gold",
+    "title": "1手詰: 頭金（基本）",
+    "sfen": "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+    "tags": [
+      "high-attack-branching",
+      "short-wide",
+      "single-king",
+      "single-line",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "repo-example",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 1379.275
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 8,
+          "elapsedMs": 142.455
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/4G4/9/9/9/9/9/9 b G2r2b2g4s4n4l18p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 2,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 85,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m1-double-check",
+    "title": "1手詰: 両王手",
+    "sfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b - 1",
+    "tags": [
+      "discovered-check",
+      "double-check",
+      "high-attack-branching",
+      "major-piece",
+      "promotion-choice",
+      "short-wide",
+      "single-king",
+      "single-line",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 33.691
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "solution": [
+          "5c5b+"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 10,
+          "elapsedMs": 386.702
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "5c5b+"
+        ],
+        "solution": [
+          "5c5b+"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4S4/9/4R4/9/9/9/9 b r2b4g3s4n2l18p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 5,
+      "attackerHandCount": 0,
+      "rootCheckingMoves": 10,
+      "rootLegalMoves": 23,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m1-drop-pawn-avoid",
+    "title": "1手詰: 打ち歩詰め回避（金打ち正解）",
+    "sfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b PG 1",
+    "tags": [
+      "drop-pawn-mate-avoidance",
+      "high-attack-branching",
+      "major-piece",
+      "multiple-first-moves",
+      "short-wide",
+      "single-king",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 137.085
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 8,
+          "elapsedMs": 169.929
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "4c5b+",
+          "5c5b",
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4GB3/9/9/9/9/9/9 b GP2rb2g4s4n2l17p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 5,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 174,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m1-white-attacker",
+    "title": "1手詰: 後手攻め（頭金）",
+    "sfen": "9/9/9/9/9/9/4g4/9/4K4 w g 1",
+    "tags": [
+      "high-attack-branching",
+      "short-wide",
+      "single-king",
+      "single-line",
+      "smoke",
+      "white-attacker"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 158.842
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "solution": [
+          "G*5h"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 8,
+          "elapsedMs": 315.254
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5h"
+        ],
+        "solution": [
+          "G*5h"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/9/9/9/4g4/9/4K4 w 2R2B2G4S4N4L18Pg 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 2,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 8,
+      "rootLegalMoves": 85,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m1-multi-first",
+    "title": "1手詰: 最短複数初手＋駒余り (examples/advanced)",
+    "sfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGP 1",
+    "tags": [
+      "high-attack-branching",
+      "major-piece",
+      "multiple-first-moves",
+      "short-wide",
+      "single-king",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "repo-example",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 30.711
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "solution": [
+          "R*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 14,
+          "elapsedMs": 491.167
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*5b",
+          "R*5b"
+        ],
+        "solution": [
+          "G*5b"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/5B3/9/9/9/9/9/9 b RGPrb3g4s4n2l17p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 4,
+      "attackerHandCount": 3,
+      "rootCheckingMoves": 14,
+      "rootLegalMoves": 249,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m1-dual-king",
+    "title": "1手詰: 双玉局面",
+    "sfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1",
+    "tags": [
+      "dual-king",
+      "high-attack-branching",
+      "major-piece",
+      "short-wide",
+      "single-line",
+      "smoke"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 82.79
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9,
+          "elapsedMs": 176.42
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "G*2b"
+        ],
+        "solution": [
+          "G*2b"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/6p2/6G2/9/8R/9/9/9/7K1 b G 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 9,
+      "rootLegalMoves": 105,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m1-corner-rook",
+    "title": "1手詰: 端玉の飛金詰み",
+    "sfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1",
+    "tags": [
+      "major-piece",
+      "multiple-first-moves",
+      "promotion-choice",
+      "short-wide",
+      "single-king",
+      "smoke"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 0,
+          "elapsedMs": 104.485
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "solution": [
+          "2d2b+"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 7,
+          "elapsedMs": 147.0
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "1c2b",
+          "2d2b+"
+        ],
+        "solution": [
+          "2d2b+"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "7kl/7p1/8G/7R1/9/9/9/9/9 b G 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 5,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 7,
+      "rootLegalMoves": 97,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m3-example",
+    "title": "3手詰: examples/mate-in-3",
+    "sfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1",
+    "tags": [
+      "single-king",
+      "single-line",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "repo-example",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1,
+          "elapsedMs": 6.747
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "2f1e"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9,
+          "elapsedMs": 166.894
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "1f1e"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S2r2b3g3s4n3l13p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 8,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 2,
+      "rootLegalMoves": 79,
+      "maxDefenseBranchingOnPv": 1
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m3-white-attacker",
+    "title": "3手詰: 後手攻め (examples/mate-in-3 先後反転)",
+    "sfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w s 1",
+    "tags": [
+      "single-king",
+      "single-line",
+      "smoke",
+      "white-attacker"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 1,
+          "elapsedMs": 9.171
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "8d9e"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 9,
+          "elapsedMs": 158.434
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*8f"
+        ],
+        "solution": [
+          "S*8f",
+          "9g9f",
+          "9d9e"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "9/9/9/pg7/1p7/2L6/K1P6/PP7/9 w 2R2B3G3S4N3L13Ps 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 8,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 2,
+      "rootLegalMoves": 79,
+      "maxDefenseBranchingOnPv": 1
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m5-example",
+    "title": "5手詰: examples/mate-in-5（玉方最長応手選択）",
+    "sfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S 1",
+    "tags": [
+      "extra-pieces",
+      "single-king",
+      "single-line",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "repo-example",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 18,
+          "elapsedMs": 162.277
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g1f"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 81,
+          "elapsedMs": 169.122
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "S*2d"
+        ],
+        "solution": [
+          "S*2d",
+          "1c1d",
+          "S*1e",
+          "1d2e",
+          "2g1f"
+        ],
+        "fillDefenderHand": true,
+        "effectiveSfen": "7lp/7p1/6p1k/6l2/6l2/6N2/6GGP/9/9 b 2S2r2b2g2s3nl14p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 11,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 2,
+      "rootLegalMoves": 80,
+      "maxDefenseBranchingOnPv": 2
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-m7-corridor-gold",
+    "title": "7手詰: 1段目龍追い（広分岐）",
+    "sfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1",
+    "tags": [
+      "major-piece",
+      "single-king",
+      "single-line",
+      "smoke"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 545,
+          "elapsedMs": 72.663
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "4a3a",
+          "5b4b",
+          "3a2a",
+          "4b3b",
+          "2a1b",
+          "G*1c"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 22892,
+          "elapsedMs": 5814.317
+        },
+        "mateIn": 7,
+        "firstMoves": [
+          "G*5b"
+        ],
+        "solution": [
+          "G*5b",
+          "4a3a",
+          "5b4b",
+          "3a2a",
+          "4b3b",
+          "2a1b",
+          "G*1c"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "5k2l/5ppp1/5+R3/9/9/9/9/9/9 b 2G 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 6,
+      "attackerHandCount": 2,
+      "rootCheckingMoves": 6,
+      "rootLegalMoves": 94,
+      "maxDefenseBranchingOnPv": 1
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct",
+          "node-limit"
+        ],
+        "note": "7-move wide corridor; node-limit at default maxNodes=500 is expected baseline, improving to correct is allowed"
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct",
+          "node-limit"
+        ],
+        "note": "7-move wide corridor; node-limit at default maxNodes=500 is expected baseline, improving to correct is allowed"
+      }
+    }
+  },
+  {
+    "id": "smoke-interpose-useless",
+    "title": "無駄合い判定（all-defenses=3手 / tsume=1手）",
+    "sfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1",
+    "tags": [
+      "distant-interposition",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king",
+      "smoke",
+      "useless-interposition"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 11,
+          "elapsedMs": 51.32
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "solution": [
+          "4e5e",
+          "P*5b",
+          "5e5b+"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 4,
+          "elapsedMs": 11.119
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "4e5e"
+        ],
+        "solution": [
+          "4e5e"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/5R3/9/9/9/9 b p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 7,
+      "attackerHandCount": 0,
+      "rootCheckingMoves": 4,
+      "rootLegalMoves": 29,
+      "maxDefenseBranchingOnPv": 3
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-interpose-distant",
+    "title": "遠距離連続無駄合い（all-defenses=5手 / tsume=1手）",
+    "sfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1",
+    "tags": [
+      "distant-interposition",
+      "interposition",
+      "major-piece",
+      "promotion-choice",
+      "single-king",
+      "smoke",
+      "useless-interposition"
+    ],
+    "fillDefenderHand": false,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 59,
+          "elapsedMs": 4.677
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "solution": [
+          "4f5f",
+          "P*5c",
+          "5f5c+",
+          "P*5b",
+          "5c5b"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      },
+      "tsume": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 4,
+          "elapsedMs": 117.944
+        },
+        "mateIn": 1,
+        "firstMoves": [
+          "4f5f"
+        ],
+        "solution": [
+          "4f5f"
+        ],
+        "fillDefenderHand": false,
+        "effectiveSfen": "3lkl3/3p1p3/9/6B2/9/5R3/9/9/9 b 2p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 7,
+      "attackerHandCount": 0,
+      "rootCheckingMoves": 4,
+      "rootLegalMoves": 34,
+      "maxDefenseBranchingOnPv": 4
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-nomate-uchifuzume",
+    "title": "不詰: 打ち歩詰め禁則により不詰",
+    "sfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P 1",
+    "tags": [
+      "drop-pawn-mate-avoidance",
+      "no-mate",
+      "single-king",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 58,
+          "elapsedMs": 43.356
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
+      },
+      "tsume": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 67,
+          "elapsedMs": 15.738
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "3lkl3/9/4G4/9/9/9/9/9/9 b P2r2b3g4s4n2l17p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 4,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 3,
+      "rootLegalMoves": 76,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-nomate-escape",
+    "title": "不詰: 逃げ道あり",
+    "sfen": "4k4/9/9/9/9/9/9/9/9 b G 1",
+    "tags": [
+      "no-mate",
+      "single-king",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "self-generated",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 23,
+          "elapsedMs": 94.111
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
+      },
+      "tsume": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 22,
+          "elapsedMs": 299.151
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/9 b G2r2b3g4s4n4l18p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 1,
+      "attackerHandCount": 1,
+      "rootCheckingMoves": 5,
+      "rootLegalMoves": 80,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  },
+  {
+    "id": "smoke-nomate-no-check",
+    "title": "不詰: 王手なし (examples/advanced)",
+    "sfen": "4k4/9/9/9/9/9/9/9/4P4 b - 1",
+    "tags": [
+      "no-mate",
+      "single-king",
+      "smoke"
+    ],
+    "fillDefenderHand": true,
+    "source": {
+      "name": "repo-example",
+      "license": "MIT",
+      "generatorSeed": 42
+    },
+    "expected": {
+      "all-defenses": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 0,
+          "elapsedMs": 81.105
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
+      },
+      "tsume": {
+        "status": "no-mate",
+        "verification": {
+          "engine": "cshogi+exact-and-or",
+          "version": "1.3.3",
+          "method": "exact-and-or",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": true,
+          "searchedNodes": 0,
+          "elapsedMs": 183.496
+        },
+        "fillDefenderHand": true,
+        "effectiveSfen": "4k4/9/9/9/9/9/9/9/4P4 b 2r2b4g4s4n4l17p 1"
+      }
+    },
+    "features": {
+      "piecesOnBoard": 2,
+      "attackerHandCount": 0,
+      "rootCheckingMoves": 0,
+      "rootLegalMoves": 1,
+      "maxDefenseBranchingOnPv": 0
+    },
+    "ciExpectation": {
+      "all-defenses": {
+        "allowedCategories": [
+          "correct"
+        ]
+      },
+      "tsume": {
+        "allowedCategories": [
+          "correct"
+        ]
+      }
+    }
+  }
+]

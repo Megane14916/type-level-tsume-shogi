@@ -1,0 +1,366 @@
+{
+  "meta": {
+    "runId": "run_1795937970347_5084",
+    "fingerprint": "243eba21ce8b8093893577a8",
+    "gitCommit": "b25ec3890d56-dirty",
+    "tsVersion": "7.0.2",
+    "nodeVersion": "v26.13.1",
+    "engineInfo": {
+      "python": "3.13.1",
+      "cshogi": "1.3.3",
+      "pythonShogi": "1.1.1"
+    },
+    "os": "win32 10.0.26200 (x64)",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "totalMemoryGB": 15.69,
+    "dataset": "stress",
+    "datasetVersion": "1.0.0",
+    "datasetSha256": "c523f0589f1413a34f0e90b4dc1813712f2e31187f521ff0e36d9ac5ef15756e",
+    "config": {
+      "preset": "stress",
+      "rules": "all-defenses",
+      "maxDepth": 51,
+      "maxNodes": 100000,
+      "fillDefenderHand": true,
+      "variations": false
+    },
+    "timeoutMs": 25000,
+    "jobs": 1,
+    "startedAt": "2026-11-29T07:39:30.349Z",
+    "finishedAt": "2026-11-29T07:40:10.041Z"
+  },
+  "records": [
+    {
+      "id": "stress-m3-001",
+      "sfen": "6G2/8k/9/7+S1/6P2/9/9/9/9 b BSL 1",
+      "tags": [
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "short-wide",
+        "single-king"
+      ],
+      "dataset": "stress",
+      "config": {
+        "preset": "stress",
+        "rules": "all-defenses",
+        "maxDepth": 51,
+        "maxNodes": 100000,
+        "fillDefenderHand": true,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 18,
+          "elapsedMs": 4.541
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "S*1c",
+          "S*2c"
+        ],
+        "solution": [
+          "S*1c",
+          "1b1a",
+          "L*1b"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 669370,
+        "types": 299277,
+        "instantiations": 13725941,
+        "memoryUsedKB": 433473,
+        "memoryAllocs": 20999307,
+        "configTimeSec": null,
+        "parseTimeSec": 0.051,
+        "bindTimeSec": 0.018,
+        "checkTimeSec": 9.131,
+        "emitTimeSec": null,
+        "totalTimeSec": 9.203
+      },
+      "processTimeMs": 9596,
+      "extractTimeMs": null,
+      "peakRssKB": 433473,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "243eba21ce8b8093893577a8",
+      "measuredAt": "2026-11-29T07:39:39.966Z"
+    },
+    {
+      "id": "stress-m3-002",
+      "sfen": "k8/1pPpPpPpP/9/1R7/9/9/9/9/9 b RG 1",
+      "tags": [
+        "corridor-chase",
+        "extra-pieces",
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "short-wide",
+        "single-king"
+      ],
+      "dataset": "stress",
+      "config": {
+        "preset": "stress",
+        "rules": "all-defenses",
+        "maxDepth": 51,
+        "maxNodes": 100000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 14,
+          "elapsedMs": 5.341
+        },
+        "mateIn": 3,
+        "firstMoves": [
+          "8d9d",
+          "R*9c",
+          "R*9d",
+          "R*9e",
+          "R*9f",
+          "R*9g",
+          "R*9h",
+          "R*9i"
+        ],
+        "solution": [
+          "8d9d",
+          "9a8a",
+          "R*7a"
+        ]
+      },
+      "actual": {
+        "status": "solved",
+        "mateIn": 3,
+        "solution": [
+          "R*9c",
+          "9a8a",
+          "G*7a"
+        ],
+        "firstMoves": [
+          "R*9c",
+          "R*9d",
+          "R*9e",
+          "R*9f",
+          "R*9g",
+          "R*9h",
+          "R*9i",
+          "8d9d"
+        ],
+        "hasExtraPieces": false,
+        "hasMultipleShortestFirstMoves": true,
+        "hasMultipleSolutions": true
+      },
+      "category": "correct",
+      "correctnessReason": "Verified shortest mateIn=3",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 360718,
+        "types": 184662,
+        "instantiations": 6407626,
+        "memoryUsedKB": 297533,
+        "memoryAllocs": 9624305,
+        "configTimeSec": null,
+        "parseTimeSec": 0.05,
+        "bindTimeSec": 0.015,
+        "checkTimeSec": 3.79,
+        "emitTimeSec": 0.001,
+        "totalTimeSec": 3.857
+      },
+      "processTimeMs": 4143,
+      "extractTimeMs": 3782.36,
+      "peakRssKB": 297533,
+      "exitCode": 0,
+      "errorCodes": [],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": {
+        "valid": true,
+        "checked": true,
+        "issues": []
+      },
+      "fingerprint": "243eba21ce8b8093893577a8",
+      "measuredAt": "2026-11-29T07:39:48.588Z"
+    },
+    {
+      "id": "stress-m5-001",
+      "sfen": "4lk3/4PpPpP/6+R2/9/9/9/9/9/9 b RG 1",
+      "tags": [
+        "corridor-chase",
+        "interposition",
+        "major-piece",
+        "short-wide",
+        "single-king"
+      ],
+      "dataset": "stress",
+      "config": {
+        "preset": "stress",
+        "rules": "all-defenses",
+        "maxDepth": 51,
+        "maxNodes": 100000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 199,
+          "elapsedMs": 4.316
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "5b5a+"
+        ],
+        "solution": [
+          "5b5a+",
+          "4a5a",
+          "3c5c",
+          "5a4a",
+          "R*3a"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 962680,
+        "types": 396943,
+        "instantiations": 25257546,
+        "memoryUsedKB": 556114,
+        "memoryAllocs": 36140171,
+        "configTimeSec": null,
+        "parseTimeSec": 0.041,
+        "bindTimeSec": 0.012,
+        "checkTimeSec": 12.346,
+        "emitTimeSec": null,
+        "totalTimeSec": 12.401
+      },
+      "processTimeMs": 12946,
+      "extractTimeMs": null,
+      "peakRssKB": 556114,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "243eba21ce8b8093893577a8",
+      "measuredAt": "2026-11-29T07:40:01.546Z"
+    },
+    {
+      "id": "stress-m5-002",
+      "sfen": "lk7/1p1pppppp/9/2R6/9/9/9/9/9 b RG 1",
+      "tags": [
+        "corridor-chase",
+        "extra-pieces",
+        "high-attack-branching",
+        "major-piece",
+        "multiple-first-moves",
+        "short-wide",
+        "single-king"
+      ],
+      "dataset": "stress",
+      "config": {
+        "preset": "stress",
+        "rules": "all-defenses",
+        "maxDepth": 51,
+        "maxNodes": 100000,
+        "fillDefenderHand": false,
+        "variations": false
+      },
+      "expected": {
+        "status": "solved",
+        "verification": {
+          "engine": "cshogi.DfPn",
+          "version": "1.3.3",
+          "method": "iterative-deepening-dfpn",
+          "shortestVerified": true,
+          "firstMovesVerified": true,
+          "noMateProven": false,
+          "searchedNodes": 269,
+          "elapsedMs": 6.81
+        },
+        "mateIn": 5,
+        "firstMoves": [
+          "G*7b",
+          "R*7a"
+        ],
+        "solution": [
+          "G*7b",
+          "8a9b",
+          "R*9d",
+          "9b8c",
+          "7b7c"
+        ]
+      },
+      "actual": null,
+      "category": "compiler-limit",
+      "correctnessReason": "TypeScript compiler limit reached (TS2589)",
+      "diagnostics": {
+        "files": 97,
+        "lines": 65945,
+        "identifiers": 59008,
+        "symbols": 583624,
+        "types": 263196,
+        "instantiations": 13905884,
+        "memoryUsedKB": 398250,
+        "memoryAllocs": 19793711,
+        "configTimeSec": null,
+        "parseTimeSec": 0.049,
+        "bindTimeSec": 0.013,
+        "checkTimeSec": 8.051,
+        "emitTimeSec": null,
+        "totalTimeSec": 8.115
+      },
+      "processTimeMs": 8478,
+      "extractTimeMs": null,
+      "peakRssKB": 398250,
+      "exitCode": 1,
+      "errorCodes": [
+        "TS2589"
+      ],
+      "timedOut": false,
+      "outOfMemory": false,
+      "externalValidation": null,
+      "fingerprint": "243eba21ce8b8093893577a8",
+      "measuredAt": "2026-11-29T07:40:10.036Z"
+    }
+  ]
+}

@@ -45,6 +45,7 @@ export type UnknownReason = "depth-limit" | "node-limit";
  */
 export type InternalErrorReason =
   | "move-application-failed"
+  | "move-generation-failed"
   | "unexpected-search-state";
 
 /**

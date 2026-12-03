@@ -1,0 +1,4 @@
+id,category,expectedStatus,expectedMateIn,actualStatus,actualMateIn,processTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+smoke-m1-head-gold,correct,solved,1,solved,1,1996,1.714,1.8,592006,112099,196902,false,false,,high-attack-branching|short-wide|single-king|single-line|smoke,Verified shortest mateIn=1
+smoke-m3-example,correct,solved,3,solved,3,2196,1.908,1.984,752375,115056,199299,false,false,,single-king|single-line|smoke,Verified shortest mateIn=3
+smoke-m5-example,correct,solved,5,solved,5,2958,2.588,2.681,2692574,135832,224443,false,false,,extra-pieces|single-king|single-line|smoke,Verified shortest mateIn=5

@@ -4,10 +4,26 @@
   "private": true,
   "description": "TypeScriptの型システムのみで動作する詰将棋ソルバー",
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit",
-    "test:diag": "tsc --noEmit --extendedDiagnostics"
+    "test:diag": "tsc --noEmit --extendedDiagnostics",
+    "verify:rules": "node benchmarks/reference/verify-rules.ts",
+    "verify:solver": "node benchmarks/reference/verify-solver.ts",
+    "verify:dfpn": "python benchmarks/reference/cross-check-dfpn.py",
+    "bench:generate": "python benchmarks/scripts/generate_datasets.py --seed 42",
+    "bench:validate": "node benchmarks/scripts/validate-dataset.ts",
+    "bench:reverify": "node benchmarks/scripts/validate-dataset.ts --reverify-all",
+    "bench:smoke": "node benchmarks/scripts/run.ts --dataset smoke --preset default --rules all-defenses --timeout 30000",
+    "bench:standard": "node benchmarks/scripts/run.ts --dataset standard-eval --preset default --rules tsume --fill-defender-hand true --timeout 30000",
+    "bench:quick": "node benchmarks/scripts/run.ts --dataset evaluation --limit 20 --preset default --rules all-defenses --timeout 30000",
+    "bench": "node benchmarks/scripts/run.ts",
+    "bench:report": "node benchmarks/scripts/report.ts",
+    "bench:compare": "node benchmarks/scripts/compare.ts",
+    "test:bench": "node --test benchmarks/tests/bench.test.ts"
   },
   "devDependencies": {
     "typescript": "7.0.2"

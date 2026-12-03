@@ -1,0 +1,5 @@
+id,category,expectedStatus,expectedMateIn,actualStatus,actualMateIn,processTimeMs,checkTimeSec,totalTimeSec,instantiations,types,memoryUsedKB,timedOut,outOfMemory,errorCodes,tags,correctnessReason
+stress-m3-001,compiler-limit,solved,3,,,9596,9.131,9.203,13725941,299277,433473,false,false,TS2589,high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,TypeScript compiler limit reached (TS2589)
+stress-m3-002,correct,solved,3,solved,3,4143,3.79,3.857,6407626,184662,297533,false,false,,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,Verified shortest mateIn=3
+stress-m5-001,compiler-limit,solved,5,,,12946,12.346,12.401,25257546,396943,556114,false,false,TS2589,corridor-chase|interposition|major-piece|short-wide|single-king,TypeScript compiler limit reached (TS2589)
+stress-m5-002,compiler-limit,solved,5,,,8478,8.051,8.115,13905884,263196,398250,false,false,TS2589,corridor-chase|extra-pieces|high-attack-branching|major-piece|multiple-first-moves|short-wide|single-king,TypeScript compiler limit reached (TS2589)
