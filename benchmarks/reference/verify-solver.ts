@@ -236,13 +236,24 @@ async function main() {
             fillDefenderHand: fillDef,
             rules: rulesMode,
           });
+          const variationsValidation = val.variationsValidation
+            ? {
+                ...val.variationsValidation,
+                unverifiedParts: Array.from(
+                  new Set([
+                    ...(val.variationsValidation.unverifiedParts ?? []),
+                    "solutions/variations intermediate minimax optimality (forced mate / attacker-shortest / defender-longest) is not verified",
+                  ]),
+                ),
+              }
+            : null;
           externalVerification = {
             status: val.valid ? "verified" : "mismatch",
             valid: val.valid,
             checked: val.checked,
             optimalityStatus: val.optimalityStatus,
             optimalityUnverifiedReasons: val.optimalityUnverifiedReasons,
-            variationsValidation: val.variationsValidation ?? null,
+            variationsValidation,
             issues: val.issues,
             effectiveSfen: val.effectiveSfen,
           };

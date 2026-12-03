@@ -27,6 +27,11 @@ import {
   resolveExpectedOutcome,
   validateSolveAnswerSchema,
 } from "../scripts/evaluator.ts";
+import {
+  computeAllBenchmarkHashes,
+  computeHashesFromGitCommit,
+  HASH_FILE_GROUPS,
+} from "../scripts/hashes.ts";
 import { buildReport, renderReportMarkdown } from "../scripts/report.ts";
 import {
   computeRunFingerprint,
@@ -784,12 +789,13 @@ test("P1-3: evaluateStrictCiGate catches all regression failure modes while allo
 // 6. 再開フィンガープリント & 厳密比較・ペアワイズ欠損処理（P2 #6 & #7）
 // ---------------------------------------------------------------------------
 
-test("P2-6: computeRunFingerprint invalidates on srcHash, harnessHash, dataset, engine, config, env changes", () => {
+test("P2-6: computeRunFingerprint invalidates on srcHash, measurementHash, evaluatorHash, verifierHash, dataset, engine, config, env changes", () => {
   const base = {
     gitCommit: "abc1234",
     srcHash: "1111",
-    harnessHash: "2222",
-    verifierHash: "3333",
+    measurementHash: "2222",
+    evaluatorHash: "3333",
+    verifierHash: "4444",
     tsVersion: "7.0.2",
     nodeVersion: "v26.13.1",
     engineVersion: "1.3.3/1.1.1",
@@ -811,7 +817,8 @@ test("P2-6: computeRunFingerprint invalidates on srcHash, harnessHash, dataset, 
   };
   const fp0 = computeRunFingerprint(base);
   assert.notEqual(fp0, computeRunFingerprint({ ...base, srcHash: "9999" }));
-  assert.notEqual(fp0, computeRunFingerprint({ ...base, harnessHash: "9999" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, measurementHash: "9999" }));
+  assert.notEqual(fp0, computeRunFingerprint({ ...base, evaluatorHash: "9999" }));
   assert.notEqual(fp0, computeRunFingerprint({ ...base, verifierHash: "9999" }));
   assert.notEqual(fp0, computeRunFingerprint({ ...base, datasetSha256: "cafebabe" }));
   assert.notEqual(fp0, computeRunFingerprint({ ...base, engineVersion: "1.4.0/1.1.1" }));
@@ -824,12 +831,16 @@ test("P2-7: compareBenchmarkRuns enforces strict comparability, detects SFEN/fil
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-bench-cmp2-"));
   try {
     const baseMeta: BenchmarkRunMeta = {
+      schemaVersion: "2.1.0",
+      hashSchemaVersion: "2.1.0",
       runId: "r1",
       fingerprint: "fp1",
       gitCommit: "aaa",
       srcHash: "srcA",
-      harnessHash: "h1",
+      measurementHash: "m1",
+      evaluatorHash: "e1",
       verifierHash: "v1",
+      reportingHash: "r1",
       tsVersion: "7.0.2",
       nodeVersion: "v26.13.1",
       compilerFlags: ["--strict"],
@@ -977,7 +988,18 @@ test("P2-7: compareBenchmarkRuns enforces strict comparability, detects SFEN/fil
           fillDefenderHandMode: false,
           config: { ...baseMeta.config, maxDepth: 9, fillDefenderHand: false },
         },
-        records: [mkRec("p1", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 1.5, 80_000, false)],
+        records: [
+          {
+            ...mkRec("p1", "4k4/9/4G4/9/9/9/9/9/9 b G 1", 1.5, 80_000, false),
+            config: {
+              rules: "all-defenses",
+              maxDepth: 9,
+              maxNodes: 500,
+              fillDefenderHand: false,
+              variations: false,
+            },
+          },
+        ],
       }),
     );
     const cmpCfgOk = compareBenchmarkRuns(dirA, dirConfigOnly, { allowConfigDifference: true });
@@ -1022,6 +1044,252 @@ test("P2-7: compareBenchmarkRuns enforces strict comparability, detects SFEN/fil
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("Final Review P1 & P2-4: strict compare hash separation, missing metadata/hashes, runtime versions, record-meta consistency, and firstMovesVerified", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-bench-strict-final-"));
+  try {
+    const baseMeta: BenchmarkRunMeta = {
+      schemaVersion: "2.1.0",
+      hashSchemaVersion: "2.1.0",
+      runId: "r1",
+      fingerprint: "fp1",
+      gitCommit: "6c89841cec46",
+      srcHash: "srcA",
+      measurementHash: "meas1",
+      evaluatorHash: "eval1",
+      verifierHash: "ver1",
+      reportingHash: "rep1",
+      tsVersion: "7.0.2",
+      nodeVersion: "v26.13.1",
+      compilerFlags: ["--strict"],
+      engineInfo: { python: "3.13.1", cshogi: "1.3.3", pythonShogi: "1.1.1" },
+      os: "win32",
+      cpu: "i7",
+      totalMemoryGB: 16,
+      dataset: "eval",
+      datasetVersion: "1.1.0",
+      datasetSha256: "dhash1",
+      fillDefenderHandMode: "auto",
+      config: {
+        rules: "all-defenses",
+        maxDepth: 7,
+        maxNodes: 500,
+        fillDefenderHand: false,
+        variations: false,
+      },
+      timeoutMs: 20_000,
+      extractTimeoutMs: 30_000,
+      jobs: 1,
+      repeats: 1,
+      skipExtract: false,
+      validateWithEngine: true,
+      startedAt: "2026-01-01T00:00:00Z",
+    };
+
+    const mkRec = (
+      id: string,
+      overrides: Partial<BenchmarkRecord> = {},
+    ): BenchmarkRecord => ({
+      id,
+      sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+      tags: ["single-king"],
+      dataset: "eval",
+      config: {
+        rules: "all-defenses",
+        maxDepth: 7,
+        maxNodes: 500,
+        fillDefenderHand: false,
+        variations: false,
+      },
+      expected: VERIFIED_MATE1,
+      expectedSource: "dataset",
+      actual: VALID_SOLVED_1,
+      category: "correct",
+      failureStage: null,
+      correctnessReason: "OK",
+      schemaErrors: [],
+      performance: OK_STAGE,
+      extraction: OK_STAGE,
+      diagnostics: {
+        files: 100,
+        lines: 5000,
+        identifiers: 1000,
+        symbols: 500,
+        types: 10000,
+        instantiations: 100_000,
+        memoryUsedKB: 100000,
+        memoryAllocs: 1000,
+        configTimeSec: 0.01,
+        parseTimeSec: 0.05,
+        bindTimeSec: 0.02,
+        checkTimeSec: 1.5,
+        emitTimeSec: 0,
+        totalTimeSec: 1.6,
+      },
+      processTimeMs: 1000,
+      extractTimeMs: 1000,
+      memoryUsedKB: 100000,
+      peakRssKB: null,
+      exitCode: 0,
+      errorCodes: [],
+      timedOut: false,
+      outOfMemory: false,
+      externalVerification: EXT_VERIFIED,
+      fingerprint: "fp",
+      measuredAt: "2026-01-01T00:00:00Z",
+      ...overrides,
+    });
+
+    const writeRun = (name: string, meta: BenchmarkRunMeta | null, records: BenchmarkRecord[]) => {
+      const dir = path.join(tmp, name);
+      fs.mkdirSync(dir, { recursive: true });
+      if (meta) {
+        fs.writeFileSync(path.join(dir, "results.json"), JSON.stringify({ meta, records }));
+      } else {
+        fs.writeFileSync(
+          path.join(dir, "results.jsonl"),
+          records.map((r) => JSON.stringify(r)).join("\n") + "\n",
+        );
+      }
+      return dir;
+    };
+
+    const dBase = writeRun("base", baseMeta, [mkRec("p1")]);
+
+    // 1. Solver-only change (srcHash only) -> STRICT PASS
+    const dSrcOnly = writeRun("src-only", { ...baseMeta, srcHash: "srcB", gitCommit: "bbb" }, [
+      mkRec("p1"),
+    ]);
+    assert.equal(compareBenchmarkRuns(dBase, dSrcOnly, { strict: true }).comparable, true);
+
+    // 2. Reporting/comparison-only change (reportingHash only) -> STRICT PASS (non-blocking info warning)
+    const dRepOnly = writeRun("rep-only", { ...baseMeta, reportingHash: "rep2" }, [mkRec("p1")]);
+    const cmpRep = compareBenchmarkRuns(dBase, dRepOnly, { strict: true });
+    assert.equal(cmpRep.comparable, true);
+    assert.ok(cmpRep.warnings.some((w) => w.includes("reportingHash")));
+
+    // 3. Measurement change (measurementHash differs) -> STRICT REJECT
+    const dMeasDiff = writeRun("meas-diff", { ...baseMeta, measurementHash: "meas2" }, [
+      mkRec("p1"),
+    ]);
+    const cmpMeas = compareBenchmarkRuns(dBase, dMeasDiff, { strict: true });
+    assert.equal(cmpMeas.comparable, false);
+    assert.ok(cmpMeas.blockingMismatches.some((m) => m.includes("Measurement hash")));
+
+    // 4. Evaluator change (evaluatorHash differs) -> STRICT REJECT
+    const dEvalDiff = writeRun("eval-diff", { ...baseMeta, evaluatorHash: "eval2" }, [mkRec("p1")]);
+    const cmpEval = compareBenchmarkRuns(dBase, dEvalDiff, { strict: true });
+    assert.equal(cmpEval.comparable, false);
+    assert.ok(cmpEval.blockingMismatches.some((m) => m.includes("Evaluator hash")));
+
+    // 5. External verifier change: blocked when validateWithEngine=true, NOT blocked when both validateWithEngine=false!
+    const dVerDiff = writeRun("ver-diff", { ...baseMeta, verifierHash: "ver2" }, [mkRec("p1")]);
+    const cmpVer = compareBenchmarkRuns(dBase, dVerDiff, { strict: true });
+    assert.equal(cmpVer.comparable, false);
+    assert.ok(cmpVer.blockingMismatches.some((m) => m.includes("verifier hash")));
+
+    const dNoEng1 = writeRun(
+      "no-eng-1",
+      { ...baseMeta, validateWithEngine: false, engineInfo: null, verifierHash: "ver1" },
+      [mkRec("p1")],
+    );
+    const dNoEng2 = writeRun(
+      "no-eng-2",
+      { ...baseMeta, validateWithEngine: false, engineInfo: null, verifierHash: "ver999" },
+      [mkRec("p1")],
+    );
+    assert.equal(compareBenchmarkRuns(dNoEng1, dNoEng2, { strict: true }).comparable, true);
+
+    // 6. Missing metadata -> STRICT REJECT
+    const dNoMeta = writeRun("no-meta", null, [mkRec("p1")]);
+    const cmpNoMeta = compareBenchmarkRuns(dBase, dNoMeta, { strict: true });
+    assert.equal(cmpNoMeta.comparable, false);
+    assert.ok(cmpNoMeta.blockingMismatches.some((m) => m.includes("Missing benchmark metadata")));
+
+    // 7. Missing required hashes (legacy v2.0 format) -> STRICT REJECT, allowed ONLY in legacy-reference mode!
+    const legacyMeta = { ...baseMeta };
+    delete legacyMeta.measurementHash;
+    delete legacyMeta.evaluatorHash;
+    const dLegacy = writeRun("legacy", legacyMeta, [mkRec("p1")]);
+    const cmpLegacyStrict = compareBenchmarkRuns(dBase, dLegacy, { strict: true });
+    assert.equal(cmpLegacyStrict.comparable, false);
+    assert.ok(cmpLegacyStrict.blockingMismatches.some((m) => m.includes("measurementHash")));
+    const cmpLegacyRef = compareBenchmarkRuns(dBase, dLegacy, { allowLegacyFormat: true });
+    assert.equal(cmpLegacyRef.comparable, true);
+    assert.equal(cmpLegacyRef.mode, "legacy-reference");
+
+    // 8. Node.js & Python version mismatches -> STRICT REJECT, allowed in env-difference mode
+    const dNodeDiff = writeRun("node-diff", { ...baseMeta, nodeVersion: "v24.0.0" }, [mkRec("p1")]);
+    const cmpNode = compareBenchmarkRuns(dBase, dNodeDiff, { strict: true });
+    assert.equal(cmpNode.comparable, false);
+    assert.ok(cmpNode.blockingMismatches.some((m) => m.includes("Node.js version")));
+    assert.equal(compareBenchmarkRuns(dBase, dNodeDiff, { allowEnvDifference: true }).comparable, true);
+
+    const dPyDiff = writeRun(
+      "py-diff",
+      { ...baseMeta, engineInfo: { python: "3.12.9", cshogi: "1.3.3", pythonShogi: "1.1.1" } },
+      [mkRec("p1")],
+    );
+    const cmpPy = compareBenchmarkRuns(dBase, dPyDiff, { strict: true });
+    assert.equal(cmpPy.comparable, false);
+    assert.ok(cmpPy.blockingMismatches.some((m) => m.includes("Python version")));
+    assert.equal(compareBenchmarkRuns(dBase, dPyDiff, { allowEnvDifference: true }).comparable, true);
+
+    // 9. Per-problem config inconsistent with run metadata -> STRICT REJECT
+    const dRecMetaMismatch = writeRun("rec-meta-bad", baseMeta, [
+      mkRec("p1", { config: { ...baseMeta.config, maxDepth: 9 } }),
+    ]);
+    const cmpRecMeta = compareBenchmarkRuns(dBase, dRecMetaMismatch, { strict: true });
+    assert.equal(cmpRecMeta.comparable, false);
+    assert.ok(cmpRecMeta.blockingMismatches.some((m) => m.includes("inconsistent with run metadata")));
+
+    // 10. Ground truth firstMovesVerified mismatch -> STRICT REJECT
+    const dFMVDiff = writeRun("fmv-diff", baseMeta, [
+      mkRec("p1", {
+        expected: {
+          ...VERIFIED_MATE1,
+          verification: { ...VERIFIED_MATE1.verification, firstMovesVerified: false },
+        },
+      }),
+    ]);
+    const cmpFMV = compareBenchmarkRuns(dBase, dFMVDiff, { strict: true });
+    assert.equal(cmpFMV.comparable, false);
+    assert.ok(cmpFMV.blockingMismatches.some((m) => m.includes("firstMovesVerified")));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Final Review P1 & P2-2: migrated baseline-v2 hashes match commit 6c89841 and validateDatasetsDir separates reverification scope", () => {
+  const curHashes = computeAllBenchmarkHashes();
+  const git6cHashes = computeHashesFromGitCommit("6c89841cec46");
+  assert.equal(curHashes.measurementHash, git6cHashes.measurementHash);
+  assert.equal(curHashes.evaluatorHash, git6cHashes.evaluatorHash);
+  assert.equal(curHashes.verifierHash, git6cHashes.verifierHash);
+  assert.equal(HASH_FILE_GROUPS.measurement.includes("benchmarks/scripts/compare.ts" as never), false);
+
+  // Verify migrated baseline-v2/eval-default retains original commit & backup meta.original.json
+  const evalDir = path.resolve(DATASETS_DIR, "../results/baseline-v2/eval-default");
+  const migratedMeta = JSON.parse(
+    fs.readFileSync(path.join(evalDir, "meta.json"), "utf8"),
+  ) as BenchmarkRunMeta;
+  assert.equal(migratedMeta.gitCommit, "6c89841cec46");
+  assert.equal(migratedMeta.measurementHash, git6cHashes.measurementHash);
+  assert.equal(migratedMeta.evaluatorHash, git6cHashes.evaluatorHash);
+  assert.equal(migratedMeta.verifierHash, git6cHashes.verifierHash);
+  assert.equal(migratedMeta.reportingHash, git6cHashes.reportingHash);
+  assert.ok(migratedMeta.metaMigration);
+  assert.ok(fs.existsSync(path.join(evalDir, "meta.original.json")));
+
+  // validateDatasetsDir in lightweight mode MUST NOT claim independent ground-truth recomputation
+  const valRes = validateDatasetsDir(DATASETS_DIR, { skipEngine: true });
+  assert.equal(valRes.ok, true);
+  assert.equal(valRes.stats.reverification.mode, "none");
+  assert.equal(valRes.stats.reverification.groundTruthRecomputed, false);
+  assert.equal(valRes.stats.reverification.forcedMateProven, 0);
+  assert.equal(valRes.stats.reverification.shortestVerified, 0);
+  assert.equal(valRes.stats.reverification.firstMovesVerified, 0);
 });
 
 // ---------------------------------------------------------------------------

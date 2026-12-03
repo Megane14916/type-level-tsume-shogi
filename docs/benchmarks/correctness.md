@@ -56,6 +56,21 @@
   - **制限到達 (`limitedOrUnverified`): 2 / 32**（`smoke-m7-corridor-gold` が両モードで `node-limit`）
   - **エラー・比較不能 (`errorOrUncomparable`): 0 / 32**
   - 無駄合い差分 2 問（`smoke-interpose-useless`: `3手→1手`、`smoke-interpose-distant`: `5手→1手`）がいずれも両モードで完全一致。
-- `smoke-variations`（`variations: true`, 6 問）: 全 6 問合格（うち詰み 5 問で `solutions`・`variations` の玉方応手網羅性・全変化手順の合法性・詰み・残持ち駒検証を通過、不詰 1 問は `no-mate` 一致）。
+- `smoke-variations`（`variations: true`, 6 問）: 全 6 問合格（うち詰み 5 問で `solutions`・`variations` の合法性・連続王手・終端詰み・残持ち駒・初手/玉方応手網羅性の検証を通過、不詰 1 問は `no-mate` 一致）。**未検証範囲**: 各変化手順途中のミニマックス最適性（強制詰み・攻め方最短・玉方最長）および 2 手目以降の下位変化は外部検証対象外（`variationsValidation.unverifiedParts` に明示記録）。
 - `development.json` 先頭 25 問（`all-defenses` → `benchmarks/results/verify-solver-dev.json`）: **25/25 完全一致（不一致 0 件）**。
 - `evaluation.json` 全 182 問および `standard-eval.json` 全 93 問の v2 ベースライン計測でも、確定解答の誤答（`incorrect`）およびスキーマ違反（`schemaErrors`）は **0 件**。
+
+## 6. 全データセット再検証の保証範囲と実測結果（`npm run bench:reverify`）
+
+`benchmarks/scripts/validate-dataset.ts --reverify-all`（結果保存先：`benchmarks/results/dataset-reverify.json`）では、データセット保存メタデータ（`DatasetMetadataBreakdown`）と今回実際に外部エンジンで再検証した結果（`ReverificationBreakdown`）を分離し、未検証項目を検証済みとして合算しません。
+
+| 検証状態（`all-solutions` モード実測） | 件数 | 備考 |
+|---|---:|---|
+| 対象代表手順（`checkedSolutions`） | 701 | 全 611 問の `all-defenses` / `tsume` 期待詰み手順 |
+| 代表手順の合法性（`representativeLineLegal`） | **701 / 701** | 連続王手含む全手合法 |
+| 終端局面の詰み（`terminalCheckmate`） | **701 / 701** | 終端で玉方有効応手 0 |
+| 途中局面の最適性：検証済み（`intermediateOptimalityVerified`） | **677 / 701** | 攻め方最短・玉方最長を確認 |
+| 途中局面の最適性：未検証（`intermediateOptimalityUnverified`） | **24 / 701** | すべて 13〜19 手詰で `optimality_max_nodes=40,000` 上限到達（検証済みに含めず警告・一覧記録） |
+| 途中局面の最適性：不一致（`intermediateOptimalityMismatch`） | **0 / 701** | — |
+| 不詰証明の再検証（`noMateProven / noMateReverified`） | **39 / 39** | 全 39 問で `noMateProven: true` を再確認 |
+| 強制詰み・最短手数・全最短初手の独立再計算（`groundTruthRecomputed`） | `false`（0 件） | `--reverify-all` では未実施。全問の独立再計算を行う場合は `--reverify-ground-truth` モードを使用 |

@@ -3,9 +3,12 @@
  * 2回のベンチマーク結果比較 CLI（`npm run bench:compare`、Phase 6-A Section 7）
  *
  * 比較モード:
- *  - `--strict`（デフォルト）: 同一問題・同一測定条件での厳密な最適化比較。条件不一致は拒否（非ゼロ終了）。
- *  - `--allow-config-difference`: 探索設定（maxDepth/maxNodes/rules/fillDefenderHand/variations/timeoutMs）を意図的に変えた設定比較。
- *  - `--allow-env-difference`: 異なる TS バージョン・OS・CPU・並列数での参考比較。
+ *  - `--strict`（デフォルト）: 同一問題・同一測定条件での厳密な最適化比較。必須メタデータ・責務別ハッシュ欠落や条件不一致は拒否（非ゼロ終了）。
+ *    - 許容される差分: `srcHash`（ソルバー本体の最適化前後）、`reportingHash`（集計・比較・レポート生成のみの変更）
+ *    - 必須一致: `measurementHash`、`evaluatorHash`、（外部エンジン利用時のみ）`verifierHash`・エンジンバージョン、探索設定、環境・Node/Python/TS バージョン、問題単位設定と正解検証状態
+ *  - `--allow-config-difference`: 探索設定（maxDepth/maxNodes/rules/fillDefenderHand/variations/timeoutMs）を意図的に変えた設定比較。整合性・環境不一致は依然ブロック。
+ *  - `--allow-env-difference`: 異なる TS/Node/Python バージョン・OS・CPU・並列数での参考比較。整合性・設定不一致は依然ブロック。
+ *  - `--allow-legacy-format`: 旧形式（v1 / v2.0 等の必須ハッシュ未記録メタデータ）を含む参考比較（厳密比較とは区別）。
  *
  * すべての性能指標は Before/After 双方で非 null 値が取得できている共通問題組（ペアワイズ）のみで中央値を比較する。
  */
@@ -17,7 +20,11 @@ import { fileURLToPath } from "node:url";
 import { loadBenchmarkRun, summarizeNumbers } from "./report.ts";
 import type { BenchmarkRecord, BenchmarkRunMeta } from "./types.ts";
 
-export type CompareMode = "strict" | "config-difference" | "env-difference";
+export type CompareMode =
+  | "strict"
+  | "config-difference"
+  | "env-difference"
+  | "legacy-reference";
 
 export type PairedMetricComparison = {
   pairedCount: number;
@@ -65,14 +72,69 @@ function deltaPct(before: number | null, after: number | null): number | null {
 }
 
 function stableExpectedKey(r: BenchmarkRecord): string {
-  if (!r.expected) return "null";
+  if (!r.expected) {
+    return JSON.stringify({ expected: null, source: r.expectedSource ?? null });
+  }
+  const v = r.expected.verification;
   return JSON.stringify({
+    source: r.expectedSource ?? null,
     status: r.expected.status,
     mateIn: r.expected.mateIn ?? null,
+    fillDefenderHand: r.expected.fillDefenderHand ?? null,
+    effectiveSfen: r.expected.effectiveSfen ?? null,
     firstMoves: r.expected.firstMoves ? [...r.expected.firstMoves].sort() : null,
-    shortestVerified: r.expected.verification?.shortestVerified ?? false,
-    noMateProven: r.expected.verification?.noMateProven ?? false,
+    hasVerification: Boolean(v),
+    verificationStatus: v?.status ?? null,
+    forcedMateProven: v ? Boolean(v.forcedMateProven ?? v.shortestVerified) : null,
+    shortestVerified: v ? Boolean(v.shortestVerified) : null,
+    firstMovesVerified: v ? Boolean(v.firstMovesVerified) : null,
+    noMateProven: v ? Boolean(v.noMateProven) : null,
   });
+}
+
+function checkRecordMetaConsistency(
+  side: "before" | "after",
+  meta: BenchmarkRunMeta,
+  records: BenchmarkRecord[],
+  addCheck: (category: "config" | "env" | "integrity" | "legacy", msg: string) => void,
+): void {
+  if (!meta.config) return;
+  let reported = 0;
+  for (const r of records) {
+    if (!r.config) {
+      addCheck("integrity", `${side}/${r.id}: record is missing config`);
+      if (++reported >= 5) break;
+      continue;
+    }
+    const diffs: string[] = [];
+    if (r.config.rules !== meta.config.rules) {
+      diffs.push(`rules(${r.config.rules} != ${meta.config.rules})`);
+    }
+    if (r.config.maxDepth !== meta.config.maxDepth) {
+      diffs.push(`maxDepth(${r.config.maxDepth} != ${meta.config.maxDepth})`);
+    }
+    if (r.config.maxNodes !== meta.config.maxNodes) {
+      diffs.push(`maxNodes(${r.config.maxNodes} != ${meta.config.maxNodes})`);
+    }
+    if (r.config.variations !== meta.config.variations) {
+      diffs.push(`variations(${r.config.variations} != ${meta.config.variations})`);
+    }
+    if (
+      typeof meta.fillDefenderHandMode === "boolean" &&
+      r.config.fillDefenderHand !== meta.fillDefenderHandMode
+    ) {
+      diffs.push(
+        `fillDefenderHand(${r.config.fillDefenderHand} != meta.fillDefenderHandMode=${meta.fillDefenderHandMode})`,
+      );
+    }
+    if (diffs.length > 0) {
+      addCheck(
+        "integrity",
+        `${side}/${r.id}: record config inconsistent with run metadata: ${diffs.join(", ")}`,
+      );
+      if (++reported >= 5) break;
+    }
+  }
 }
 
 export function compareBenchmarkRuns(
@@ -82,6 +144,7 @@ export function compareBenchmarkRuns(
     strict?: boolean;
     allowConfigDifference?: boolean;
     allowEnvDifference?: boolean;
+    allowLegacyFormat?: boolean;
   } = {},
 ): ComparisonResult {
   const before = loadBenchmarkRun(beforePath);
@@ -89,22 +152,29 @@ export function compareBenchmarkRuns(
 
   const allowConfig = Boolean(options.allowConfigDifference);
   const allowEnv = Boolean(options.allowEnvDifference);
+  const allowLegacy = Boolean(options.allowLegacyFormat);
   const strict = options.strict ?? true;
-  const mode: CompareMode = allowEnv
-    ? "env-difference"
-    : allowConfig
-      ? "config-difference"
-      : "strict";
+  const mode: CompareMode = allowLegacy
+    ? "legacy-reference"
+    : allowEnv
+      ? "env-difference"
+      : allowConfig
+        ? "config-difference"
+        : "strict";
 
   const blockingMismatches: string[] = [];
   const warnings: string[] = [];
 
   const addCheck = (
-    category: "config" | "env" | "integrity",
+    category: "config" | "env" | "integrity" | "legacy",
     msg: string,
   ) => {
     if (category === "integrity") {
       if (strict) blockingMismatches.push(msg);
+      else warnings.push(msg);
+    } else if (category === "legacy") {
+      if (allowLegacy) warnings.push(`[legacy-ref] ${msg}`);
+      else if (strict) blockingMismatches.push(msg);
       else warnings.push(msg);
     } else if (category === "config") {
       if (allowConfig) warnings.push(`[config-diff] ${msg}`);
@@ -117,38 +187,122 @@ export function compareBenchmarkRuns(
     }
   };
 
+  // 1. Metadata presence check (never assume equality when metadata is missing!)
+  if (!before.meta) {
+    addCheck("integrity", "Missing benchmark metadata (meta.json) in before run");
+  }
+  if (!after.meta) {
+    addCheck("integrity", "Missing benchmark metadata (meta.json) in after run");
+  }
+
   if (before.meta && after.meta) {
     const bm = before.meta;
     const am = after.meta;
 
-    // Dataset & harness & verifier integrity
-    if (bm.datasetSha256 !== am.datasetSha256) {
+    // 2. Dataset & responsibility-separated hash integrity checks
+    if (!bm.datasetSha256 || !am.datasetSha256) {
+      addCheck("integrity", "Missing datasetSha256 in run metadata");
+    } else if (bm.datasetSha256 !== am.datasetSha256) {
       addCheck(
         "integrity",
         `Dataset SHA-256 differs: before=${bm.datasetSha256.slice(0, 12)}, after=${am.datasetSha256.slice(0, 12)}`,
       );
     }
-    if (bm.harnessHash && am.harnessHash && bm.harnessHash !== am.harnessHash) {
+
+    // srcHash MUST exist (for provenance), but IS ALLOWED to differ (solver optimization comparison!)
+    if (!bm.srcHash || !am.srcHash) {
       addCheck(
-        "integrity",
-        `Benchmark harness hash differs: before=${bm.harnessHash}, after=${am.harnessHash}`,
+        "legacy",
+        `Missing srcHash in metadata (before=${bm.srcHash ?? "missing"}, after=${am.srcHash ?? "missing"})`,
       );
     }
-    if (bm.verifierHash && am.verifierHash && bm.verifierHash !== am.verifierHash) {
+
+    // measurementHash: required & must match
+    if (!bm.measurementHash || !am.measurementHash) {
+      addCheck(
+        "legacy",
+        `Missing required measurementHash (before=${bm.measurementHash ?? "missing"}, after=${am.measurementHash ?? "missing"})`,
+      );
+    } else if (bm.measurementHash !== am.measurementHash) {
       addCheck(
         "integrity",
-        `External verifier hash differs: before=${bm.verifierHash}, after=${am.verifierHash}`,
+        `Measurement hash differs: before=${bm.measurementHash}, after=${am.measurementHash}`,
       );
     }
-    if (
-      (bm.engineInfo?.cshogi ?? null) !== (am.engineInfo?.cshogi ?? null) ||
-      (bm.validateWithEngine ?? null) !== (am.validateWithEngine ?? null)
-    ) {
+
+    // evaluatorHash: required & must match
+    if (!bm.evaluatorHash || !am.evaluatorHash) {
+      addCheck(
+        "legacy",
+        `Missing required evaluatorHash (before=${bm.evaluatorHash ?? "missing"}, after=${am.evaluatorHash ?? "missing"})`,
+      );
+    } else if (bm.evaluatorHash !== am.evaluatorHash) {
       addCheck(
         "integrity",
-        `External validation condition differs: before=${bm.engineInfo?.cshogi ?? "none"}(enabled=${bm.validateWithEngine}), after=${am.engineInfo?.cshogi ?? "none"}(enabled=${am.validateWithEngine})`,
+        `Evaluator hash differs: before=${bm.evaluatorHash}, after=${am.evaluatorHash}`,
       );
     }
+
+    // reportingHash: NEVER blocks strict comparison (informational note only)
+    if (bm.reportingHash && am.reportingHash && bm.reportingHash !== am.reportingHash) {
+      warnings.push(
+        `[info] reportingHash differs (non-blocking): before=${bm.reportingHash}, after=${am.reportingHash}`,
+      );
+    }
+
+    // External engine validation: check only when external engine validation is actually used!
+    if (typeof bm.validateWithEngine !== "boolean" || typeof am.validateWithEngine !== "boolean") {
+      addCheck(
+        "legacy",
+        `Missing validateWithEngine flag (before=${String(bm.validateWithEngine)}, after=${String(am.validateWithEngine)})`,
+      );
+    } else if (bm.validateWithEngine !== am.validateWithEngine) {
+      addCheck(
+        "integrity",
+        `External validation enabled state differs: before=${bm.validateWithEngine}, after=${am.validateWithEngine}`,
+      );
+    }
+
+    const usesEngine = Boolean(bm.validateWithEngine) || Boolean(am.validateWithEngine);
+    if (usesEngine) {
+      if (!bm.verifierHash || !am.verifierHash) {
+        addCheck(
+          "legacy",
+          `Missing required verifierHash while validateWithEngine=true (before=${bm.verifierHash ?? "missing"}, after=${am.verifierHash ?? "missing"})`,
+        );
+      } else if (bm.verifierHash !== am.verifierHash) {
+        addCheck(
+          "integrity",
+          `External verifier hash differs: before=${bm.verifierHash}, after=${am.verifierHash}`,
+        );
+      }
+
+      if (!bm.engineInfo || !am.engineInfo) {
+        addCheck(
+          "integrity",
+          `Missing engineInfo while validateWithEngine=true (before=${bm.engineInfo ? "present" : "missing"}, after=${am.engineInfo ? "present" : "missing"})`,
+        );
+      } else {
+        if (
+          bm.engineInfo.cshogi !== am.engineInfo.cshogi ||
+          (bm.engineInfo.pythonShogi ?? null) !== (am.engineInfo.pythonShogi ?? null)
+        ) {
+          addCheck(
+            "integrity",
+            `External engine version differs: before=cshogi:${bm.engineInfo.cshogi}/pyshogi:${bm.engineInfo.pythonShogi ?? "none"}, after=cshogi:${am.engineInfo.cshogi}/pyshogi:${am.engineInfo.pythonShogi ?? "none"}`,
+          );
+        }
+        if (!bm.engineInfo.python || !am.engineInfo.python) {
+          addCheck("integrity", "Missing Python version in engineInfo while validateWithEngine=true");
+        } else if (bm.engineInfo.python !== am.engineInfo.python) {
+          addCheck(
+            "env",
+            `Python version differs: before=${bm.engineInfo.python}, after=${am.engineInfo.python}`,
+          );
+        }
+      }
+    }
+
     if ((bm.skipExtract ?? false) !== (am.skipExtract ?? false)) {
       addCheck(
         "integrity",
@@ -156,29 +310,33 @@ export function compareBenchmarkRuns(
       );
     }
 
-    // Search config checks
-    if (bm.config.rules !== am.config.rules) {
-      addCheck("config", `rules differs: before=${bm.config.rules}, after=${am.config.rules}`);
-    }
-    if (bm.config.maxDepth !== am.config.maxDepth) {
-      addCheck("config", `maxDepth differs: before=${bm.config.maxDepth}, after=${am.config.maxDepth}`);
-    }
-    if (bm.config.maxNodes !== am.config.maxNodes) {
-      addCheck("config", `maxNodes differs: before=${bm.config.maxNodes}, after=${am.config.maxNodes}`);
-    }
-    if (bm.config.variations !== am.config.variations) {
-      addCheck(
-        "config",
-        `variations differs: before=${bm.config.variations}, after=${am.config.variations}`,
-      );
-    }
-    const bFillMode = bm.fillDefenderHandMode ?? bm.config.fillDefenderHand;
-    const aFillMode = am.fillDefenderHandMode ?? am.config.fillDefenderHand;
-    if (bFillMode !== aFillMode) {
-      addCheck(
-        "config",
-        `fillDefenderHandMode differs: before=${String(bFillMode)}, after=${String(aFillMode)}`,
-      );
+    // 3. Search config checks
+    if (!bm.config || !am.config) {
+      addCheck("integrity", "Missing search config in run metadata");
+    } else {
+      if (bm.config.rules !== am.config.rules) {
+        addCheck("config", `rules differs: before=${bm.config.rules}, after=${am.config.rules}`);
+      }
+      if (bm.config.maxDepth !== am.config.maxDepth) {
+        addCheck("config", `maxDepth differs: before=${bm.config.maxDepth}, after=${am.config.maxDepth}`);
+      }
+      if (bm.config.maxNodes !== am.config.maxNodes) {
+        addCheck("config", `maxNodes differs: before=${bm.config.maxNodes}, after=${am.config.maxNodes}`);
+      }
+      if (bm.config.variations !== am.config.variations) {
+        addCheck(
+          "config",
+          `variations differs: before=${bm.config.variations}, after=${am.config.variations}`,
+        );
+      }
+      const bFillMode = bm.fillDefenderHandMode ?? bm.config.fillDefenderHand;
+      const aFillMode = am.fillDefenderHandMode ?? am.config.fillDefenderHand;
+      if (bFillMode !== aFillMode) {
+        addCheck(
+          "config",
+          `fillDefenderHandMode differs: before=${String(bFillMode)}, after=${String(aFillMode)}`,
+        );
+      }
     }
     if (bm.timeoutMs !== am.timeoutMs) {
       addCheck("config", `timeoutMs differs: before=${bm.timeoutMs}, after=${am.timeoutMs}`);
@@ -193,26 +351,39 @@ export function compareBenchmarkRuns(
       addCheck("config", `repeats differs: before=${bm.repeats ?? 1}, after=${am.repeats ?? 1}`);
     }
 
-    // Environment & compiler checks
-    if (bm.tsVersion !== am.tsVersion) {
+    // 4. Environment, runtime & compiler checks (missing required fields are NEVER assumed equal!)
+    if (!bm.tsVersion || !am.tsVersion) {
+      addCheck("integrity", "Missing tsVersion in run metadata");
+    } else if (bm.tsVersion !== am.tsVersion) {
       addCheck("env", `TypeScript version differs: before=${bm.tsVersion}, after=${am.tsVersion}`);
     }
-    if (
-      bm.compilerFlags &&
-      am.compilerFlags &&
-      JSON.stringify(bm.compilerFlags) !== JSON.stringify(am.compilerFlags)
-    ) {
+    if (!bm.nodeVersion || !am.nodeVersion) {
+      addCheck("integrity", "Missing nodeVersion in run metadata");
+    } else if (bm.nodeVersion !== am.nodeVersion) {
+      addCheck("env", `Node.js version differs: before=${bm.nodeVersion}, after=${am.nodeVersion}`);
+    }
+    if (!Array.isArray(bm.compilerFlags) || !Array.isArray(am.compilerFlags)) {
+      addCheck("legacy", "Missing compilerFlags in run metadata");
+    } else if (JSON.stringify(bm.compilerFlags) !== JSON.stringify(am.compilerFlags)) {
       addCheck("env", `Compiler flags differ between before and after`);
     }
-    if (bm.jobs !== am.jobs) {
+    if (typeof bm.jobs !== "number" || typeof am.jobs !== "number") {
+      addCheck("integrity", "Missing jobs (parallelism) in run metadata");
+    } else if (bm.jobs !== am.jobs) {
       addCheck("env", `Parallelism (jobs) differs: before=${bm.jobs}, after=${am.jobs}`);
     }
-    if (bm.os !== am.os || bm.cpu !== am.cpu) {
+    if (!bm.os || !am.os || !bm.cpu || !am.cpu) {
+      addCheck("integrity", "Missing OS/CPU environment info in run metadata");
+    } else if (bm.os !== am.os || bm.cpu !== am.cpu) {
       addCheck(
         "env",
         `Execution environment differs: before=${bm.os}/${bm.cpu}, after=${am.os}/${am.cpu}`,
       );
     }
+
+    // 5. Per-record config vs run-level metadata consistency
+    checkRecordMetaConsistency("before", bm, before.records, addCheck);
+    checkRecordMetaConsistency("after", am, after.records, addCheck);
   }
 
   const beforeMap = new Map<string, BenchmarkRecord>(before.records.map((r) => [r.id, r]));
@@ -233,23 +404,55 @@ export function compareBenchmarkRuns(
       addCheck("integrity", msg);
       continue;
     }
+    if (!b.config || !a.config) {
+      excludedProblems.push({ id, reason: "missing per-problem config" });
+      addCheck("integrity", `${id}: missing per-problem search config`);
+      continue;
+    }
+
+    // Per-problem search config checks
+    const cfgDiffs: string[] = [];
     if (b.config.fillDefenderHand !== a.config.fillDefenderHand) {
-      const msg = `${id}: fillDefenderHand differs (before=${b.config.fillDefenderHand}, after=${a.config.fillDefenderHand})`;
-      addCheck("config", msg);
+      cfgDiffs.push(`fillDefenderHand(${b.config.fillDefenderHand} vs ${a.config.fillDefenderHand})`);
+    }
+    if (b.config.rules !== a.config.rules) {
+      cfgDiffs.push(`rules(${b.config.rules} vs ${a.config.rules})`);
+    }
+    if (b.config.maxDepth !== a.config.maxDepth) {
+      cfgDiffs.push(`maxDepth(${b.config.maxDepth} vs ${a.config.maxDepth})`);
+    }
+    if (b.config.maxNodes !== a.config.maxNodes) {
+      cfgDiffs.push(`maxNodes(${b.config.maxNodes} vs ${a.config.maxNodes})`);
+    }
+    if (b.config.variations !== a.config.variations) {
+      cfgDiffs.push(`variations(${b.config.variations} vs ${a.config.variations})`);
+    }
+    if (cfgDiffs.length > 0) {
+      addCheck("config", `${id}: per-problem config differs (${cfgDiffs.join(", ")})`);
       if (!allowConfig) {
-        excludedProblems.push({ id, reason: "fillDefenderHand mismatch" });
+        excludedProblems.push({ id, reason: `config mismatch: ${cfgDiffs.join(", ")}` });
         continue;
       }
     }
-    if (!allowConfig && b.config.rules !== a.config.rules) {
-      excludedProblems.push({ id, reason: "rules mismatch" });
-      addCheck("config", `${id}: rules differs (${b.config.rules} vs ${a.config.rules})`);
-      continue;
-    }
-    if (!allowConfig && stableExpectedKey(b) !== stableExpectedKey(a)) {
-      excludedProblems.push({ id, reason: "expected ground truth mismatch" });
-      addCheck("integrity", `${id}: expected ground truth differs between before and after`);
-      continue;
+
+    // Expected ground truth & verification state consistency (including firstMovesVerified!)
+    if (!allowConfig) {
+      if ((b.expected && !b.expected.verification) || (a.expected && !a.expected.verification)) {
+        excludedProblems.push({ id, reason: "missing expected.verification state" });
+        addCheck("integrity", `${id}: expected ground truth is missing verification metadata`);
+        continue;
+      }
+      if (stableExpectedKey(b) !== stableExpectedKey(a)) {
+        const bFMV = b.expected?.verification?.firstMovesVerified;
+        const aFMV = a.expected?.verification?.firstMovesVerified;
+        const detail =
+          bFMV !== aFMV
+            ? `firstMovesVerified differs (before=${String(bFMV)}, after=${String(aFMV)})`
+            : `expected ground truth or verification state differs`;
+        excludedProblems.push({ id, reason: detail });
+        addCheck("integrity", `${id}: ${detail}`);
+        continue;
+      }
     }
     matchedPairs.push([b, a]);
   }
@@ -258,6 +461,10 @@ export function compareBenchmarkRuns(
     if (!beforeMap.has(id)) {
       excludedProblems.push({ id, reason: "missing in before" });
     }
+  }
+
+  if (matchedPairs.length === 0) {
+    addCheck("integrity", "No common comparable problems between before and after");
   }
 
   const newlySolved: string[] = [];
@@ -424,6 +631,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let strict = false;
   let allowConfigDifference = false;
   let allowEnvDifference = false;
+  let allowLegacyFormat = false;
   const positional: string[] = [];
 
   for (let i = 0; i < args.length; i++) {
@@ -433,11 +641,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     else if (a === "--strict") strict = true;
     else if (a === "--allow-config-difference") allowConfigDifference = true;
     else if (a === "--allow-env-difference") allowEnvDifference = true;
+    else if (a === "--allow-legacy-format") allowLegacyFormat = true;
     else positional.push(a);
   }
   if (positional.length < 2) {
     console.error(
-      "Usage: node benchmarks/scripts/compare.ts <before> <after> [--strict | --allow-config-difference | --allow-env-difference] [--format md|json] [--out file]",
+      "Usage: node benchmarks/scripts/compare.ts <before> <after> [--strict | --allow-config-difference | --allow-env-difference | --allow-legacy-format] [--format md|json] [--out file]",
     );
     process.exit(1);
   }
@@ -445,6 +654,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     strict: true,
     allowConfigDifference,
     allowEnvDifference,
+    allowLegacyFormat,
   });
   const text = format === "json" ? JSON.stringify(cmp, null, 2) + "\n" : renderComparisonMarkdown(cmp);
   if (outFile) {

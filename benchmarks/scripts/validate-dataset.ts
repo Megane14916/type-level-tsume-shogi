@@ -43,6 +43,26 @@ export type VerificationStateBreakdown = {
   unverified: number;
 };
 
+export type ReverificationBreakdown = {
+  mode: "none" | "smoke-solutions" | "all-solutions" | "full-ground-truth";
+  checkedSolutions: number;
+  representativeLineLegal: number;
+  terminalCheckmate: number;
+  intermediateOptimalityVerified: number;
+  intermediateOptimalityUnverified: number;
+  intermediateOptimalityMismatch: number;
+  groundTruthRecomputed: boolean;
+  forcedMateProven: number;
+  shortestVerified: number;
+  firstMovesVerified: number;
+  noMateReverified: number;
+  noMateProven: number;
+  unverified: number;
+  guaranteedChecks: string[];
+  notGuaranteedChecks: string[];
+  optimalityUnverifiedItems: Array<{ id: string; mode: string; reasons: string[] }>;
+};
+
 export type ValidationResult = {
   ok: boolean;
   errors: string[];
@@ -54,6 +74,7 @@ export type ValidationResult = {
     verifiedShortestCount: number;
     unverifiedCount: number;
     breakdown: VerificationStateBreakdown;
+    reverification: ReverificationBreakdown;
     engineChecked: boolean;
     reverifiedSolutionsCount: number;
     reverifiedGroundTruthCount: number;
@@ -253,7 +274,12 @@ function validateOutcome(
 
 export function validateDatasetsDir(
   datasetsDir: string,
-  options: { skipEngine?: boolean; verifySolutions?: boolean; reverifyAll?: boolean } = {},
+  options: {
+    skipEngine?: boolean;
+    verifySolutions?: boolean;
+    reverifyAll?: boolean;
+    reverifyGroundTruth?: boolean;
+  } = {},
 ): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -267,6 +293,33 @@ export function validateDatasetsDir(
     noMateProven: 0,
     unverified: 0,
   };
+  const reverification: ReverificationBreakdown = {
+    mode: "none",
+    checkedSolutions: 0,
+    representativeLineLegal: 0,
+    terminalCheckmate: 0,
+    intermediateOptimalityVerified: 0,
+    intermediateOptimalityUnverified: 0,
+    intermediateOptimalityMismatch: 0,
+    groundTruthRecomputed: false,
+    forcedMateProven: 0,
+    shortestVerified: 0,
+    firstMovesVerified: 0,
+    noMateReverified: 0,
+    noMateProven: 0,
+    unverified: 0,
+    guaranteedChecks: [],
+    notGuaranteedChecks: [
+      "representative-line-legality",
+      "terminal-checkmate",
+      "intermediate-minimax-optimality",
+      "forced-mate-recomputation",
+      "shortest-mateIn-recomputation",
+      "all-shortest-firstMoves-recomputation",
+      "no-mate-recomputation",
+    ],
+    optimalityUnverifiedItems: [],
+  };
   const stats = {
     splits: {} as Record<string, number>,
     totalProblems: 0,
@@ -274,6 +327,7 @@ export function validateDatasetsDir(
     verifiedShortestCount: 0,
     unverifiedCount: 0,
     breakdown,
+    reverification,
     engineChecked: false,
     reverifiedSolutionsCount: 0,
     reverifiedGroundTruthCount: 0,
@@ -469,11 +523,39 @@ export function validateDatasetsDir(
         }
       }
 
-      if (options.reverifyAll) {
-        // Full external re-verification of EVERY problem's representative solution (with optimality check on <= 7m)
+      if (options.reverifyAll || options.reverifyGroundTruth) {
+        reverification.mode = options.reverifyGroundTruth ? "full-ground-truth" : "all-solutions";
+        reverification.groundTruthRecomputed = Boolean(options.reverifyGroundTruth);
+        reverification.guaranteedChecks = [
+          "sfen-syntax-cshogi",
+          "representative-line-legality",
+          "continuous-check",
+          "terminal-checkmate",
+          "intermediate-minimax-optimality (counted only when optimalityStatus==='verified')",
+          "no-mate-proof (all-defenses)",
+          ...(options.reverifyGroundTruth
+            ? [
+                "independent-forced-mate-recomputation",
+                "independent-shortest-mateIn-recomputation",
+                "independent-all-shortest-firstMoves-recomputation",
+              ]
+            : []),
+        ];
+        reverification.notGuaranteedChecks = options.reverifyGroundTruth
+          ? ["intermediate-optimality-when-engine-budget-exceeded (listed in optimalityUnverifiedItems)"]
+          : [
+              "independent-forced-mate-recomputation (use --reverify-ground-truth)",
+              "independent-shortest-mateIn-recomputation (use --reverify-ground-truth)",
+              "independent-all-shortest-firstMoves-recomputation (use --reverify-ground-truth)",
+              "intermediate-optimality-when-engine-budget-exceeded (listed in optimalityUnverifiedItems)",
+            ];
+
+        // External re-verification of EVERY problem's representative solution
         const solBatchItems: Array<{
           pid: string;
           mode: "all-defenses" | "tsume";
+          expectedMateIn: number;
+          expectedFirstMoves: string[];
           payload: {
             sfen: string;
             answer: { status: "solved"; mateIn: number; solution: string[]; firstMoves?: string[] };
@@ -488,6 +570,8 @@ export function validateDatasetsDir(
               solBatchItems.push({
                 pid: p.id,
                 mode,
+                expectedMateIn: exp.mateIn,
+                expectedFirstMoves: exp.firstMoves ?? [],
                 payload: {
                   sfen: p.sfen,
                   answer: {
@@ -508,14 +592,99 @@ export function validateDatasetsDir(
           const chunk = solBatchItems.slice(off, off + 40);
           const vals = validateSolutionsExternal(chunk.map((c) => c.payload));
           for (let j = 0; j < chunk.length; j++) {
+            const v = vals[j];
             stats.reverifiedSolutionsCount++;
-            if (!vals[j]?.valid) {
+            reverification.checkedSolutions++;
+            if (!v?.valid) {
+              if (v?.optimalityStatus === "mismatch") {
+                reverification.intermediateOptimalityMismatch++;
+              }
               errors.push(
-                `${chunk[j].pid} [${chunk[j].mode}]: solution re-verification failed: ${vals[j]?.issues?.join("; ")}`,
+                `${chunk[j].pid} [${chunk[j].mode}]: solution re-verification failed: ${v?.issues?.join("; ")}`,
               );
+            } else {
+              reverification.representativeLineLegal++;
+              reverification.terminalCheckmate++;
+              if (v.optimalityStatus === "verified") {
+                reverification.intermediateOptimalityVerified++;
+              } else if (v.optimalityStatus === "mismatch") {
+                reverification.intermediateOptimalityMismatch++;
+                errors.push(
+                  `${chunk[j].pid} [${chunk[j].mode}]: intermediate optimality mismatch: ${v.issues?.join("; ")}`,
+                );
+              } else {
+                // NEVER count optimalityStatus === "unverified" as fully verified!
+                reverification.intermediateOptimalityUnverified++;
+                reverification.unverified++;
+                const reasons = v.optimalityUnverifiedReasons ?? ["optimality check unverified"];
+                reverification.optimalityUnverifiedItems.push({
+                  id: chunk[j].pid,
+                  mode: chunk[j].mode,
+                  reasons,
+                });
+                warnings.push(
+                  `${chunk[j].pid} [${chunk[j].mode}]: representative line legal & checkmate, but intermediate optimality is unverified (${reasons.join("; ")})`,
+                );
+              }
             }
           }
         }
+
+        // Optional full ground-truth recomputation (--reverify-ground-truth):
+        // independently re-proves forced mate, shortest mateIn, and all shortest firstMoves.
+        if (options.reverifyGroundTruth) {
+          for (let off = 0; off < solBatchItems.length; off += 20) {
+            const chunk = solBatchItems.slice(off, off + 20);
+            const gtRes = verifyTsumeExternal(
+              chunk.map((c) => ({
+                sfen: c.payload.sfen,
+                rules: c.mode,
+                fillDefenderHand: c.payload.fillDefenderHand,
+                maxDepth: c.expectedMateIn,
+                maxNodes: 200_000,
+              })),
+            );
+            for (let j = 0; j < chunk.length; j++) {
+              const r = gtRes[j];
+              stats.reverifiedGroundTruthCount++;
+              if (r?.status === "solved" && r.verification) {
+                if (r.verification.forcedMateProven ?? r.verification.shortestVerified) {
+                  reverification.forcedMateProven++;
+                }
+                if (r.verification.shortestVerified) {
+                  reverification.shortestVerified++;
+                } else {
+                  reverification.unverified++;
+                }
+                if (r.verification.firstMovesVerified) {
+                  reverification.firstMovesVerified++;
+                }
+                if (r.mateIn !== chunk[j].expectedMateIn) {
+                  errors.push(
+                    `${chunk[j].pid} [${chunk[j].mode}]: recomputed mateIn=${r.mateIn} !== saved mateIn=${chunk[j].expectedMateIn}`,
+                  );
+                }
+                if (
+                  r.verification.firstMovesVerified &&
+                  r.firstMoves &&
+                  chunk[j].expectedFirstMoves.length > 0 &&
+                  JSON.stringify([...r.firstMoves].sort()) !==
+                    JSON.stringify([...chunk[j].expectedFirstMoves].sort())
+                ) {
+                  errors.push(
+                    `${chunk[j].pid} [${chunk[j].mode}]: recomputed firstMoves=${JSON.stringify(r.firstMoves)} !== saved=${JSON.stringify(chunk[j].expectedFirstMoves)}`,
+                  );
+                }
+              } else {
+                reverification.unverified++;
+                warnings.push(
+                  `${chunk[j].pid} [${chunk[j].mode}]: full ground-truth recomputation did not complete (status=${r?.status ?? "unknown"})`,
+                );
+              }
+            }
+          }
+        }
+
         // Re-verify no-mate proofs on all expected no-mate problems
         const nomateProbs = allProblems.filter(
           (p) => p.expected["all-defenses"]?.status === "no-mate",
@@ -532,15 +701,31 @@ export function validateDatasetsDir(
           );
           for (let j = 0; j < nomateProbs.length; j++) {
             stats.reverifiedGroundTruthCount++;
+            reverification.noMateReverified++;
             if (reverified[j]?.status !== "no-mate" || !reverified[j]?.verification?.noMateProven) {
               errors.push(
                 `${nomateProbs[j].id}: no-mate re-verification failed (got status=${reverified[j]?.status})`,
               );
+            } else {
+              reverification.noMateProven++;
             }
           }
         }
       } else if (options.verifySolutions !== false) {
         // Lightweight mode: validate all smoke solutions in both modes
+        reverification.mode = "smoke-solutions";
+        reverification.guaranteedChecks = [
+          "sfen-syntax-cshogi (all splits)",
+          "smoke representative-line-legality",
+          "smoke continuous-check",
+          "smoke terminal-checkmate",
+          "smoke intermediate-minimax-optimality (when optimalityStatus==='verified')",
+        ];
+        reverification.notGuaranteedChecks = [
+          "non-smoke representative-line re-verification (use --reverify-all)",
+          "independent-forced-mate/shortest/firstMoves-recomputation (use --reverify-ground-truth)",
+          "no-mate re-verification (use --reverify-all)",
+        ];
         const smokeProbs = splitProblems.smoke ?? [];
         const batch: Array<{
           pid: string;
@@ -577,11 +762,30 @@ export function validateDatasetsDir(
         if (batch.length > 0) {
           const vals = validateSolutionsExternal(batch.map((b) => b.payload));
           for (let j = 0; j < batch.length; j++) {
+            const v = vals[j];
             stats.reverifiedSolutionsCount++;
-            if (!vals[j]?.valid) {
+            reverification.checkedSolutions++;
+            if (!v?.valid) {
+              if (v?.optimalityStatus === "mismatch") {
+                reverification.intermediateOptimalityMismatch++;
+              }
               errors.push(
-                `${batch[j].pid} [${batch[j].mode}]: solution failed cshogi validation: ${vals[j]?.issues?.join("; ")}`,
+                `${batch[j].pid} [${batch[j].mode}]: solution failed cshogi validation: ${v?.issues?.join("; ")}`,
               );
+            } else {
+              reverification.representativeLineLegal++;
+              reverification.terminalCheckmate++;
+              if (v.optimalityStatus === "verified") {
+                reverification.intermediateOptimalityVerified++;
+              } else {
+                reverification.intermediateOptimalityUnverified++;
+                reverification.unverified++;
+                reverification.optimalityUnverifiedItems.push({
+                  id: batch[j].pid,
+                  mode: batch[j].mode,
+                  reasons: v.optimalityUnverifiedReasons ?? ["optimality check unverified"],
+                });
+              }
             }
           }
         }
@@ -602,14 +806,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let dir = DEFAULT_DATASETS_DIR;
   let skipEngine = false;
   let reverifyAll = false;
+  let reverifyGroundTruth = false;
   let outReport = "";
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--dir") dir = path.resolve(args[++i]);
     else if (args[i] === "--skip-engine") skipEngine = true;
     else if (args[i] === "--reverify-all") reverifyAll = true;
+    else if (args[i] === "--reverify-ground-truth") reverifyGroundTruth = true;
     else if (args[i] === "--out") outReport = path.resolve(args[++i]);
   }
-  const res = validateDatasetsDir(dir, { skipEngine, reverifyAll });
+  const res = validateDatasetsDir(dir, { skipEngine, reverifyAll, reverifyGroundTruth });
   if (outReport) {
     fs.mkdirSync(path.dirname(outReport), { recursive: true });
     fs.writeFileSync(outReport, JSON.stringify(res, null, 2) + "\n", "utf8");
@@ -624,8 +830,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   console.log(
-    `[bench:validate] OK: ${res.stats.totalProblems} tsume problems (${res.stats.verifiedShortestCount} verified, ${res.stats.unverifiedCount} unverified) + ${res.stats.rulesCount} rule positions (engineChecked=${res.stats.engineChecked}, reverifiedSolutions=${res.stats.reverifiedSolutionsCount}, reverifiedNoMate=${res.stats.reverifiedGroundTruthCount})`,
+    `[bench:validate] OK: ${res.stats.totalProblems} tsume problems (${res.stats.verifiedShortestCount} verified, ${res.stats.unverifiedCount} unverified) + ${res.stats.rulesCount} rule positions (engineChecked=${res.stats.engineChecked}, mode=${res.stats.reverification.mode}, checkedSolutions=${res.stats.reverification.checkedSolutions}, optVerified=${res.stats.reverification.intermediateOptimalityVerified}, optUnverified=${res.stats.reverification.intermediateOptimalityUnverified}, noMateProven=${res.stats.reverification.noMateProven})`,
   );
   console.log(`[bench:validate] Splits: ${JSON.stringify(res.stats.splits)}`);
-  console.log(`[bench:validate] Breakdown: ${JSON.stringify(res.stats.breakdown)}`);
+  console.log(`[bench:validate] DatasetMetadataBreakdown: ${JSON.stringify(res.stats.breakdown)}`);
+  console.log(`[bench:validate] ReverificationBreakdown: ${JSON.stringify(res.stats.reverification)}`);
 }

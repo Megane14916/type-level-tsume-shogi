@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "2.0.0",
+  "runId": "run_1795953276744_18920",
+  "fingerprint": "68514203d2aac3aebb5806ea",
+  "gitCommit": "6c89841cec46",
+  "gitSrcDirty": false,
+  "gitResultsOnlyDirty": true,
+  "srcHash": "e7e31ba7cc26c2b8",
+  "harnessHash": "5a663d0369df9065",
+  "verifierHash": "c8452f717c80492d",
+  "tsVersion": "7.0.2",
+  "nodeVersion": "v26.13.1",
+  "compilerFlags": [
+    "--ignoreConfig",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "ESNext",
+    "--moduleResolution",
+    "bundler",
+    "--verbatimModuleSyntax"
+  ],
+  "engineInfo": {
+    "python": "3.13.1",
+    "cshogi": "1.3.3",
+    "pythonShogi": "1.1.1"
+  },
+  "os": "win32 10.0.26200 (x64)",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "totalMemoryGB": 15.69,
+  "dataset": "smoke",
+  "datasetVersion": "1.1.0",
+  "datasetSha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e",
+  "fillDefenderHandMode": "auto",
+  "config": {
+    "preset": "default",
+    "rules": "tsume",
+    "maxDepth": 7,
+    "maxNodes": 500,
+    "fillDefenderHand": false,
+    "variations": false
+  },
+  "timeoutMs": 20000,
+  "extractTimeoutMs": 30000,
+  "jobs": 1,
+  "repeats": 1,
+  "skipExtract": false,
+  "validateWithEngine": true,
+  "selection": {
+    "ids": null,
+    "mateIn": null,
+    "tag": null,
+    "limit": null
+  },
+  "startedAt": "2026-11-29T11:54:38.665Z",
+  "overhead": {
+    "emptyFile": {
+      "diagnostics": {
+        "files": 64,
+        "lines": 56146,
+        "identifiers": 48091,
+        "symbols": 31631,
+        "types": 340,
+        "instantiations": 0,
+        "memoryUsedKB": 24539,
+        "memoryAllocs": 39429,
+        "configTimeSec": null,
+        "parseTimeSec": 0.037,
+        "bindTimeSec": 0.015,
+        "checkTimeSec": null,
+        "emitTimeSec": null,
+        "totalTimeSec": 0.054
+      },
+      "processTimeMs": 157.52
+    },
+    "importOnlyFile": {
+      "diagnostics": {
+        "files": 97,
+        "lines": 65950,
+        "identifiers": 59029,
+        "symbols": 94830,
+        "types": 102191,
+        "instantiations": 424108,
+        "memoryUsedKB": 187849,
+        "memoryAllocs": 1643812,
+        "configTimeSec": null,
+        "parseTimeSec": 0.045,
+        "bindTimeSec": 0.013,
+        "checkTimeSec": 1.52,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.581
+      },
+      "processTimeMs": 1751.63
+    }
+  },
+  "finishedAt": "2026-11-29T11:56:02.568Z"
+}

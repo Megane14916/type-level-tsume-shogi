@@ -1,14 +1,18 @@
 {
   "meta": {
-    "schemaVersion": "2.0.0",
+    "schemaVersion": "2.1.0",
+    "hashSchemaVersion": "2.1.0",
     "runId": "run_1795953190832_3984",
     "fingerprint": "54ad87ce6eac3244feafc4f9",
     "gitCommit": "6c89841cec46",
     "gitSrcDirty": false,
     "gitResultsOnlyDirty": true,
-    "srcHash": "e7e31ba7cc26c2b8",
+    "srcHash": "dc15aa7352253a03",
+    "measurementHash": "a8208e6fc34c808f",
+    "evaluatorHash": "180983c717253cf1",
+    "verifierHash": "89597f72ed0ddea7",
+    "reportingHash": "23ab0235861e67a1",
     "harnessHash": "5a663d0369df9065",
-    "verifierHash": "c8452f717c80492d",
     "tsVersion": "7.0.2",
     "nodeVersion": "v26.13.1",
     "compilerFlags": [
@@ -56,6 +60,7 @@
       "limit": null
     },
     "startedAt": "2026-11-29T11:53:12.321Z",
+    "finishedAt": "2026-11-29T11:54:34.977Z",
     "overhead": {
       "emptyFile": {
         "diagnostics": {
@@ -96,7 +101,40 @@
         "processTimeMs": 1355.98
       }
     },
-    "finishedAt": "2026-11-29T11:54:34.977Z"
+    "metaMigration": {
+      "migratedAt": "2026-12-03T14:22:06.882Z",
+      "fromSchemaVersion": "2.0.0",
+      "toSchemaVersion": "2.1.0",
+      "sourceCommit": "6c89841cec46",
+      "originalMetaFile": "meta.original.json",
+      "method": "Recomputed responsibility-separated hashes (LF-normalized SHA-256) strictly from sourceCommit via `git show <commit>:<path>`; original measured records, overhead, and gitCommit are untouched.",
+      "hashTargets": {
+        "measurement": [
+          "benchmarks/scripts/tsc-runner.ts",
+          "benchmarks/scripts/diagnostics.ts"
+        ],
+        "evaluator": [
+          "benchmarks/scripts/evaluator.ts",
+          "benchmarks/scripts/tsc-runner.ts",
+          "benchmarks/scripts/diagnostics.ts"
+        ],
+        "verifier": [
+          "benchmarks/reference/engine_adapter.py",
+          "benchmarks/reference/adapter.ts"
+        ],
+        "reporting": [
+          "benchmarks/scripts/compare.ts",
+          "benchmarks/scripts/report.ts",
+          "benchmarks/scripts/validate-dataset.ts"
+        ]
+      },
+      "previousFields": {
+        "schemaVersion": "2.0.0",
+        "srcHash": "e7e31ba7cc26c2b8",
+        "harnessHash": "5a663d0369df9065",
+        "verifierHash": "c8452f717c80492d"
+      }
+    }
   },
   "records": [
     {

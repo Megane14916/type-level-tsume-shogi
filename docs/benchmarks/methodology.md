@@ -28,7 +28,7 @@
 
 | 状態 | 意味 | `correct` 可否 |
 |---|---|---|
-| `verified` | 外部エンジンで合法性・連続王手・最終詰み・残持ち駒・途中局面最適性（および `variations`）を確認済み | 可（`optimalityStatus === "verified"` かつ期待値一致時） |
+| `verified` | 外部エンジンで合法性・連続王手・最終詰み・残持ち駒・代表手順の途中局面最適性（および `variations: true` 時の変化手順構造・合法性・終端詰み）を確認済み | 可（`optimalityStatus === "verified"` かつ期待値一致時） |
 | `mismatch` | 外部エンジンが手順不正または最適性矛盾を検出 | 不可（`incorrect`） |
 | `engine-error` | 外部エンジンが異常終了 | 不可（`unverified`、厳格 CI 失敗） |
 | `engine-timeout` | 外部エンジンがタイムアウト | 不可（`unverified`、厳格 CI 失敗） |
@@ -42,6 +42,11 @@
 - `depth-limit`: 期待値で `mateIn <= config.maxDepth` の詰みが証明済みなのに `depth-limit` を返した場合は矛盾として `incorrect`。
 - `invalid-position`: 正常な問題（期待値が `solved` / `no-mate`）に対して返却された場合、`verify-solver` では `mismatch`、`run.ts --strict` では即失敗。
 
+### 2.5 変化手順（`variations: true`）の検証範囲と未検証項目
+`variations: true` 出力（`solutions` および `variations`）に対して外部検証器が保証する範囲と未検証項目を明確に区別し、`externalVerification.variationsValidation.unverifiedParts` およびレポートに記録します:
+- **検証済み**: 各 `solutions[i].line`・`variations[i].line` の指し手合法性、連続王手、終端局面の詰み、`remainingAttackerHand` 一致、ルート全最短初手集合および初手直後の玉方合法応手集合の網羅性・重複なし。
+- **未検証（保証対象外）**: 各 `solutions[i].line` / `variations[i].line` の途中局面におけるミニマックス最適性（強制詰み・攻め方最短・玉方最長）、および初手直後より深い 2 手目以降の下位変化手順。 Phase 6-B の主性能評価は `variations: false` で実施します。
+
 ## 3. メモリ指標と OOM 分類の定義
 
 - **`memoryUsedKB`**: TypeScript コンパイラ `--extendedDiagnostics` が出力する `Memory used`（KB）。
@@ -53,12 +58,25 @@
 - **通常ベンチマーク**: 個別問題が `node-limit`・`compiler-limit`・`timeout` になっても全問題の計測を完走し、`incorrect > 0` のみ非ゼロ終了します。
 - **厳格 CI モード（`--strict`）**: 退行検出専用。評価対象 0 問、`--skip-extract`、`incorrect`、`internal-error`、`compiler-error`、`invalid-position`、抽出失敗、外部エンジンエラー、および各問題 `ciExpectation[rules].allowedCategories` からの逸脱（既知正常系が解けなくなった場合）を非ゼロ終了で確実に検出します。一方、以前 `node-limit` だった問題が `correct` に改善した場合は許容・報告します。
 
-## 5. 再現可能な測定条件と比較モード（`benchmarks/scripts/compare.ts`）
+## 5. 責務別ハッシュ管理・再現可能な測定条件・比較モード（`hashes.ts` / `compare.ts`）
 
-`meta.json` には `gitCommit`・`gitSrcDirty`・`gitResultsOnlyDirty`・`srcHash`・`harnessHash`・`verifierHash`・`tsVersion`・`nodeVersion`・`compilerFlags`・`engineInfo`・`datasetSha256`・`fillDefenderHandMode`（`auto`/`true`/`false`）・`timeoutMs`・`extractTimeoutMs`・`jobs`・`repeats`・`skipExtract`・`validateWithEngine`・`selection`・OS/CPU/RAM・オーバーヘッド基準値を保存します。
+### 5.1 責務別ハッシュ定義（`schemaVersion: "2.1.0"` / `benchmarks/scripts/hashes.ts`）
+比較・レポート生成処理のみの変更で過去ベースラインとの厳密比較が拒否されないよう、ハッシュを責務ごとに分離します（すべて LF 正規化済み SHA-256 先頭 16 桁）:
 
-比較 CLI は以下の 3 モードを厳格に区別し、性能指標はすべて **Before/After 双方で非 `null` の共通問題ペア（ペアワイズ）のみ**で中央値を比較します:
+| ハッシュ | 対象ファイル | 厳密比較（`--strict`）での扱い |
+|---|---|---|
+| `srcHash` | `src/**/*.ts`（ソルバー本体） | 必須存在。**差分を許容**（最適化前後の比較対象） |
+| `measurementHash` | `benchmarks/scripts/tsc-runner.ts`, `benchmarks/scripts/diagnostics.ts` | 必須存在・**完全一致が必須**（コンパイラ実行・型評価・診断パース変更を拒否） |
+| `evaluatorHash` | `benchmarks/scripts/evaluator.ts`, `benchmarks/scripts/tsc-runner.ts`, `benchmarks/scripts/diagnostics.ts` | 必須存在・**完全一致が必須**（型抽出・スキーマ検証・正誤判定変更を拒否） |
+| `verifierHash` | `benchmarks/reference/engine_adapter.py`, `benchmarks/reference/adapter.ts` | `validateWithEngine: true` 時は必須存在・**完全一致が必須**。双方 `validateWithEngine: false` 時は不要に拒否しない |
+| `reportingHash` | `benchmarks/scripts/compare.ts`, `benchmarks/scripts/report.ts`, `benchmarks/scripts/validate-dataset.ts` | **差分を許容**（情報メッセージのみ出力し、厳密比較を妨げない） |
 
-1. **厳密な最適化比較（`--strict`、デフォルト）**: ソルバーの `gitCommit` / `srcHash` の差のみ許容。データセット・SFEN・局面解釈・正解データ・探索設定・TS 版・コンパイラフラグ・タイムアウト・並列数・繰り返し・ハーネス/検証器・OS/CPU が一致しない場合は比較拒否（非ゼロ終了）。
-2. **探索設定の比較（`--allow-config-difference`）**: `maxDepth`/`maxNodes`/`rules`/`fillDefenderHand`/`variations`/`timeoutMs` を意図的に変更した比較。最適化効果とは区別して報告。
-3. **異なる環境での参考比較（`--allow-env-difference`）**: TS 版・OS・CPU・並列数が異なる参考比較。厳密な速度改善率としては扱わない。
+`meta.json` には上記 5 ハッシュに加え、`gitCommit`・`gitSrcDirty`・`gitResultsOnlyDirty`・`tsVersion`・`nodeVersion`・`compilerFlags`・`engineInfo`（`python`/`cshogi`/`pythonShogi`）・`datasetSha256`・`fillDefenderHandMode`・`timeoutMs`・`extractTimeoutMs`・`jobs`・`repeats`・`skipExtract`・`validateWithEngine`・`selection`・OS/CPU/RAM・オーバーヘッド基準値を保存します。
+
+### 5.2 比較モード（`benchmarks/scripts/compare.ts`）
+比較 CLI は以下の 4 モードを厳格に区別し、性能指標はすべて **Before/After 双方で非 `null` の共通問題ペア（ペアワイズ）のみ**で中央値を比較します:
+
+1. **厳密な最適化比較（`--strict`、デフォルト）**: ソルバー（`gitCommit` / `srcHash`）および `reportingHash` の差のみ許容。メタデータまたは必須ハッシュ（`srcHash`/`measurementHash`/`evaluatorHash`/外部検証利用時の `verifierHash`）の欠落、データセット SHA-256、SFEN、問題単位の探索設定、問題単位設定と全体メタデータの不整合、正解データの検証状態（`shortestVerified`・`firstMovesVerified`・`noMateProven` 等）、探索設定、TS/Node/（外部検証利用時）Python バージョン、コンパイラフラグ、並列数、OS/CPU のいずれかが不一致・欠落している場合は比較拒否（非ゼロ終了）。
+2. **探索設定の比較（`--allow-config-difference`）**: `maxDepth`/`maxNodes`/`rules`/`fillDefenderHand`/`variations`/`timeoutMs`/`repeats` の差分のみ許容（整合性・環境・ハッシュ不一致は依然ブロック）。
+3. **異なる環境での参考比較（`--allow-env-difference`）**: TS/Node/Python バージョン・コンパイラフラグ・OS/CPU・並列数の差分のみ許容（整合性・設定・ハッシュ不一致は依然ブロック）。
+4. **旧形式の参考比較（`--allow-legacy-format`）**: v1 / v2.0 等の必須ハッシュ未記録メタデータを含む参考比較。厳密比較（`mode: "strict"`）とは明確に区別（`mode: "legacy-reference"`）。

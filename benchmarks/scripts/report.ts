@@ -394,8 +394,13 @@ export function renderReportMarkdown(report: ReportData): string {
       `- **Config**: preset=\`${m.config.preset ?? "custom"}\`, rules=\`${m.config.rules}\`, fillMode=\`${String(m.fillDefenderHandMode ?? m.config.fillDefenderHand)}\`, maxDepth=\`${m.config.maxDepth}\`, maxNodes=\`${m.config.maxNodes}\`, variations=\`${m.config.variations}\`, timeout=\`${m.timeoutMs}ms\`, extractTimeout=\`${m.extractTimeoutMs ?? m.timeoutMs}ms\`, jobs=\`${m.jobs}\`, repeats=\`${m.repeats ?? 1}\``,
     );
     lines.push(
-      `- **Environment**: TS \`${m.tsVersion}\`, Node \`${m.nodeVersion}\`, OS \`${m.os}\`, CPU \`${m.cpu}\`, RAM \`${m.totalMemoryGB} GB\`, commit \`${m.gitCommit}\` (srcHash=\`${m.srcHash ?? "-"}\`)`,
+      `- **Environment**: TS \`${m.tsVersion}\`, Node \`${m.nodeVersion}\`, OS \`${m.os}\`, CPU \`${m.cpu}\`, RAM \`${m.totalMemoryGB} GB\`, commit \`${m.gitCommit}\` (src=\`${m.srcHash ?? "-"}\`, measurement=\`${m.measurementHash ?? "-"}\`, evaluator=\`${m.evaluatorHash ?? "-"}\`, verifier=\`${m.verifierHash ?? "-"}\`, reporting=\`${m.reportingHash ?? "-"}\`)`,
     );
+    if (m.config.variations) {
+      lines.push(
+        `- **Variations Verification Scope**: \`solutions\` / \`variations\` については合法性・連続王手・終端詰み・残持ち駒・初手/玉方応手の網羅性を外部検証済み。一方、各変化手順途中のミニマックス最適性（強制詰み・攻め方最短・玉方最長）および2手目以降の下位変化は未検証。`,
+      );
+    }
     if (m.overhead) {
       lines.push(
         `- **Overhead Baselines**: 空ファイル \`${m.overhead.emptyFile.processTimeMs}ms\` (total=\`${fmtNum(m.overhead.emptyFile.diagnostics.totalTimeSec)}s\`, types=\`${fmtNum(m.overhead.emptyFile.diagnostics.types, 0)}\`), import のみ \`${m.overhead.importOnlyFile.processTimeMs}ms\` (total=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.totalTimeSec)}s\`, check=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.checkTimeSec)}s\`, types=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.types, 0)}\`, inst=\`${fmtNum(m.overhead.importOnlyFile.diagnostics.instantiations, 0)}\`)`,

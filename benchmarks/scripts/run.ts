@@ -29,6 +29,15 @@ import {
   validateSolveAnswerSchema,
 } from "./evaluator.ts";
 import {
+  computeAllBenchmarkHashes,
+  computeEvaluatorHash,
+  computeMeasurementHash,
+  computeReportingHash,
+  computeSrcTreeHash,
+  computeVerifierHash,
+  HASH_SCHEMA_VERSION,
+} from "./hashes.ts";
+import {
   BASE_TSC_FLAGS,
   extractEvaluatedType,
   generateExtractWrapperSource,
@@ -224,43 +233,14 @@ function sha256File(filePath: string): string {
   return h.digest("hex");
 }
 
-function hashFilesInDir(dir: string, exts: string[]): string {
-  const h = crypto.createHash("sha256");
-  const files: string[] = [];
-  const walk = (d: string) => {
-    if (!fs.existsSync(d)) return;
-    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
-      const full = path.join(d, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === "__pycache__" || entry.name === "node_modules") continue;
-        walk(full);
-      } else if (exts.some((ext) => entry.name.endsWith(ext))) {
-        files.push(full);
-      }
-    }
-  };
-  walk(dir);
-  files.sort();
-  for (const f of files) {
-    h.update(path.relative(dir, f).replace(/\\/g, "/"));
-    h.update("\0");
-    h.update(fs.readFileSync(f));
-    h.update("\0");
-  }
-  return h.digest("hex").slice(0, 16);
-}
-
-export function computeSrcTreeHash(srcDir = path.join(REPO_ROOT, "src")): string {
-  return hashFilesInDir(srcDir, [".ts"]);
-}
-
-export function computeHarnessHash(): string {
-  return hashFilesInDir(path.join(BENCH_DIR, "scripts"), [".ts"]);
-}
-
-export function computeVerifierHash(): string {
-  return hashFilesInDir(path.join(BENCH_DIR, "reference"), [".py", ".ts"]);
-}
+export {
+  computeAllBenchmarkHashes,
+  computeEvaluatorHash,
+  computeMeasurementHash,
+  computeReportingHash,
+  computeSrcTreeHash,
+  computeVerifierHash,
+};
 
 function getGitStatusInfo(): {
   commit: string;
@@ -302,8 +282,10 @@ function getGitStatusInfo(): {
 export type FingerprintParts = {
   gitCommit: string;
   srcHash?: string;
-  harnessHash?: string;
+  measurementHash?: string;
+  evaluatorHash?: string;
   verifierHash?: string;
+  harnessHash?: string;
   tsVersion: string;
   nodeVersion?: string;
   engineVersion?: string | null;
@@ -666,13 +648,24 @@ export async function runSingleProblem(
         rules: opts.rules,
       });
       if (v.effectiveSfen) effectiveSfen = v.effectiveSfen;
+      const variationsValidation = v.variationsValidation
+        ? {
+            ...v.variationsValidation,
+            unverifiedParts: Array.from(
+              new Set([
+                ...(v.variationsValidation.unverifiedParts ?? []),
+                "solutions/variations intermediate minimax optimality (forced mate / attacker-shortest / defender-longest) is not verified",
+              ]),
+            ),
+          }
+        : null;
       externalVerification = {
         status: v.valid ? "verified" : "mismatch",
         valid: v.valid,
         checked: v.checked,
         optimalityStatus: v.optimalityStatus,
         optimalityUnverifiedReasons: v.optimalityUnverifiedReasons,
-        variationsValidation: v.variationsValidation ?? null,
+        variationsValidation,
         issues: v.issues,
         effectiveSfen: v.effectiveSfen,
       };
@@ -975,9 +968,8 @@ async function main() {
 
   const tsVersion = await getTypeScriptVersion();
   const gitInfo = getGitStatusInfo();
-  const srcHash = computeSrcTreeHash();
-  const harnessHash = computeHarnessHash();
-  const verifierHash = computeVerifierHash();
+  const hashes = computeAllBenchmarkHashes();
+  const { srcHash, measurementHash, evaluatorHash, verifierHash, reportingHash } = hashes;
 
   let engineInfo: BenchmarkRunMeta["engineInfo"] = null;
   if (opts.validateWithEngine) {
@@ -1006,8 +998,9 @@ async function main() {
   const fingerprint = computeRunFingerprint({
     gitCommit: gitInfo.commit,
     srcHash,
-    harnessHash,
-    verifierHash,
+    measurementHash,
+    evaluatorHash,
+    verifierHash: opts.validateWithEngine && engineInfo !== null ? verifierHash : undefined,
     tsVersion,
     nodeVersion: process.version,
     engineVersion: engineInfo ? `${engineInfo.cshogi}/${engineInfo.pythonShogi ?? "none"}` : null,
@@ -1091,15 +1084,18 @@ async function main() {
   }
 
   const meta: BenchmarkRunMeta = {
-    schemaVersion: "2.0.0",
+    schemaVersion: "2.1.0",
+    hashSchemaVersion: HASH_SCHEMA_VERSION,
     runId,
     fingerprint,
     gitCommit: gitInfo.commit,
     gitSrcDirty: gitInfo.gitSrcDirty,
     gitResultsOnlyDirty: gitInfo.gitResultsOnlyDirty,
     srcHash,
-    harnessHash,
+    measurementHash,
+    evaluatorHash,
     verifierHash,
+    reportingHash,
     tsVersion,
     nodeVersion: process.version,
     compilerFlags: [...BASE_TSC_FLAGS],

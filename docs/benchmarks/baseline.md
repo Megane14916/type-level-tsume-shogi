@@ -6,13 +6,17 @@
 
 | 項目 | 値 |
 |---|---|
-| コミット / ソースハッシュ | `6c89841cec46`（`gitSrcDirty: false`, `srcHash: e7e31ba7cc26c2b8`, `harnessHash: 5a663d0369df9065`）※後続コミットでの変更は比較ツール `compare.ts`・テスト・ドキュメントのみで、ソルバー本体・計測ハーネス（`run.ts`/`evaluator.ts`/`tsc-runner.ts`/`diagnostics.ts`）・外部検証器への変更なし |
+| コミット / 責務別ハッシュ（`schemaVersion: 2.1.0`） | `gitCommit: 6c89841cec46`（`gitSrcDirty: false`） / `srcHash: dc15aa7352253a03` / `measurementHash: a8208e6fc34c808f` / `evaluatorHash: 180983c717253cf1` / `verifierHash: 89597f72ed0ddea7` / `reportingHash@6c89841: 23ab0235861e67a1` |
 | TypeScript | `7.0.2`（`tsgo` ネイティブバイナリ） |
 | Node.js | `v26.13.1` |
 | OS / CPU / RAM | `win32 10.0.26200 (x64)` / `12th Gen Intel(R) Core(TM) i7-1255U` / `15.69 GB` |
 | 外部検証エンジン | `cshogi 1.3.3` / `python-shogi 1.1.1`（Python `3.13.1`） |
 | 並列数 / タイムアウト | `--jobs 1`, `--timeout 20000`, `--extract-timeout 30000` |
 | メモリ指標定義 | `memoryUsedKB` は TypeScript `--extendedDiagnostics` の `Memory used`（KB）。OS 実測ピーク RSS（`peakRssKB`）は未計測のため `null` |
+
+> [!NOTE]
+> **v2 ベースラインのメタデータ移行（`schemaVersion: 2.0.0 -> 2.1.0`）**:
+> `benchmarks/scripts/migrate-baseline-meta.ts` により、各サブディレクトリの元 `meta.json` を `meta.original.json` として無改変保全したうえで、測定元コミット `6c89841cec46` から `git show 6c89841cec46:<path>` 経由で責務別ハッシュ（LF 正規化 SHA-256）を再計算して付与しました。元の測定レコード（`results.jsonl` / `results.csv` / `results.json` の `records`）・`overhead`・`gitCommit` は一切変更していません。`measurementHash`・`evaluatorHash`・`verifierHash` は現在 HEAD と完全に一致しており、`bench:compare --strict` による厳密比較をそのまま実行可能です（`reportingHash` のみ比較・レポート改善に伴い更新、`--strict` では非ブロック情報扱い）。
 
 ### オーバーヘッド基準値（`baseline-v2/eval-default/meta.json` 実測値）
 
@@ -108,7 +112,7 @@
   - `baseline-v2/smoke-default`（`all-defenses`）: **15/16 正解 / 1 `node-limit` / 0 不正解 → `STRICT PASS`**
   - `baseline-v2/smoke-tsume`（`tsume`）: **15/16 正解 / 1 `node-limit` / 0 不正解 → `STRICT PASS`**
 - **`variations: false` vs `true` 設定比較（`smoke` 共通 6 問、`--allow-config-difference`）**:
-  - ペアワイズ中央値（有効ペア 6/6）: `Instantiations` `695,413 → 695,452.5`（`+0.01%`）、`Types` `114,633 → 114,679`（`+0.04%`）、全 6 問合格（うち詰み 5 問で `solutions`/`variations` 外部検証通過、不詰 1 問は `no-mate` 一致）。
+  - ペアワイズ中央値（有効ペア 6/6）: `Instantiations` `695,413 → 695,452.5`（`+0.01%`）、`Types` `114,633 → 114,679`（`+0.04%`）、全 6 問合格（うち詰み 5 問で `solutions`/`variations` の合法性・連続王手・終端詰み・残持ち駒・初手/応手網羅性の外部検証を通過、不詰 1 問は `no-mate` 一致。なお各変化手順途中のミニマックス最適性および 2 手目以降の下位変化は未検証）。
 - **プリセット別比較（代表 6 問: `eval-m5-003,004`, `eval-m7-001`, `eval-m9-001`, `eval-m11-001`, `eval-nomate-005`、`timeout=20000ms`）**:
   - `small (9/1000)`: `TS2589` 3 / `timeout` 2 / `node-limit` 1
   - `medium (15/5000)`: `TS2589` 2 / `timeout` 4

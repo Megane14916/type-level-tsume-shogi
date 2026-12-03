@@ -285,16 +285,46 @@ export type BenchmarkRecord = {
   };
 };
 
+export type BenchmarkMetaMigrationInfo = {
+  migratedAt: string;
+  fromSchemaVersion: string;
+  toSchemaVersion: string;
+  sourceCommit: string;
+  originalMetaFile: string;
+  method: string;
+  hashTargets: {
+    measurement: readonly string[];
+    evaluator: readonly string[];
+    verifier: readonly string[];
+    reporting: readonly string[];
+  };
+  previousFields?: {
+    schemaVersion?: string;
+    srcHash?: string;
+    harnessHash?: string;
+    verifierHash?: string;
+  };
+};
+
 export type BenchmarkRunMeta = {
   schemaVersion?: string;
+  hashSchemaVersion?: string;
   runId: string;
   fingerprint: string;
   gitCommit: string;
   gitSrcDirty?: boolean;
   gitResultsOnlyDirty?: boolean;
   srcHash?: string;
-  harnessHash?: string;
+  /** コンパイラ実行・型評価ソース生成・診断パースの責務ハッシュ（厳密比較で必須一致） */
+  measurementHash?: string;
+  /** 型抽出・スキーマ検証・正誤判定の責務ハッシュ（厳密比較で必須一致） */
+  evaluatorHash?: string;
+  /** 外部エンジン検証の責務ハッシュ（外部検証利用時の厳密比較で必須一致） */
   verifierHash?: string;
+  /** 集計・比較・レポート生成・データセット検証の責務ハッシュ（厳密比較では変更を許容） */
+  reportingHash?: string;
+  /** v2.0 以前の旧統合ハッシュ（後方参照用、v2.1 以降は上記責務別ハッシュを使用） */
+  harnessHash?: string;
   tsVersion: string;
   nodeVersion: string;
   compilerFlags?: string[];
@@ -330,4 +360,5 @@ export type BenchmarkRunMeta = {
     importOnlyFile: { diagnostics: TscDiagnostics; processTimeMs: number };
   };
   resumedFromDifferentEnv?: boolean;
+  metaMigration?: BenchmarkMetaMigrationInfo;
 };
