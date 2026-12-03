@@ -22,6 +22,8 @@ export type {
   OptimalityReport,
   PuzzleCheckResult,
   PuzzleErrorReason,
+  PuzzleInternalErrorReason,
+  PuzzleInternalErrorResult,
   PuzzleInvalidResult,
   PuzzleOptions,
   PuzzleRulesMode,

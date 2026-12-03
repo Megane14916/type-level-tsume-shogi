@@ -3,9 +3,15 @@ import type { USIMove } from "../notation/usi";
 import type { Opponent, Side } from "../position/piece";
 import type { Position } from "../position/position";
 import type { Solve } from "../search/solve";
-import type { IsEffectiveCheckmateUnchecked } from "./transition";
 import type {
-  PuzzleCheckResult,
+  CheckmateInternalErrorReason,
+  CheckmateOutcome,
+  EvaluateCheckmateUnchecked,
+} from "../tsume/mate";
+import type {
+  FormatCheckmateInternalErrorMessage,
+  FormatPlyPrefix,
+  PuzzleInternalErrorResult,
   PuzzleInvalidResult,
   PuzzleOptions,
   PuzzleRulesMode,
@@ -138,17 +144,17 @@ type VerifyIntermediateLoop<
                   }
                 : {
                     ok: false;
-                    status: "invalid";
+                    status: "internal-error";
                     ply: CurPly;
                     reason: "internal-error";
-                    message: `${CurPly}手目：途中最適性の検証中に内部エラーが発生しました`;
+                    message: `${CurPly}手目：内部エラー：途中最適性の検証中に内部エラーが発生しました`;
                   }
           : {
               ok: false;
-              status: "invalid";
+              status: "internal-error";
               ply: CurPly;
               reason: "internal-error";
-              message: `${CurPly}手目：途中最適性の検証中に内部エラーが発生しました`;
+              message: `${CurPly}手目：内部エラー：途中最適性の検証中に内部エラーが発生しました`;
             }
         : // 玉方の途中局面：次の攻め方局面（RestPos[0]）の検証で玉方最長を検証するため1手進める
           VerifyIntermediateLoop<
@@ -280,35 +286,50 @@ type RunOptimalityCheck<
                         }
                       : MidRes extends {
                             ok: false;
-                            status: "invalid";
+                            status: "internal-error";
                             ply: infer ErrPly extends number;
-                            reason: infer Reason extends
-                              | "intermediate-not-optimal"
-                              | "internal-error";
                             message: infer Msg extends string;
                           }
                         ? {
                             valid: false;
-                            status: "invalid";
+                            status: "internal-error";
                             ply: ErrPly;
-                            reason: Reason;
+                            reason: "internal-error";
+                            internalReason: "unexpected-state";
                             message: Msg;
                             moves: Moves;
                           }
-                        : {
-                            valid: false;
-                            status: "invalid";
-                            ply: 0;
-                            reason: "internal-error";
-                            message: "途中最適性の検証中に内部エラーが発生しました";
-                            moves: Moves;
-                          }
+                        : MidRes extends {
+                              ok: false;
+                              status: "invalid";
+                              ply: infer ErrPly extends number;
+                              reason: infer Reason extends "intermediate-not-optimal";
+                              message: infer Msg extends string;
+                            }
+                          ? {
+                              valid: false;
+                              status: "invalid";
+                              ply: ErrPly;
+                              reason: Reason;
+                              message: Msg;
+                              moves: Moves;
+                            }
+                          : {
+                              valid: false;
+                              status: "internal-error";
+                              ply: 0;
+                              reason: "internal-error";
+                              internalReason: "unexpected-state";
+                              message: "内部エラー：途中最適性の検証中に内部エラーが発生しました";
+                              moves: Moves;
+                            }
                   : {
                       valid: false;
-                      status: "invalid";
+                      status: "internal-error";
                       ply: 0;
                       reason: "internal-error";
-                      message: "途中最適性の検証中に内部エラーが発生しました";
+                      internalReason: "unexpected-state";
+                      message: "内部エラー：途中最適性の検証中に内部エラーが発生しました";
                       moves: Moves;
                     }
                 : {
@@ -355,20 +376,110 @@ type RunOptimalityCheck<
             }
         : {
             valid: false;
-            status: "invalid";
+            status: "internal-error";
             ply: 0;
             reason: "internal-error";
-            message: "強制詰み検証中に探索エンジンが内部エラーを返しました";
+            internalReason: "unexpected-state";
+            message: "内部エラー：強制詰み検証中に探索エンジンが内部エラーを返しました";
             moves: Moves;
           }
   : {
       valid: false;
-      status: "invalid";
+      status: "internal-error";
       ply: 0;
       reason: "internal-error";
-      message: "強制詰み検証中に内部エラーが発生しました";
+      internalReason: "unexpected-state";
+      message: "内部エラー：強制詰み検証中に内部エラーが発生しました";
       moves: Moves;
     };
+
+/**
+ * 内部用：最終局面の 3 状態詰み判定結果（`CheckmateOutcome`）を受け取って
+ * `CheckPuzzle` の最終結果を組み立てるディスパッチャ。
+ * 内部エラーや `never` を「未詰み（ユーザー誤答）」と混同せず、`status: "internal-error"` として伝播する。
+ */
+export type FinalizeCheckPuzzleWithCheckmateOutcome<
+  Outcome extends CheckmateOutcome,
+  InitPos extends Position,
+  FinalPos extends Position,
+  Positions extends readonly Position[],
+  Moves extends readonly USIMove[],
+  Attacker extends Side,
+  Rules extends PuzzleRulesMode,
+  Options extends PuzzleOptions = {},
+> = [Outcome] extends [never]
+  ? {
+      valid: false;
+      status: "internal-error";
+      ply: Moves["length"];
+      reason: "internal-error";
+      internalReason: "unexpected-state";
+      message: `${FormatPlyPrefix<Moves["length"]>}内部エラー：最終局面の詰み判定に失敗しました`;
+      moves: Moves;
+    }
+  : Outcome extends {
+        status: "internal-error";
+        reason: infer ErrReason extends CheckmateInternalErrorReason;
+      }
+    ? {
+        valid: false;
+        status: "internal-error";
+        ply: Moves["length"];
+        reason: "internal-error";
+        internalReason: ErrReason;
+        message: FormatCheckmateInternalErrorMessage<ErrReason, Moves["length"]>;
+        moves: Moves;
+      }
+    : Outcome extends { status: "checkmate" }
+      ? (ResolveBoolOpt<Options, "verifyOptimality"> extends true
+          ? true
+          : ResolveBoolOpt<Options, "verifyIntermediateOptimality">) extends true
+        ? RunOptimalityCheck<
+            InitPos,
+            FinalPos,
+            Positions,
+            Moves,
+            Moves["length"],
+            Attacker,
+            Rules,
+            ResolveBoolOpt<Options, "verifyIntermediateOptimality">,
+            ResolveOptMaxDepth<Options, Moves["length"]>,
+            ResolveOptMaxNodes<Options>
+          >
+        : {
+            valid: true;
+            status: "checkmate";
+            moves: Moves;
+            moveCount: Moves["length"];
+            positions: Positions;
+            initialPosition: InitPos;
+            finalPosition: FinalPos;
+            remainingAttackerHand: FinalPos["hands"][Attacker];
+            turn: FinalPos["turn"];
+            optimality: {
+              checked: false;
+              scope: "none";
+              status: "not-checked";
+            };
+          }
+      : Outcome extends { status: "not-checkmate" }
+        ? {
+            valid: false;
+            status: "invalid";
+            ply: Moves["length"];
+            reason: "not-checkmate";
+            message: "最終局面が詰んでいません";
+            moves: Moves;
+          }
+        : {
+            valid: false;
+            status: "internal-error";
+            ply: Moves["length"];
+            reason: "internal-error";
+            internalReason: "unexpected-state";
+            message: `${FormatPlyPrefix<Moves["length"]>}内部エラー：最終局面の詰み判定に失敗しました`;
+            moves: Moves;
+          };
 
 /**
  * 完成した詰め筋の検証 API（Section 9.2 & 9.3）。
@@ -377,6 +488,7 @@ type RunOptimalityCheck<
  *   1手ごとの合法性・連続王手・持ち駒/手番引き継ぎ・最終局面の詰みのみを高速検証する。
  * - `{ verifyOptimality: true }` を明示した場合のみ既存 `Solve` を呼び出し、
  *   初期局面の強制詰み・最短手数・最短初手を検証する（`verifyIntermediateOptimality: true` で途中最適性も検証可）。
+ * - 詰み判定で内部エラーが発生した場合は誤答（`status: "invalid"`）と区別し、`status: "internal-error"` を返す。
  * - 探索上限に到達した場合は誤答（`status: "invalid"`）と区別し、`status: "unverified"` を返す。
  */
 export type CheckPuzzle<
@@ -384,7 +496,10 @@ export type CheckPuzzle<
   Answer extends readonly string[],
   Options extends PuzzleOptions = {},
 > = ValidateLineCore<Problem, Answer, Options> extends infer Core
-  ? Core extends { ok: false; error: infer Err extends PuzzleInvalidResult }
+  ? Core extends {
+      ok: false;
+      error: infer Err extends PuzzleInvalidResult | PuzzleInternalErrorResult;
+    }
     ? Err
     : Core extends {
           ok: true;
@@ -404,46 +519,16 @@ export type CheckPuzzle<
             message: "解答手順が空です（1手以上の盤面を記述してください）";
           }
         : [FinalPos["turn"]] extends [Opponent<Attacker>]
-          ? IsEffectiveCheckmateUnchecked<FinalPos, Rules> extends true
-            ? (ResolveBoolOpt<Options, "verifyOptimality"> extends true
-                ? true
-                : ResolveBoolOpt<Options, "verifyIntermediateOptimality">) extends true
-              ? RunOptimalityCheck<
-                  InitPos,
-                  FinalPos,
-                  Positions,
-                  Moves,
-                  Moves["length"],
-                  Attacker,
-                  Rules,
-                  ResolveBoolOpt<Options, "verifyIntermediateOptimality">,
-                  ResolveOptMaxDepth<Options, Moves["length"]>,
-                  ResolveOptMaxNodes<Options>
-                >
-              : {
-                  valid: true;
-                  status: "checkmate";
-                  moves: Moves;
-                  moveCount: Moves["length"];
-                  positions: Positions;
-                  initialPosition: InitPos;
-                  finalPosition: FinalPos;
-                  remainingAttackerHand: FinalPos["hands"][Attacker];
-                  turn: FinalPos["turn"];
-                  optimality: {
-                    checked: false;
-                    scope: "none";
-                    status: "not-checked";
-                  };
-                }
-            : {
-                valid: false;
-                status: "invalid";
-                ply: Moves["length"];
-                reason: "not-checkmate";
-                message: "最終局面が詰んでいません";
-                moves: Moves;
-              }
+          ? FinalizeCheckPuzzleWithCheckmateOutcome<
+              EvaluateCheckmateUnchecked<FinalPos, Rules>,
+              InitPos,
+              FinalPos,
+              Positions,
+              Moves,
+              Attacker,
+              Rules,
+              Options
+            >
           : {
               valid: false;
               status: "invalid";
@@ -454,15 +539,17 @@ export type CheckPuzzle<
             }
       : {
           valid: false;
-          status: "invalid";
+          status: "internal-error";
           ply: 0;
           reason: "internal-error";
-          message: "詰将棋検証中に内部エラーが発生しました";
+          internalReason: "unexpected-state";
+          message: "内部エラー：詰将棋検証中に内部エラーが発生しました";
         }
   : {
       valid: false;
-      status: "invalid";
+      status: "internal-error";
       ply: 0;
       reason: "internal-error";
-      message: "詰将棋検証中に内部エラーが発生しました";
+      internalReason: "unexpected-state";
+      message: "内部エラー：詰将棋検証中に内部エラーが発生しました";
     };

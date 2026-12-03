@@ -2,11 +2,11 @@ import type { Equal, IsUnion } from "../core/types";
 import type { MovesToUSI, USIMove } from "../notation/usi";
 import type { Move, Position } from "../position/position";
 import type { GenerateAttackMovesTupleUnchecked } from "../tsume/attack-moves";
+import type { EffectiveDefenseMovesForRulesUnchecked } from "../tsume/mate";
 import type {
   ResolveDefenderPosition,
   ResolveInitialPuzzlePosition,
 } from "./resolve-initial";
-import type { EffectiveDefenseMovesUnchecked } from "./transition";
 import type {
   IsValidPuzzleOptions,
   PuzzleOptions,
@@ -117,7 +117,7 @@ export type DefenseMovesUSI<
               ok: true;
               position: infer Pos extends Position;
             }
-          ? EffectiveDefenseMovesUnchecked<
+          ? EffectiveDefenseMovesForRulesUnchecked<
               Pos,
               ResolveRulesForMoves<Options>
             > extends infer Moves extends readonly Move[]

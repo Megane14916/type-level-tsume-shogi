@@ -6,12 +6,15 @@ import type { USIMove } from "../notation/usi";
 import type { Hand } from "../position/hand";
 import type { Side } from "../position/piece";
 import type { Position } from "../position/position";
-import type { SearchRulesMode } from "../search/types";
+import type {
+  CheckmateInternalErrorReason,
+  TsumeRulesMode,
+} from "../tsume/mate";
 
 /**
- * 対話型詰将棋のルールモード（既存探索エンジンの `SearchRulesMode` を再利用）。
+ * 対話型詰将棋のルールモード（共通詰将棋ルール `src/tsume/mate.ts` の `TsumeRulesMode` を再利用）。
  */
-export type PuzzleRulesMode = SearchRulesMode;
+export type PuzzleRulesMode = TsumeRulesMode;
 
 /**
  * 対話型詰将棋検証のオプション。
@@ -222,6 +225,30 @@ export type PuzzleInvalidResult = {
   moves?: readonly USIMove[];
 };
 
+/**
+ * 対話型検証器内部の計算不整合を表す詳細理由。
+ */
+export type PuzzleInternalErrorReason =
+  | CheckmateInternalErrorReason
+  | "useless-interposition-check-failed"
+  | "move-inference-failed"
+  | "unexpected-state";
+
+/**
+ * 対話型検証器の内部エラー結果。
+ * ユーザーの誤答（`status: "invalid"`）・未完手順（`status: "in-progress"`）・探索上限未検証（`status: "unverified"`）
+ * と厳密に区別する。
+ */
+export type PuzzleInternalErrorResult = {
+  valid: false;
+  status: "internal-error";
+  ply: number;
+  reason: "internal-error";
+  internalReason?: PuzzleInternalErrorReason;
+  message: string;
+  moves?: readonly USIMove[];
+};
+
 export type PuzzleUnverifiedResult = {
   valid: false;
   status: "unverified";
@@ -246,11 +273,13 @@ export type PuzzleUnverifiedResult = {
 export type ValidateLineResult =
   | PuzzleValidInProgressResult
   | Omit<PuzzleValidCheckmateResult, "optimality">
-  | PuzzleInvalidResult;
+  | PuzzleInvalidResult
+  | PuzzleInternalErrorResult;
 
 export type PuzzleCheckResult =
   | PuzzleValidCheckmateResult
   | PuzzleInvalidResult
+  | PuzzleInternalErrorResult
   | PuzzleUnverifiedResult;
 
 /**
@@ -259,6 +288,18 @@ export type PuzzleCheckResult =
 export type FormatPlyPrefix<Ply extends number> = [Ply] extends [0]
   ? "初期局面："
   : `${Ply}手目：`;
+
+/**
+ * 詰み判定の内部エラー理由に対応する日本語メッセージを生成する。
+ */
+export type FormatCheckmateInternalErrorMessage<
+  Reason extends CheckmateInternalErrorReason,
+  Ply extends number = 0,
+> = [Reason] extends ["move-generation-failed"]
+  ? `${FormatPlyPrefix<Ply>}内部エラー：玉方の合法応手生成に失敗したため詰みを判定できませんでした`
+  : [Reason] extends ["useless-interposition-filter-failed"]
+    ? `${FormatPlyPrefix<Ply>}内部エラー：無駄合判定のフィルタリングに失敗したため詰みを判定できませんでした`
+    : `${FormatPlyPrefix<Ply>}内部エラー：詰み判定の計算に失敗しました`;
 
 export type FormatDiagramErrorMessage<
   Reason extends DiagramParseError,
