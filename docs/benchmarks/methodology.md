@@ -60,13 +60,13 @@
 
 ## 5. 責務別ハッシュ管理・再現可能な測定条件・比較モード（`hashes.ts` / `compare.ts`）
 
-### 5.1 責務別ハッシュ定義（`schemaVersion: "2.1.0"` / `benchmarks/scripts/hashes.ts`）
-比較・レポート生成処理のみの変更で過去ベースラインとの厳密比較が拒否されないよう、ハッシュを責務ごとに分離します（すべて LF 正規化済み SHA-256 先頭 16 桁）:
+### 5.1 責務別ハッシュ定義（`schemaVersion: "2.2.0"` / `benchmarks/scripts/hashes.ts`）
+比較・レポート生成処理のみの変更で過去ベースラインとの厳密比較が拒否されないよう、かつ主要な計測実行ロジック（`run.ts` を含む）の変更は確実に検出できるよう、ハッシュを責務ごとに分離します（すべて CRLF → LF 正規化済み UTF-8 の SHA-256。データセットの `datasetSha256` も TypeScript `hashes.ts` と Python `dataset_io.py` で同一の LF 正規化 SHA-256 を使用し、`.gitattributes` で LF に固定）:
 
 | ハッシュ | 対象ファイル | 厳密比較（`--strict`）での扱い |
 |---|---|---|
 | `srcHash` | `src/**/*.ts`（ソルバー本体） | 必須存在。**差分を許容**（最適化前後の比較対象） |
-| `measurementHash` | `benchmarks/scripts/tsc-runner.ts`, `benchmarks/scripts/diagnostics.ts` | 必須存在・**完全一致が必須**（コンパイラ実行・型評価・診断パース変更を拒否） |
+| `measurementHash` | `benchmarks/scripts/run.ts`, `benchmarks/scripts/tsc-runner.ts`, `benchmarks/scripts/diagnostics.ts` | 必須存在・**完全一致が必須**（実行・設定決定・繰り返し/中央値・コンパイラ実行・診断パース変更を拒否。ただし `baseline-v2` の `6c89841cec46` → Phase 6-A 最終版間の非機能差分のみ監査済み等価ペアとして明示ログ付きで許容） |
 | `evaluatorHash` | `benchmarks/scripts/evaluator.ts`, `benchmarks/scripts/tsc-runner.ts`, `benchmarks/scripts/diagnostics.ts` | 必須存在・**完全一致が必須**（型抽出・スキーマ検証・正誤判定変更を拒否） |
 | `verifierHash` | `benchmarks/reference/engine_adapter.py`, `benchmarks/reference/adapter.ts` | `validateWithEngine: true` 時は必須存在・**完全一致が必須**。双方 `validateWithEngine: false` 時は不要に拒否しない |
 | `reportingHash` | `benchmarks/scripts/compare.ts`, `benchmarks/scripts/report.ts`, `benchmarks/scripts/validate-dataset.ts` | **差分を許容**（情報メッセージのみ出力し、厳密比較を妨げない） |

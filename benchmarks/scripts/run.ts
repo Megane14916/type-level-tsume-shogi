@@ -36,6 +36,7 @@ import {
   computeSrcTreeHash,
   computeVerifierHash,
   HASH_SCHEMA_VERSION,
+  sha256NormalizedFile,
 } from "./hashes.ts";
 import {
   BASE_TSC_FLAGS,
@@ -227,12 +228,6 @@ function resolveDatasetPath(datasetArg: string): string {
   return path.resolve(datasetArg);
 }
 
-function sha256File(filePath: string): string {
-  const h = crypto.createHash("sha256");
-  h.update(fs.readFileSync(filePath));
-  return h.digest("hex");
-}
-
 export {
   computeAllBenchmarkHashes,
   computeEvaluatorHash,
@@ -240,6 +235,7 @@ export {
   computeReportingHash,
   computeSrcTreeHash,
   computeVerifierHash,
+  sha256NormalizedFile,
 };
 
 function getGitStatusInfo(): {
@@ -934,7 +930,7 @@ async function main() {
     process.exit(1);
   }
 
-  const datasetSha256 = sha256File(datasetPath);
+  const datasetSha256 = sha256NormalizedFile(datasetPath);
   const allProblems = JSON.parse(fs.readFileSync(datasetPath, "utf8")) as DatasetProblem[];
 
   let selected = allProblems;
@@ -1084,7 +1080,7 @@ async function main() {
   }
 
   const meta: BenchmarkRunMeta = {
-    schemaVersion: "2.1.0",
+    schemaVersion: "2.2.0",
     hashSchemaVersion: HASH_SCHEMA_VERSION,
     runId,
     fingerprint,

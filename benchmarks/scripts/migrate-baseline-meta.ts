@@ -18,6 +18,8 @@ import {
   HASH_FILE_GROUPS,
   HASH_SCHEMA_VERSION,
   REPO_ROOT,
+  sha256NormalizedFile,
+  sha256NormalizedFromGitCommit,
 } from "./hashes.ts";
 import type { BenchmarkRunMeta } from "./types.ts";
 
@@ -61,6 +63,26 @@ export function migrateBaselineRunDir(
   // Compute separated hashes STRICTLY from the original measurement commit in Git (LF-normalized)!
   const gitHashes = computeHashesFromGitCommit(origMeta.gitCommit, repoRoot);
 
+  // Recompute datasetSha256 STRICTLY from the original measurement commit in Git (LF-normalized)
+  // and verify that current dataset contents are identical!
+  const datasetRelPath = `benchmarks/datasets/${origMeta.dataset}.json`;
+  const gitDatasetSha256 = sha256NormalizedFromGitCommit(
+    origMeta.gitCommit,
+    datasetRelPath,
+    repoRoot,
+  );
+  const currentDatasetAbs = path.join(repoRoot, datasetRelPath);
+  if (!fs.existsSync(currentDatasetAbs)) {
+    throw new Error(`Current dataset file not found: ${currentDatasetAbs}`);
+  }
+  const currentDatasetSha256 = sha256NormalizedFile(currentDatasetAbs);
+  if (gitDatasetSha256 !== currentDatasetSha256) {
+    throw new Error(
+      `Dataset content changed since ${origMeta.gitCommit} for ${datasetRelPath}: ` +
+        `git=${gitDatasetSha256.slice(0, 12)}, current=${currentDatasetSha256.slice(0, 12)}`,
+    );
+  }
+
   const currentHashes = computeAllBenchmarkHashes(repoRoot);
   const sameMeasurement = gitHashes.measurementHash === currentHashes.measurementHash;
   const sameEvaluator = gitHashes.evaluatorHash === currentHashes.evaluatorHash;
@@ -68,7 +90,7 @@ export function migrateBaselineRunDir(
   const sameReporting = gitHashes.reportingHash === currentHashes.reportingHash;
 
   const migratedMeta: BenchmarkRunMeta = {
-    schemaVersion: "2.1.0",
+    schemaVersion: "2.2.0",
     hashSchemaVersion: HASH_SCHEMA_VERSION,
     runId: origMeta.runId,
     fingerprint: origMeta.fingerprint,
@@ -90,7 +112,7 @@ export function migrateBaselineRunDir(
     totalMemoryGB: origMeta.totalMemoryGB,
     dataset: origMeta.dataset,
     datasetVersion: origMeta.datasetVersion,
-    datasetSha256: origMeta.datasetSha256,
+    datasetSha256: gitDatasetSha256,
     fillDefenderHandMode: origMeta.fillDefenderHandMode,
     config: origMeta.config,
     timeoutMs: origMeta.timeoutMs,
@@ -107,11 +129,12 @@ export function migrateBaselineRunDir(
     metaMigration: {
       migratedAt: new Date().toISOString(),
       fromSchemaVersion: origMeta.schemaVersion ?? "2.0.0",
-      toSchemaVersion: "2.1.0",
+      toSchemaVersion: "2.2.0",
       sourceCommit: origMeta.gitCommit,
       originalMetaFile: "meta.original.json",
+      datasetHashNormalization: "utf8-lf",
       method:
-        "Recomputed responsibility-separated hashes (LF-normalized SHA-256) strictly from sourceCommit via `git show <commit>:<path>`; original measured records, overhead, and gitCommit are untouched.",
+        "Recomputed responsibility-separated hashes (including run.ts in measurementHash) and LF-normalized datasetSha256 strictly from sourceCommit via `git show <commit>:<path>`, verified LF-normalized dataset content identity against current datasets, and preserved meta.original.json, measured records, overhead, timestamps, and gitCommit untouched.",
       hashTargets: {
         measurement: [...HASH_FILE_GROUPS.measurement],
         evaluator: [...HASH_FILE_GROUPS.evaluator],
@@ -123,6 +146,7 @@ export function migrateBaselineRunDir(
         srcHash: origMeta.srcHash,
         harnessHash: origMeta.harnessHash,
         verifierHash: origMeta.verifierHash,
+        datasetSha256: origMeta.datasetSha256,
       },
     },
   };

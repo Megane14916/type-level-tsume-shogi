@@ -35,14 +35,9 @@ BENCH_DIR = SCRIPT_DIR.parent
 sys.path.insert(0, str(BENCH_DIR / "reference"))
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from dataset_io import sha256_normalized_file, write_json_lf  # noqa: E402
 import engine_adapter as ea  # noqa: E402
 import generate_datasets as gd  # noqa: E402
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    h.update(path.read_bytes())
-    return h.hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -469,11 +464,11 @@ def add_ci_expectations_to_smoke(datasets_dir: Path) -> dict[str, Any]:
                 "all-defenses": {"allowedCategories": ["correct"]},
                 "tsume": {"allowedCategories": ["correct"]},
             }
-    smoke_path.write_text(json.dumps(smoke, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_json_lf(smoke_path, smoke)
     return {
         "file": "smoke.json",
         "count": len(smoke),
-        "sha256": sha256_file(smoke_path),
+        "sha256": sha256_normalized_file(smoke_path),
     }
 
 
@@ -512,7 +507,7 @@ def main() -> None:
 
     # 4. Write standard-dev.json & standard-eval.json and update manifest.json
     def summarize_split(fpath: Path, recs: list[dict[str, Any]]) -> dict[str, Any]:
-        fpath.write_text(json.dumps(recs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_lf(fpath, recs)
         mate_dist: Counter[str] = Counter()
         tag_dist: Counter[str] = Counter()
         ts_ver_cnt = 0
@@ -530,7 +525,7 @@ def main() -> None:
         return {
             "file": fpath.name,
             "count": len(recs),
-            "sha256": sha256_file(fpath),
+            "sha256": sha256_normalized_file(fpath),
             "tsumeVerifiedCount": ts_ver_cnt,
             "tsumeUnverifiedCount": len(recs) - ts_ver_cnt,
             "byMateIn": dict(sorted(mate_dist.items(), key=lambda kv: int(kv[0]))),
@@ -543,6 +538,7 @@ def main() -> None:
     manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["version"] = "1.1.0"
+    manifest["hashNormalization"] = "utf8-lf"
     manifest["splits"]["smoke"]["sha256"] = smoke_meta_patch["sha256"]
     manifest["splits"]["standard-dev"] = dev_meta
     manifest["splits"]["standard-eval"] = eval_meta
@@ -551,7 +547,7 @@ def main() -> None:
         for s in ("smoke", "development", "evaluation", "stress", "standard-dev", "standard-eval")
         if s in manifest["splits"]
     )
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_json_lf(manifest_path, manifest)
 
     print(
         json.dumps(

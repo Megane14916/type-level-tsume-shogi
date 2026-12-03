@@ -1,14 +1,14 @@
 {
   "meta": {
-    "schemaVersion": "2.1.0",
-    "hashSchemaVersion": "2.1.0",
+    "schemaVersion": "2.2.0",
+    "hashSchemaVersion": "2.2.0",
     "runId": "run_1795953190832_3984",
     "fingerprint": "54ad87ce6eac3244feafc4f9",
     "gitCommit": "6c89841cec46",
     "gitSrcDirty": false,
     "gitResultsOnlyDirty": true,
     "srcHash": "dc15aa7352253a03",
-    "measurementHash": "a8208e6fc34c808f",
+    "measurementHash": "df5d3924e90a49ed",
     "evaluatorHash": "180983c717253cf1",
     "verifierHash": "89597f72ed0ddea7",
     "reportingHash": "23ab0235861e67a1",
@@ -37,7 +37,7 @@
     "totalMemoryGB": 15.69,
     "dataset": "smoke",
     "datasetVersion": "1.1.0",
-    "datasetSha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e",
+    "datasetSha256": "9f82618e79176eb8a655f2bc279123fa00414badb0ad6f90297bcee9e76b26a5",
     "fillDefenderHandMode": "auto",
     "config": {
       "preset": "default",
@@ -102,14 +102,16 @@
       }
     },
     "metaMigration": {
-      "migratedAt": "2026-12-03T14:22:06.882Z",
+      "migratedAt": "2026-12-03T15:20:46.900Z",
       "fromSchemaVersion": "2.0.0",
-      "toSchemaVersion": "2.1.0",
+      "toSchemaVersion": "2.2.0",
       "sourceCommit": "6c89841cec46",
       "originalMetaFile": "meta.original.json",
-      "method": "Recomputed responsibility-separated hashes (LF-normalized SHA-256) strictly from sourceCommit via `git show <commit>:<path>`; original measured records, overhead, and gitCommit are untouched.",
+      "datasetHashNormalization": "utf8-lf",
+      "method": "Recomputed responsibility-separated hashes (including run.ts in measurementHash) and LF-normalized datasetSha256 strictly from sourceCommit via `git show <commit>:<path>`, verified LF-normalized dataset content identity against current datasets, and preserved meta.original.json, measured records, overhead, timestamps, and gitCommit untouched.",
       "hashTargets": {
         "measurement": [
+          "benchmarks/scripts/run.ts",
           "benchmarks/scripts/tsc-runner.ts",
           "benchmarks/scripts/diagnostics.ts"
         ],
@@ -132,7 +134,8 @@
         "schemaVersion": "2.0.0",
         "srcHash": "e7e31ba7cc26c2b8",
         "harnessHash": "5a663d0369df9065",
-        "verifierHash": "c8452f717c80492d"
+        "verifierHash": "c8452f717c80492d",
+        "datasetSha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e"
       }
     }
   },

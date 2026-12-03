@@ -9,7 +9,6 @@
  *    フラグの存在と実再検証を明確に区別して結果を保存する（Section 9.4）
  */
 
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +19,7 @@ import {
   validateSolutionsExternal,
   verifyTsumeExternal,
 } from "../reference/adapter.ts";
+import { sha256NormalizedFile } from "./hashes.ts";
 import type {
   DatasetManifest,
   DatasetProblem,
@@ -80,12 +80,6 @@ export type ValidationResult = {
     reverifiedGroundTruthCount: number;
   };
 };
-
-function sha256File(filePath: string): string {
-  const h = crypto.createHash("sha256");
-  h.update(fs.readFileSync(filePath));
-  return h.digest("hex");
-}
 
 function parseSfenBoard(sfen: string): {
   grid: (string | null)[][];
@@ -373,7 +367,7 @@ export function validateDatasetsDir(
       errors.push(`Missing split file: ${fpath}`);
       continue;
     }
-    const actualHash = sha256File(fpath);
+    const actualHash = sha256NormalizedFile(fpath);
     if (actualHash !== meta.sha256) {
       errors.push(
         `SHA-256 mismatch for ${meta.file}: manifest=${meta.sha256.slice(0, 12)}, actual=${actualHash.slice(0, 12)}`,
@@ -452,7 +446,7 @@ export function validateDatasetsDir(
     if (!fs.existsSync(rpath)) {
       errors.push(`Missing rules file: ${rpath}`);
     } else {
-      const actualHash = sha256File(rpath);
+      const actualHash = sha256NormalizedFile(rpath);
       if (actualHash !== rulesMeta.sha256) {
         errors.push(`SHA-256 mismatch for ${rulesMeta.file}`);
       }

@@ -7,18 +7,19 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "../..");
 
-export const HASH_SCHEMA_VERSION = "2.1.0";
+export const HASH_SCHEMA_VERSION = "2.2.0";
 
 /**
  * 責務別に分離されたベンチマークハッシュの対象ファイル定義（リポジトリルートからの相対パス）。
  *
- * - `measurement`: コンパイラ実行・型評価ソース生成・診断/エラー/OOM パース
+ * - `measurement`: ベンチマーク実行・探索設定決定・繰り返し/中央値・コンパイラ実行・型評価ソース生成・診断/エラー/OOM パース
  * - `evaluator`: 型抽出・リテラルパース・スキーマ検証・期待値解決・統一正誤判定
  * - `verifier`: 外部将棋エンジン（cshogi / python-shogi）による独立検証
  * - `reporting`: 集計・比較・レポート生成・データセット検証（厳密比較では変更を許容）
  */
 export const HASH_FILE_GROUPS = {
   measurement: [
+    "benchmarks/scripts/run.ts",
     "benchmarks/scripts/tsc-runner.ts",
     "benchmarks/scripts/diagnostics.ts",
   ],
@@ -51,6 +52,32 @@ function normalizeLF(buf: Buffer): Buffer {
   // Normalize CRLF -> LF so Windows working trees and Git object store (LF) / Linux CI produce identical hashes.
   const str = buf.toString("utf8").replace(/\r\n/g, "\n");
   return Buffer.from(str, "utf8");
+}
+
+/**
+ * UTF-8 テキストの CRLF を LF に正規化したバイト列から SHA-256（64 桁 hex）を計算する。
+ * Python 側 (`benchmarks/scripts/dataset_io.py` の `sha256_normalized_bytes`) と同一方式。
+ */
+export function sha256NormalizedBuffer(buf: Buffer): string {
+  return crypto.createHash("sha256").update(normalizeLF(buf)).digest("hex");
+}
+
+/**
+ * ファイル内容の CRLF を LF に正規化した UTF-8 バイト列から SHA-256（64 桁 hex）を計算する。
+ */
+export function sha256NormalizedFile(filePath: string): string {
+  return sha256NormalizedBuffer(fs.readFileSync(filePath));
+}
+
+/**
+ * 指定された Git コミット上のファイル内容から LF 正規化済み SHA-256（64 桁 hex）を計算する。
+ */
+export function sha256NormalizedFromGitCommit(
+  commit: string,
+  relPath: string,
+  repoRoot = REPO_ROOT,
+): string {
+  return sha256NormalizedBuffer(gitShowBlob(commit, relPath.replace(/\\/g, "/"), repoRoot));
 }
 
 function hashNamedBuffers(entries: Array<{ name: string; content: Buffer }>): string {

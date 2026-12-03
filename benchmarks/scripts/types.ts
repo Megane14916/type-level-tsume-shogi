@@ -291,6 +291,7 @@ export type BenchmarkMetaMigrationInfo = {
   toSchemaVersion: string;
   sourceCommit: string;
   originalMetaFile: string;
+  datasetHashNormalization?: string;
   method: string;
   hashTargets: {
     measurement: readonly string[];
@@ -303,6 +304,7 @@ export type BenchmarkMetaMigrationInfo = {
     srcHash?: string;
     harnessHash?: string;
     verifierHash?: string;
+    datasetSha256?: string;
   };
 };
 

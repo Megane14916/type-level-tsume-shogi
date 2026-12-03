@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -31,6 +32,10 @@ import {
   computeAllBenchmarkHashes,
   computeHashesFromGitCommit,
   HASH_FILE_GROUPS,
+  REPO_ROOT,
+  sha256NormalizedBuffer,
+  sha256NormalizedFile,
+  sha256NormalizedFromGitCommit,
 } from "../scripts/hashes.ts";
 import { buildReport, renderReportMarkdown } from "../scripts/report.ts";
 import {
@@ -1261,26 +1266,46 @@ test("Final Review P1 & P2-4: strict compare hash separation, missing metadata/h
   }
 });
 
-test("Final Review P1 & P2-2: migrated baseline-v2 hashes match commit 6c89841 and validateDatasetsDir separates reverification scope", () => {
-  const curHashes = computeAllBenchmarkHashes();
-  const git6cHashes = computeHashesFromGitCommit("6c89841cec46");
-  assert.equal(curHashes.measurementHash, git6cHashes.measurementHash);
-  assert.equal(curHashes.evaluatorHash, git6cHashes.evaluatorHash);
-  assert.equal(curHashes.verifierHash, git6cHashes.verifierHash);
-  assert.equal(HASH_FILE_GROUPS.measurement.includes("benchmarks/scripts/compare.ts" as never), false);
+test("Final Review P1 & P2-2: migrated baseline-v2 matches commit 6c89841 (hashes & LF datasetSha256) and validateDatasetsDir separates reverification scope", () => {
+  // Verify measurementHash covers run.ts and excludes reporting files
+  assert.equal(HASH_FILE_GROUPS.measurement.includes("benchmarks/scripts/run.ts"), true);
+  assert.equal(
+    HASH_FILE_GROUPS.measurement.includes("benchmarks/scripts/compare.ts" as never),
+    false,
+  );
 
-  // Verify migrated baseline-v2/eval-default retains original commit & backup meta.original.json
+  // Verify migrated baseline-v2/eval-default retains sourceCommit & matches git commit 6c89841cec46
+  // (NOTE: intentionally does NOT permanently require current HEAD hashes to equal 6c89841!)
+  const git6cHashes = computeHashesFromGitCommit("6c89841cec46");
+  const git6cEvalDatasetHash = sha256NormalizedFromGitCommit(
+    "6c89841cec46",
+    "benchmarks/datasets/evaluation.json",
+  );
   const evalDir = path.resolve(DATASETS_DIR, "../results/baseline-v2/eval-default");
   const migratedMeta = JSON.parse(
     fs.readFileSync(path.join(evalDir, "meta.json"), "utf8"),
   ) as BenchmarkRunMeta;
+  const resultsJson = JSON.parse(
+    fs.readFileSync(path.join(evalDir, "results.json"), "utf8"),
+  ) as { meta: BenchmarkRunMeta; records: BenchmarkRecord[] };
+  const originalMeta = JSON.parse(
+    fs.readFileSync(path.join(evalDir, "meta.original.json"), "utf8"),
+  ) as BenchmarkRunMeta;
+
   assert.equal(migratedMeta.gitCommit, "6c89841cec46");
   assert.equal(migratedMeta.measurementHash, git6cHashes.measurementHash);
   assert.equal(migratedMeta.evaluatorHash, git6cHashes.evaluatorHash);
   assert.equal(migratedMeta.verifierHash, git6cHashes.verifierHash);
   assert.equal(migratedMeta.reportingHash, git6cHashes.reportingHash);
+  assert.equal(migratedMeta.srcHash, git6cHashes.srcHash);
+  assert.equal(migratedMeta.datasetSha256, git6cEvalDatasetHash);
+  assert.deepEqual(resultsJson.meta, migratedMeta);
+  assert.equal(resultsJson.records.length, 182);
   assert.ok(migratedMeta.metaMigration);
-  assert.ok(fs.existsSync(path.join(evalDir, "meta.original.json")));
+  assert.equal(migratedMeta.metaMigration.sourceCommit, "6c89841cec46");
+  assert.equal(migratedMeta.metaMigration.datasetHashNormalization, "utf8-lf");
+  assert.equal(migratedMeta.metaMigration.previousFields?.datasetSha256, originalMeta.datasetSha256);
+  assert.equal(originalMeta.schemaVersion, "2.0.0");
 
   // validateDatasetsDir in lightweight mode MUST NOT claim independent ground-truth recomputation
   const valRes = validateDatasetsDir(DATASETS_DIR, { skipEngine: true });
@@ -1290,6 +1315,213 @@ test("Final Review P1 & P2-2: migrated baseline-v2 hashes match commit 6c89841 a
   assert.equal(valRes.stats.reverification.forcedMateProven, 0);
   assert.equal(valRes.stats.reverification.shortestVerified, 0);
   assert.equal(valRes.stats.reverification.firstMovesVerified, 0);
+});
+
+test("Final Review P1-2: LF and CRLF produce identical dataset SHA-256 across TypeScript and Python while content changes differ", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-lf-hash-"));
+  try {
+    const lfText = '[\n  {\n    "id": "p1",\n    "sfen": "4k4/9/4G4/9/9/9/9/9/9 b G 1"\n  }\n]\n';
+    const crlfText = lfText.replace(/\n/g, "\r\n");
+    const diffText = lfText.replace('"p1"', '"p2"');
+
+    const lfFile = path.join(tmp, "lf.json");
+    const crlfFile = path.join(tmp, "crlf.json");
+    const diffFile = path.join(tmp, "diff.json");
+    fs.writeFileSync(lfFile, Buffer.from(lfText, "utf8"));
+    fs.writeFileSync(crlfFile, Buffer.from(crlfText, "utf8"));
+    fs.writeFileSync(diffFile, Buffer.from(diffText, "utf8"));
+
+    const hLf = sha256NormalizedFile(lfFile);
+    const hCrlf = sha256NormalizedFile(crlfFile);
+    const hDiff = sha256NormalizedFile(diffFile);
+
+    assert.equal(hLf, hCrlf);
+    assert.equal(hLf, sha256NormalizedBuffer(Buffer.from(crlfText, "utf8")));
+    assert.notEqual(hLf, hDiff);
+
+    // Cross-check identical SHA-256 with Python helper (dataset_io.py) when Python is available
+    const pyScript = path.join(REPO_ROOT, "benchmarks/scripts/dataset_io.py");
+    let pyCmd: string | null = null;
+    for (const candidate of ["python3", "python"]) {
+      try {
+        execFileSync(candidate, ["--version"], { stdio: "ignore" });
+        pyCmd = candidate;
+        break;
+      } catch {
+        // try next
+      }
+    }
+    if (pyCmd) {
+      const pyLf = execFileSync(pyCmd, [pyScript, lfFile], { encoding: "utf8" }).trim();
+      const pyCrlf = execFileSync(pyCmd, [pyScript, crlfFile], { encoding: "utf8" }).trim();
+      const pyDiff = execFileSync(pyCmd, [pyScript, diffFile], { encoding: "utf8" }).trim();
+      assert.equal(pyLf, hLf);
+      assert.equal(pyCrlf, hLf);
+      assert.equal(pyDiff, hDiff);
+      assert.notEqual(pyLf, pyDiff);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Final Review P2-3 & P2-4: mutating actual target files changes corresponding responsibility hashes and gates strict compare", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-hash-mutation-"));
+  try {
+    const fakeRepo = path.join(tmp, "repo");
+    const relFiles = [
+      "src/index.ts",
+      ...new Set([
+        ...HASH_FILE_GROUPS.measurement,
+        ...HASH_FILE_GROUPS.evaluator,
+        ...HASH_FILE_GROUPS.verifier,
+        ...HASH_FILE_GROUPS.reporting,
+      ]),
+    ];
+    for (const rel of relFiles) {
+      const dst = path.join(fakeRepo, rel);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(path.join(REPO_ROOT, rel), dst);
+    }
+
+    const h0 = computeAllBenchmarkHashes(fakeRepo);
+    const makeRunDir = (name: string, hashes: ReturnType<typeof computeAllBenchmarkHashes>) => {
+      const dir = path.join(tmp, name);
+      fs.mkdirSync(dir, { recursive: true });
+      const meta: BenchmarkRunMeta = {
+        schemaVersion: "2.2.0",
+        hashSchemaVersion: hashes.hashSchemaVersion,
+        runId: name,
+        fingerprint: `fp-${name}`,
+        gitCommit: "abcdef123456",
+        srcHash: hashes.srcHash,
+        measurementHash: hashes.measurementHash,
+        evaluatorHash: hashes.evaluatorHash,
+        verifierHash: hashes.verifierHash,
+        reportingHash: hashes.reportingHash,
+        tsVersion: "7.0.2",
+        nodeVersion: "v26.13.1",
+        compilerFlags: ["--strict"],
+        engineInfo: { python: "3.13.1", cshogi: "1.3.3", pythonShogi: "1.1.1" },
+        os: "linux",
+        cpu: "x64",
+        totalMemoryGB: 16,
+        dataset: "smoke",
+        datasetVersion: "1.1.0",
+        datasetSha256: "dhash",
+        fillDefenderHandMode: "auto",
+        config: {
+          rules: "all-defenses",
+          maxDepth: 7,
+          maxNodes: 500,
+          fillDefenderHand: true,
+          variations: false,
+        },
+        timeoutMs: 20_000,
+        extractTimeoutMs: 30_000,
+        jobs: 1,
+        repeats: 1,
+        skipExtract: false,
+        validateWithEngine: true,
+        startedAt: "2026-01-01T00:00:00Z",
+      };
+      const rec: BenchmarkRecord = {
+        id: "p1",
+        sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+        tags: ["single-king"],
+        dataset: "smoke",
+        config: meta.config,
+        expected: VERIFIED_MATE1,
+        expectedSource: "dataset",
+        actual: VALID_SOLVED_1,
+        category: "correct",
+        failureStage: null,
+        correctnessReason: "OK",
+        schemaErrors: [],
+        performance: OK_STAGE,
+        extraction: OK_STAGE,
+        diagnostics: {
+          files: 100,
+          lines: 5000,
+          identifiers: 1000,
+          symbols: 500,
+          types: 10000,
+          instantiations: 100_000,
+          memoryUsedKB: 100000,
+          memoryAllocs: 1000,
+          configTimeSec: 0.01,
+          parseTimeSec: 0.05,
+          bindTimeSec: 0.02,
+          checkTimeSec: 1.5,
+          emitTimeSec: 0,
+          totalTimeSec: 1.6,
+        },
+        processTimeMs: 1000,
+        extractTimeMs: 1000,
+        memoryUsedKB: 100000,
+        peakRssKB: null,
+        exitCode: 0,
+        errorCodes: [],
+        timedOut: false,
+        outOfMemory: false,
+        externalVerification: EXT_VERIFIED,
+        fingerprint: "fp",
+        measuredAt: "2026-01-01T00:00:00Z",
+      };
+      fs.writeFileSync(path.join(dir, "results.json"), JSON.stringify({ meta, records: [rec] }));
+      return dir;
+    };
+
+    const mutateAndHash = (rel: string, suffix: string) => {
+      const target = path.join(fakeRepo, rel);
+      const orig = fs.readFileSync(target, "utf8");
+      fs.writeFileSync(target, orig + suffix, "utf8");
+      const mutated = computeAllBenchmarkHashes(fakeRepo);
+      fs.writeFileSync(target, orig, "utf8");
+      return mutated;
+    };
+
+    const baseDir = makeRunDir("base", h0);
+
+    // 1. Mutating src/ ONLY changes srcHash -> STRICT PASS
+    const hSrc = mutateAndHash("src/index.ts", "\n// solver optimization\n");
+    assert.notEqual(hSrc.srcHash, h0.srcHash);
+    assert.equal(hSrc.measurementHash, h0.measurementHash);
+    assert.equal(hSrc.evaluatorHash, h0.evaluatorHash);
+    assert.equal(hSrc.verifierHash, h0.verifierHash);
+    assert.equal(hSrc.reportingHash, h0.reportingHash);
+    assert.equal(compareBenchmarkRuns(baseDir, makeRunDir("src", hSrc), { strict: true }).comparable, true);
+
+    // 2. Mutating report.ts ONLY changes reportingHash -> STRICT PASS
+    const hRep = mutateAndHash("benchmarks/scripts/report.ts", "\n// formatting tweak\n");
+    assert.notEqual(hRep.reportingHash, h0.reportingHash);
+    assert.equal(hRep.measurementHash, h0.measurementHash);
+    assert.equal(hRep.evaluatorHash, h0.evaluatorHash);
+    assert.equal(compareBenchmarkRuns(baseDir, makeRunDir("rep", hRep), { strict: true }).comparable, true);
+
+    // 3. Mutating run.ts changes measurementHash -> STRICT REJECT
+    const hRun = mutateAndHash("benchmarks/scripts/run.ts", "\n// measurement change\n");
+    assert.notEqual(hRun.measurementHash, h0.measurementHash);
+    const cmpRun = compareBenchmarkRuns(baseDir, makeRunDir("run", hRun), { strict: true });
+    assert.equal(cmpRun.comparable, false);
+    assert.ok(cmpRun.blockingMismatches.some((m) => m.includes("Measurement hash")));
+
+    // 4. Mutating evaluator.ts changes evaluatorHash -> STRICT REJECT
+    const hEval = mutateAndHash("benchmarks/scripts/evaluator.ts", "\n// judging change\n");
+    assert.notEqual(hEval.evaluatorHash, h0.evaluatorHash);
+    const cmpEval = compareBenchmarkRuns(baseDir, makeRunDir("eval", hEval), { strict: true });
+    assert.equal(cmpEval.comparable, false);
+    assert.ok(cmpEval.blockingMismatches.some((m) => m.includes("Evaluator hash")));
+
+    // 5. Mutating engine_adapter.py changes verifierHash -> STRICT REJECT
+    const hVer = mutateAndHash("benchmarks/reference/engine_adapter.py", "\n# verifier change\n");
+    assert.notEqual(hVer.verifierHash, h0.verifierHash);
+    const cmpVer = compareBenchmarkRuns(baseDir, makeRunDir("ver", hVer), { strict: true });
+    assert.equal(cmpVer.comparable, false);
+    assert.ok(cmpVer.blockingMismatches.some((m) => m.includes("verifier hash")));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 // ---------------------------------------------------------------------------

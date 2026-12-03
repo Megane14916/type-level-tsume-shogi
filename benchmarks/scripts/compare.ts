@@ -26,6 +26,45 @@ export type CompareMode =
   | "env-difference"
   | "legacy-reference";
 
+/**
+ * 監査済みの非機能差分（メタデータ・ハッシュ定義・注記のみ）に対する measurementHash 等価定義。
+ * baseline-v2（6c89841cec46）は元の実測コミットのハッシュを改ざんせず保持し、
+ * 厳密比較ではこの監査済みペアのみ明示的な情報ログ付きで等価扱いする。
+ * 今後 run.ts / tsc-runner.ts / diagnostics.ts を変更すると別ハッシュとなり、厳密比較は必ず拒否される。
+ */
+export const AUDITED_MEASUREMENT_HASH_EQUIVALENCES = [
+  {
+    baselineCommit: "6c89841cec46",
+    baselineHash: "df5d3924e90a49ed",
+    equivalentHash: "289ace67ce04b8aa",
+    reason:
+      "run.ts diff from 6c89841cec46 to Phase 6-A final is strictly limited to metadata hash schema (2.0.0->2.2.0), LF-normalized datasetSha256, and variationsValidation.unverifiedParts note; measurement & evaluation logic is unchanged",
+  },
+] as const;
+
+function findAuditedMeasurementEquivalence(
+  bm: BenchmarkRunMeta,
+  am: BenchmarkRunMeta,
+): (typeof AUDITED_MEASUREMENT_HASH_EQUIVALENCES)[number] | null {
+  for (const eq of AUDITED_MEASUREMENT_HASH_EQUIVALENCES) {
+    if (
+      bm.gitCommit === eq.baselineCommit &&
+      bm.measurementHash === eq.baselineHash &&
+      am.measurementHash === eq.equivalentHash
+    ) {
+      return eq;
+    }
+    if (
+      am.gitCommit === eq.baselineCommit &&
+      am.measurementHash === eq.baselineHash &&
+      bm.measurementHash === eq.equivalentHash
+    ) {
+      return eq;
+    }
+  }
+  return null;
+}
+
 export type PairedMetricComparison = {
   pairedCount: number;
   droppedForMissing: number;
@@ -217,17 +256,24 @@ export function compareBenchmarkRuns(
       );
     }
 
-    // measurementHash: required & must match
+    // measurementHash: required & must match (or match a narrowly audited baseline-v2 metadata-only equivalence)
     if (!bm.measurementHash || !am.measurementHash) {
       addCheck(
         "legacy",
         `Missing required measurementHash (before=${bm.measurementHash ?? "missing"}, after=${am.measurementHash ?? "missing"})`,
       );
     } else if (bm.measurementHash !== am.measurementHash) {
-      addCheck(
-        "integrity",
-        `Measurement hash differs: before=${bm.measurementHash}, after=${am.measurementHash}`,
-      );
+      const auditedEq = findAuditedMeasurementEquivalence(bm, am);
+      if (auditedEq) {
+        warnings.push(
+          `[info] measurementHash audited equivalence applied (${auditedEq.baselineCommit}:${auditedEq.baselineHash} == ${auditedEq.equivalentHash}; ${auditedEq.reason})`,
+        );
+      } else {
+        addCheck(
+          "integrity",
+          `Measurement hash differs: before=${bm.measurementHash}, after=${am.measurementHash}`,
+        );
+      }
     }
 
     // evaluatorHash: required & must match

@@ -32,7 +32,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 BENCH_DIR = SCRIPT_DIR.parent
 REPO_ROOT = BENCH_DIR.parent
 sys.path.insert(0, str(BENCH_DIR / "reference"))
+sys.path.insert(0, str(SCRIPT_DIR))
 
+from dataset_io import sha256_normalized_file, write_json_lf  # noqa: E402
 import engine_adapter as ea  # noqa: E402
 
 
@@ -1082,9 +1084,7 @@ def build_problem_record(
 
 
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    h.update(path.read_bytes())
-    return h.hexdigest()
+    return sha256_normalized_file(path)
 
 
 # ---------------------------------------------------------------------------
@@ -1111,7 +1111,7 @@ def main() -> None:
     rules_path = out_dir / "rules.json"
     if not args.smoke_only:
         rule_positions = ea.generate_rule_positions(seed=args.seed)
-        rules_path.write_text(json.dumps(rule_positions, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_lf(rules_path, rule_positions)
         print(f"[generate] rules.json: {len(rule_positions)} positions", file=sys.stderr)
 
     # -----------------------------------------------------------------------
@@ -1150,7 +1150,7 @@ def main() -> None:
 
     if args.smoke_only:
         smoke_path = out_dir / "smoke.json"
-        smoke_path.write_text(json.dumps(smoke_records, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_lf(smoke_path, smoke_records)
         manifest_path = out_dir / "manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         mate_dist: Counter[str] = Counter()
@@ -1161,17 +1161,18 @@ def main() -> None:
             mate_dist["no-mate" if st == "no-mate" else str(exp_ad["mateIn"])] += 1
             for t in r["tags"]:
                 tag_dist[t] += 1
+        manifest["hashNormalization"] = "utf8-lf"
         manifest["splits"]["smoke"] = {
             "file": "smoke.json",
             "count": len(smoke_records),
-            "sha256": sha256_file(smoke_path),
+            "sha256": sha256_normalized_file(smoke_path),
             "byMateIn": dict(sorted(mate_dist.items(), key=lambda kv: (999 if kv[0] == "no-mate" else int(kv[0])))),
             "topTags": dict(tag_dist.most_common(25)),
         }
         manifest["totalProblems"] = sum(
             manifest["splits"][s]["count"] for s in ("smoke", "development", "evaluation", "stress")
         )
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_lf(manifest_path, manifest)
         print(json.dumps(manifest["splits"]["smoke"], indent=2, ensure_ascii=False))
         return
 
@@ -1407,7 +1408,7 @@ def main() -> None:
 
     split_meta: dict[str, Any] = {}
     for name, (fpath, recs) in files.items():
-        fpath.write_text(json.dumps(recs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_lf(fpath, recs)
         mate_dist: Counter[str] = Counter()
         tag_dist: Counter[str] = Counter()
         for r in recs:
@@ -1419,7 +1420,7 @@ def main() -> None:
         split_meta[name] = {
             "file": fpath.name,
             "count": len(recs),
-            "sha256": sha256_file(fpath),
+            "sha256": sha256_normalized_file(fpath),
             "byMateIn": dict(sorted(mate_dist.items(), key=lambda kv: (999 if kv[0] == "no-mate" else int(kv[0])))),
             "topTags": dict(tag_dist.most_common(25)),
         }
@@ -1427,7 +1428,7 @@ def main() -> None:
     split_meta["rules"] = {
         "file": rules_path.name,
         "count": len(rule_positions),
-        "sha256": sha256_file(rules_path),
+        "sha256": sha256_normalized_file(rules_path),
     }
 
     py_shogi_ver: str | None = None
@@ -1438,6 +1439,7 @@ def main() -> None:
 
     manifest = {
         "version": "1.0.0",
+        "hashNormalization": "utf8-lf",
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "seed": args.seed,
         "generator": "benchmarks/scripts/generate_datasets.py",
@@ -1453,7 +1455,7 @@ def main() -> None:
     }
 
     manifest_path = out_dir / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_json_lf(manifest_path, manifest)
     print(
         json.dumps(
             {

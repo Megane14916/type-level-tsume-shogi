@@ -11,7 +11,7 @@ TypeScript の型システムのみで動作する詰将棋ソルバー（`src/`
 benchmarks/
 ├── datasets/                  # 検証済みデータセット（smoke / development / evaluation / stress / standard-dev / standard-eval / rules / manifest）
 ├── reference/                 # 外部将棋エンジン連携（engine_adapter.py, adapter.ts, verify-rules.ts, verify-solver.ts, cross-check-dfpn.py）
-├── scripts/                   # 計測・検証・集計 CLI（run.ts, hashes.ts, evaluator.ts, report.ts, compare.ts, validate-dataset.ts, migrate-baseline-meta.ts, diagnostics.ts, tsc-runner.ts 等）
+├── scripts/                   # 計測・検証・集計 CLI（run.ts, hashes.ts, dataset_io.py, evaluator.ts, report.ts, compare.ts, validate-dataset.ts, migrate-baseline-meta.ts, diagnostics.ts, tsc-runner.ts 等）
 ├── tests/                     # ベンチマーク基盤・正誤判定・比較・CI 厳格モードの回帰テスト（bench.test.ts）
 ├── results/                   # 計測結果・アーカイブ（baseline-v1/, baseline-v2/, verify-*.json, dfpn-vs-andor.json, dataset-reverify.json）
 └── generated/                 # 1問題ごとの一時生成 TS ファイル（.gitignore 対象）
@@ -31,7 +31,7 @@ benchmarks/
 | `npm run bench -- <opts>` | 任意データセット・プリセット・オプションでベンチマーク実行 |
 | `npm run bench:report -- <dir>` | 分母分子つき 14 指標・手数/補完/ルール/テンプレート/タグ別レポートを生成 |
 | `npm run bench:compare -- <before> <after> --strict` | 同一問題・同一条件での厳密最適化比較（責務別ハッシュ管理；`--allow-config-difference` / `--allow-env-difference` / `--allow-legacy-format` を明示分離） |
-| `npm run test:bench` | 評価基盤の回帰テスト（`node --test`, 18 テスト）を実行 |
+| `npm run test:bench` | 評価基盤の回帰テスト（`node --test`, 20 テスト：LF/CRLF ハッシュ統一・実ファイル変更ハッシュ検出含む）を実行 |
 
 ## `npm run bench` の主なオプション
 

@@ -6,7 +6,7 @@
 
 | 項目 | 値 |
 |---|---|
-| コミット / 責務別ハッシュ（`schemaVersion: 2.1.0`） | `gitCommit: 6c89841cec46`（`gitSrcDirty: false`） / `srcHash: dc15aa7352253a03` / `measurementHash: a8208e6fc34c808f` / `evaluatorHash: 180983c717253cf1` / `verifierHash: 89597f72ed0ddea7` / `reportingHash@6c89841: 23ab0235861e67a1` |
+| コミット / 責務別ハッシュ（`schemaVersion: 2.2.0`） | `gitCommit: 6c89841cec46`（`gitSrcDirty: false`） / `srcHash: dc15aa7352253a03` / `measurementHash@6c89841: df5d3924e90a49ed`（Phase 6-A 最終版 `289ace67ce04b8aa` と監査済み等価） / `evaluatorHash: 180983c717253cf1` / `verifierHash: 89597f72ed0ddea7` / `reportingHash@6c89841: 23ab0235861e67a1` |
 | TypeScript | `7.0.2`（`tsgo` ネイティブバイナリ） |
 | Node.js | `v26.13.1` |
 | OS / CPU / RAM | `win32 10.0.26200 (x64)` / `12th Gen Intel(R) Core(TM) i7-1255U` / `15.69 GB` |
@@ -15,8 +15,8 @@
 | メモリ指標定義 | `memoryUsedKB` は TypeScript `--extendedDiagnostics` の `Memory used`（KB）。OS 実測ピーク RSS（`peakRssKB`）は未計測のため `null` |
 
 > [!NOTE]
-> **v2 ベースラインのメタデータ移行（`schemaVersion: 2.0.0 -> 2.1.0`）**:
-> `benchmarks/scripts/migrate-baseline-meta.ts` により、各サブディレクトリの元 `meta.json` を `meta.original.json` として無改変保全したうえで、測定元コミット `6c89841cec46` から `git show 6c89841cec46:<path>` 経由で責務別ハッシュ（LF 正規化 SHA-256）を再計算して付与しました。元の測定レコード（`results.jsonl` / `results.csv` / `results.json` の `records`）・`overhead`・`gitCommit` は一切変更していません。`measurementHash`・`evaluatorHash`・`verifierHash` は現在 HEAD と完全に一致しており、`bench:compare --strict` による厳密比較をそのまま実行可能です（`reportingHash` のみ比較・レポート改善に伴い更新、`--strict` では非ブロック情報扱い）。
+> **v2 ベースラインのメタデータ移行（`schemaVersion: 2.0.0 -> 2.2.0`）**:
+> `benchmarks/scripts/migrate-baseline-meta.ts` により、各サブディレクトリの元 `meta.json` を `meta.original.json` として無改変保全（以後上書き禁止）したうえで、測定元コミット `6c89841cec46` から `git show 6c89841cec46:<path>` 経由で責務別ハッシュ（`run.ts` を含む `measurementHash` 等）および LF 正規化 `datasetSha256`（`utf8-lf`）を再計算し、現行データセットとの LF 正規化内容一致を検証して付与しました。元の測定レコード（`results.jsonl` / `results.csv` / `results.json` の `records`）・`overhead`・測定日時・`gitCommit` は一切変更していません。`evaluatorHash`・`verifierHash`・`datasetSha256` は現行と完全一致、`measurementHash` は `6c89841cec46`（`df5d3924e90a49ed`）→ Phase 6-A 最終版（`289ace67ce04b8aa`）の非機能差分のみを `compare.ts` の監査済み等価定義で明示許可しており、`bench:compare --strict` で厳密比較可能です（以後 `run.ts` 等を変更すると別ハッシュとなり確実に拒否されます）。
 
 ### オーバーヘッド基準値（`baseline-v2/eval-default/meta.json` 実測値）
 

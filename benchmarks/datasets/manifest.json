@@ -13,7 +13,7 @@
     "smoke": {
       "file": "smoke.json",
       "count": 16,
-      "sha256": "975d239a7ace792892ebec6e8a412a8f709833c06325bc1990ef422853aaea0e",
+      "sha256": "9f82618e79176eb8a655f2bc279123fa00414badb0ad6f90297bcee9e76b26a5",
       "byMateIn": {
         "1": 7,
         "3": 3,
@@ -45,7 +45,7 @@
     "development": {
       "file": "development.json",
       "count": 180,
-      "sha256": "669e5a27880d9d726471d8f7db6f5d9afdcfe018098c6535dea55464a3bae0b2",
+      "sha256": "469926e202f6a287b057969e5b9be773599eef5e1574ded3456153ce624a4e3c",
       "byMateIn": {
         "1": 27,
         "3": 36,
@@ -85,7 +85,7 @@
     "evaluation": {
       "file": "evaluation.json",
       "count": 182,
-      "sha256": "cbb386687cb7e483311520e777ac99379cdb6827f3772164cfde3a85b23d361a",
+      "sha256": "04a70a74645053fbaf0dd4b241e3c8ef24f82eaf2f625ad4786bf8b7049effa6",
       "byMateIn": {
         "1": 28,
         "3": 37,
@@ -125,7 +125,7 @@
     "stress": {
       "file": "stress.json",
       "count": 40,
-      "sha256": "a1d9243a193f47a65ff3503f3fa0d471e75f8781d240bc1245f9b6237d720c84",
+      "sha256": "9ee75915b532d7f10fff7f6d3f3ca459c7c4d5a843080bb5cc777da72a6de93c",
       "byMateIn": {
         "3": 2,
         "5": 3,
@@ -160,12 +160,12 @@
     "rules": {
       "file": "rules.json",
       "count": 67,
-      "sha256": "565f1dac1da9c8541153076308ec9740c84fb8df9c8b118d88f981644be3823f"
+      "sha256": "131bc71675c4e8d440c8cee36aa856c1b6916ab48fbefa59e9044f9f5f21bf89"
     },
     "standard-dev": {
       "file": "standard-dev.json",
       "count": 100,
-      "sha256": "787cdec46d29fbd81a383acad41c7d458789523170233e84fe03a0c0bf58555a",
+      "sha256": "1bc23f6d13cd1d12d6ef4a5404851cadc05be18c3163d1ba6d93ab09ad846f96",
       "tsumeVerifiedCount": 58,
       "tsumeUnverifiedCount": 42,
       "byMateIn": {
@@ -201,7 +201,7 @@
     "standard-eval": {
       "file": "standard-eval.json",
       "count": 93,
-      "sha256": "e8ebafc2e31e94c98e90b7602c6bafa741fbbd38e4ac73fdf3155754d86d7b55",
+      "sha256": "1ab69aa788cf87224d36aa6098aedd15a59ec4b1190aa52c8ea078419ac13905",
       "tsumeVerifiedCount": 51,
       "tsumeUnverifiedCount": 42,
       "byMateIn": {
@@ -232,5 +232,6 @@
     }
   },
   "totalProblems": 611,
-  "elapsedSec": 350.73
+  "elapsedSec": 350.73,
+  "hashNormalization": "utf8-lf"
 }
