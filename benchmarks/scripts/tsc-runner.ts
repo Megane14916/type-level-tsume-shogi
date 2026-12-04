@@ -8,7 +8,11 @@ import {
   parseEmittedTypeLiteral,
   parseExtendedDiagnostics,
 } from "./diagnostics.ts";
-import type { SearchConfig, TscDiagnostics } from "./types.ts";
+import {
+  DEFAULT_ALGORITHM,
+  type SearchConfig,
+  type TscDiagnostics,
+} from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -176,12 +180,14 @@ export function generatePerfBenchmarkSource(
   config: SearchConfig,
   srcImportPath: string,
 ): string {
+  const algorithm = config.algorithm ?? DEFAULT_ALGORITHM;
   return [
     `import type { Solve } from ${JSON.stringify(srcImportPath)};`,
     "",
     `export type Answer = Solve<`,
     `  ${JSON.stringify(sfen)},`,
     `  {`,
+    `    algorithm: ${JSON.stringify(algorithm)};`,
     `    maxDepth: ${config.maxDepth};`,
     `    maxNodes: ${config.maxNodes};`,
     `    fillDefenderHand: ${config.fillDefenderHand};`,
@@ -206,12 +212,14 @@ export function generateExtractWrapperSource(
   config: SearchConfig,
   srcImportPath: string,
 ): string {
+  const algorithm = config.algorithm ?? DEFAULT_ALGORITHM;
   return [
     `import type { Solve } from ${JSON.stringify(srcImportPath)};`,
     "",
     `type Answer = Solve<`,
     `  ${JSON.stringify(sfen)},`,
     `  {`,
+    `    algorithm: ${JSON.stringify(algorithm)};`,
     `    maxDepth: ${config.maxDepth};`,
     `    maxNodes: ${config.maxNodes};`,
     `    fillDefenderHand: ${config.fillDefenderHand};`,

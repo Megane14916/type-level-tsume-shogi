@@ -1,6 +1,6 @@
 import type { IsNonNegativeInteger } from "../core/arithmetic";
 import type { All } from "../core/boolean";
-import type { IsUnion } from "../core/types";
+import type { Equal, IsUnion } from "../core/types";
 import type {
   ResolvePositionOutcomeInternal,
   SFENParseError,
@@ -11,9 +11,11 @@ import type { Opponent } from "../position/piece";
 import type { Move, Position } from "../position/position";
 import type { IsInCheckUnchecked } from "../rules/check";
 import type { CreateBudget, NodeBudget } from "./budget";
-import type { IterativeDeepening } from "./iterative-deepening";
+import type { DispatchSearchAlgorithm } from "./dispatcher";
 import type {
+  DefaultSearchAlgorithm,
   DefenseVariation,
+  SearchAlgorithm,
   SearchOptions,
   SearchRulesMode,
   SolutionEntry,
@@ -28,64 +30,97 @@ type IsValidNonNegOptionSlot<
   Options extends SearchOptions,
   K extends "maxDepth" | "maxNodes",
 > = K extends keyof Options
-  ? [Options[K]] extends [never]
+  ? Equal<Options[K], any> extends true
     ? false
-    : [Options[K]] extends [undefined]
-      ? true
-      : [Options[K]] extends [number]
-        ? IsNonNegativeInteger<Options[K]>
-        : false
+    : [Options[K]] extends [never]
+      ? false
+      : [Options[K]] extends [undefined]
+        ? true
+        : [Options[K]] extends [number]
+          ? IsNonNegativeInteger<Options[K]>
+          : false
   : true;
 
 type IsValidBoolOptionSlot<
   Options extends SearchOptions,
   K extends "variations" | "fillDefenderHand",
 > = K extends keyof Options
-  ? [Options[K]] extends [never]
+  ? Equal<Options[K], any> extends true
     ? false
-    : [Options[K]] extends [undefined]
-      ? true
-      : [Options[K]] extends [boolean]
-        ? IsUnion<Options[K]> extends true
-          ? false
-          : true
-        : false
+    : [Options[K]] extends [never]
+      ? false
+      : [Options[K]] extends [undefined]
+        ? true
+        : [Options[K]] extends [boolean]
+          ? IsUnion<Options[K]> extends true
+            ? false
+            : true
+          : false
   : true;
 
 type IsValidRulesSlot<Options extends SearchOptions> =
   "rules" extends keyof Options
-    ? [Options["rules"]] extends [never]
+    ? Equal<Options["rules"], any> extends true
       ? false
-      : [Options["rules"]] extends [undefined]
-        ? true
-        : [Options["rules"]] extends [SearchRulesMode]
-          ? IsUnion<Options["rules"]> extends true
-            ? false
-            : true
-          : false
+      : [Options["rules"]] extends [never]
+        ? false
+        : [Options["rules"]] extends [undefined]
+          ? true
+          : [Options["rules"]] extends [SearchRulesMode]
+            ? IsUnion<Options["rules"]> extends true
+              ? false
+              : true
+            : false
+    : true;
+
+type IsValidAlgorithmSlot<Options extends SearchOptions> =
+  "algorithm" extends keyof Options
+    ? Equal<Options["algorithm"], any> extends true
+      ? false
+      : [Options["algorithm"]] extends [never]
+        ? false
+        : [Options["algorithm"]] extends [undefined]
+          ? true
+          : [Options["algorithm"]] extends [SearchAlgorithm]
+            ? IsUnion<Options["algorithm"]> extends true
+              ? false
+              : true
+            : false
     : true;
 
 /**
  * `SearchOptions` の構造的妥当性を検証する。
- * `never`・Union・余剰キー・省略可能値（`T | undefined`）・Union 値・負数／小数を拒否する。
+ * `any`・`never`・Union・余剰キー・省略可能値（`T | undefined`）・Union 値・
+ * 不正／未実装アルゴリズム・負数／小数を拒否する。
  */
-export type IsValidSearchOptions<Options extends SearchOptions> = [
-  Options,
-] extends [never]
-  ? false
-  : IsUnion<Options> extends true
+export type IsValidSearchOptions<Options extends SearchOptions> =
+  Equal<Options, any> extends true
     ? false
-    : [Exclude<keyof Options, keyof SearchOptions>] extends [never]
-      ? All<
-          [
-            IsValidNonNegOptionSlot<Options, "maxDepth">,
-            IsValidNonNegOptionSlot<Options, "maxNodes">,
-            IsValidBoolOptionSlot<Options, "variations">,
-            IsValidBoolOptionSlot<Options, "fillDefenderHand">,
-            IsValidRulesSlot<Options>,
-          ]
-        >
-      : false;
+    : [Options] extends [never]
+      ? false
+      : IsUnion<Options> extends true
+        ? false
+        : [Exclude<keyof Options, keyof SearchOptions>] extends [never]
+          ? All<
+              [
+                IsValidAlgorithmSlot<Options>,
+                IsValidNonNegOptionSlot<Options, "maxDepth">,
+                IsValidNonNegOptionSlot<Options, "maxNodes">,
+                IsValidBoolOptionSlot<Options, "variations">,
+                IsValidBoolOptionSlot<Options, "fillDefenderHand">,
+                IsValidRulesSlot<Options>,
+              ]
+            >
+          : false;
+
+type ResolveAlgorithmUnchecked<Options extends SearchOptions> =
+  "algorithm" extends keyof Options
+    ? [Options["algorithm"]] extends [undefined]
+      ? DefaultSearchAlgorithm
+      : Options["algorithm"] extends SearchAlgorithm
+        ? Options["algorithm"]
+        : never
+    : DefaultSearchAlgorithm;
 
 type ResolveMaxDepthUnchecked<Options extends SearchOptions> =
   "maxDepth" extends keyof Options
@@ -134,20 +169,25 @@ type RunSearchOnValidated<
   Opponent<ValidPos["turn"]>
 > extends true
   ? { status: "invalid-position"; reason: "invalid-position" }
-  : ResolveMaxDepthUnchecked<Options> extends infer MaxDepth extends number
-    ? ResolveMaxNodesUnchecked<Options> extends infer MaxNodes extends number
-      ? CreateBudget<MaxNodes> extends infer Budget extends NodeBudget
-        ? [Budget] extends [never]
-          ? { status: "invalid-position"; reason: "invalid-position" }
-          : IterativeDeepening<
-              ValidPos,
-              MaxDepth,
-              Budget,
-              ResolveRulesUnchecked<Options>,
-              ResolveBoolUnchecked<Options, "variations", false>
-            >
+  : ResolveAlgorithmUnchecked<Options> extends infer Algorithm extends SearchAlgorithm
+    ? [Algorithm] extends [never]
+      ? { status: "invalid-position"; reason: "invalid-position" }
+      : ResolveMaxDepthUnchecked<Options> extends infer MaxDepth extends number
+        ? ResolveMaxNodesUnchecked<Options> extends infer MaxNodes extends number
+          ? CreateBudget<MaxNodes> extends infer Budget extends NodeBudget
+            ? [Budget] extends [never]
+              ? { status: "invalid-position"; reason: "invalid-position" }
+              : DispatchSearchAlgorithm<
+                  Algorithm,
+                  ValidPos,
+                  MaxDepth,
+                  Budget,
+                  ResolveRulesUnchecked<Options>,
+                  ResolveBoolUnchecked<Options, "variations", false>
+                >
+            : { status: "invalid-position"; reason: "invalid-position" }
+          : { status: "invalid-position"; reason: "invalid-position" }
         : { status: "invalid-position"; reason: "invalid-position" }
-      : { status: "invalid-position"; reason: "invalid-position" }
     : { status: "invalid-position"; reason: "invalid-position" };
 
 /**
@@ -192,13 +232,15 @@ type SolveResolvedInputCore<
 export type SolvePosition<
   P extends Position,
   Options extends SearchOptions = {},
-> = [P] extends [never]
+> = Equal<P, any> extends true
   ? { status: "invalid-position"; reason: "invalid-position" }
-  : IsUnion<P> extends true
+  : [P] extends [never]
     ? { status: "invalid-position"; reason: "invalid-position" }
-    : IsValidSearchOptions<Options> extends true
-      ? SolveResolvedInputCore<P, Options, false>
-      : { status: "invalid-position"; reason: "invalid-position" };
+    : IsUnion<P> extends true
+      ? { status: "invalid-position"; reason: "invalid-position" }
+      : IsValidSearchOptions<Options> extends true
+        ? SolveResolvedInputCore<P, Options, false>
+        : { status: "invalid-position"; reason: "invalid-position" };
 
 type ConvertSolutionEntriesToUSI<
   Entries extends readonly SolutionEntry[],
@@ -359,16 +401,18 @@ export type FormatSolveResultToUSI<Res> = [Res] extends [never]
 export type Solve<
   Input extends string | Position,
   Options extends SearchOptions = {},
-> = [Input] extends [never]
+> = Equal<Input, any> extends true
   ? { status: "invalid-position"; reason: "invalid-position" }
-  : IsUnion<Input> extends true
+  : [Input] extends [never]
     ? { status: "invalid-position"; reason: "invalid-position" }
-    : IsValidSearchOptions<Options> extends true
-      ? [Input] extends [string]
-        ? FormatSolveResultToUSI<SolveResolvedInputCore<Input, Options, true>>
-        : [Input] extends [Position]
-          ? FormatSolveResultToUSI<
-              SolveResolvedInputCore<Input, Options, false>
-            >
-          : { status: "invalid-position"; reason: "invalid-position" }
-      : { status: "invalid-position"; reason: "invalid-position" };
+    : IsUnion<Input> extends true
+      ? { status: "invalid-position"; reason: "invalid-position" }
+      : IsValidSearchOptions<Options> extends true
+        ? [Input] extends [string]
+          ? FormatSolveResultToUSI<SolveResolvedInputCore<Input, Options, true>>
+          : [Input] extends [Position]
+            ? FormatSolveResultToUSI<
+                SolveResolvedInputCore<Input, Options, false>
+              >
+            : { status: "invalid-position"; reason: "invalid-position" }
+        : { status: "invalid-position"; reason: "invalid-position" };

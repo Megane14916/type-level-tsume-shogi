@@ -133,8 +133,13 @@ export type {
   ZeroBudget,
 } from "./search/budget";
 export type {
+  AlgorithmSearchInput,
+  AlgorithmSearchResult,
+  DefaultSearchAlgorithm,
   DefenseVariation,
+  ForcedMateProofResult,
   InternalErrorReason,
+  SearchAlgorithm,
   SearchOptions,
   SearchRulesMode,
   SearchStatus,

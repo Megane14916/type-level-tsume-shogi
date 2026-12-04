@@ -48,19 +48,23 @@ import {
   runPerfCompile,
   type TscExecResult,
 } from "./tsc-runner.ts";
-import type {
-  BenchmarkCategory,
-  BenchmarkRecord,
-  BenchmarkRunMeta,
-  DatasetProblem,
-  ExtractedSolveAnswer,
-  ExternalVerificationResult,
-  RuleExpectedOutcome,
-  RulesMode,
-  SearchConfig,
-  StageExecutionResult,
-  StageStatus,
-  TscDiagnostics,
+import {
+  DEFAULT_ALGORITHM,
+  isSupportedAlgorithm,
+  SUPPORTED_ALGORITHMS,
+  type AlgorithmName,
+  type BenchmarkCategory,
+  type BenchmarkRecord,
+  type BenchmarkRunMeta,
+  type DatasetProblem,
+  type ExtractedSolveAnswer,
+  type ExternalVerificationResult,
+  type RuleExpectedOutcome,
+  type RulesMode,
+  type SearchConfig,
+  type StageExecutionResult,
+  type StageStatus,
+  type TscDiagnostics,
 } from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -76,6 +80,7 @@ export const PRESETS: Record<string, { maxDepth: number; maxNodes: number }> = {
 };
 
 export type RunnerOptions = {
+  algorithm: AlgorithmName;
   dataset: string;
   ids: string[] | null;
   mateInFilter: string[] | null;
@@ -103,6 +108,7 @@ export type RunnerOptions = {
 };
 
 function parseArgs(argv: string[]): RunnerOptions {
+  let algorithm: AlgorithmName = DEFAULT_ALGORITHM;
   let dataset = "smoke";
   let ids: string[] | null = null;
   let mateInFilter: string[] | null = null;
@@ -130,7 +136,16 @@ function parseArgs(argv: string[]): RunnerOptions {
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--dataset") dataset = argv[++i];
+    if (a === "--algorithm") {
+      const val = argv[++i];
+      if (!val || !isSupportedAlgorithm(val)) {
+        console.error(
+          `[bench] ERROR: Unsupported algorithm '${val ?? ""}'. Supported algorithms: ${SUPPORTED_ALGORITHMS.join(", ")}`,
+        );
+        process.exit(1);
+      }
+      algorithm = val;
+    } else if (a === "--dataset") dataset = argv[++i];
     else if (a === "--id") ids = argv[++i].split(",").map((s) => s.trim()).filter(Boolean);
     else if (a === "--mate-in")
       mateInFilter = argv[++i].split(",").map((s) => s.trim()).filter(Boolean);
@@ -160,6 +175,7 @@ function parseArgs(argv: string[]): RunnerOptions {
     else if (a === "--quiet") quiet = true;
     else if (a === "--help" || a === "-h") {
       console.log(`Usage: node benchmarks/scripts/run.ts [options]
+  --algorithm <${SUPPORTED_ALGORITHMS.join("|")}> (default: ${DEFAULT_ALGORITHM})
   --dataset <smoke|development|evaluation|stress|standard-dev|standard-eval|path>
   --preset <default|small|medium|large|stress>
   --rules <all-defenses|tsume>
@@ -182,10 +198,11 @@ function parseArgs(argv: string[]): RunnerOptions {
   if (!outDir) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const dsName = path.basename(dataset, ".json");
-    outDir = path.join(BENCH_DIR, "results", `${stamp}_${dsName}_${preset}_${rules}`);
+    outDir = path.join(BENCH_DIR, "results", `${stamp}_${dsName}_${algorithm}_${preset}_${rules}`);
   }
 
   return {
+    algorithm,
     dataset,
     ids,
     mateInFilter,
@@ -276,6 +293,7 @@ function getGitStatusInfo(): {
 }
 
 export type FingerprintParts = {
+  algorithm?: AlgorithmName;
   gitCommit: string;
   srcHash?: string;
   measurementHash?: string;
@@ -366,6 +384,7 @@ function median(values: number[]): number {
 export async function runSingleProblem(
   problem: DatasetProblem,
   opts: {
+    algorithm?: AlgorithmName;
     datasetName: string;
     preset: string;
     rules: RulesMode;
@@ -389,6 +408,7 @@ export async function runSingleProblem(
       : opts.fillDefenderHand;
 
   const config: SearchConfig = {
+    algorithm: opts.algorithm ?? DEFAULT_ALGORITHM,
     preset: opts.preset,
     rules: opts.rules,
     maxDepth: opts.maxDepth,
@@ -843,6 +863,7 @@ export function evaluateStrictCiGate(params: {
 export function recordsToCsv(records: BenchmarkRecord[]): string {
   const headers = [
     "id",
+    "algorithm",
     "category",
     "failureStage",
     "fillDefenderHand",
@@ -873,6 +894,7 @@ export function recordsToCsv(records: BenchmarkRecord[]): string {
     lines.push(
       [
         r.id,
+        r.config.algorithm ?? DEFAULT_ALGORITHM,
         r.category,
         r.failureStage ?? "",
         r.config.fillDefenderHand,
@@ -992,6 +1014,7 @@ async function main() {
   const cpuStr = os.cpus()[0]?.model ?? "unknown";
 
   const fingerprint = computeRunFingerprint({
+    algorithm: opts.algorithm,
     gitCommit: gitInfo.commit,
     srcHash,
     measurementHash,
@@ -1037,6 +1060,13 @@ async function main() {
   ]);
   if (opts.resume && fs.existsSync(metaPath) && fs.existsSync(jsonlPath)) {
     const prevMeta = JSON.parse(fs.readFileSync(metaPath, "utf8")) as BenchmarkRunMeta;
+    const prevAlg = prevMeta.config?.algorithm ?? null;
+    if (prevAlg !== opts.algorithm) {
+      console.error(
+        `[bench] ERROR: --resume refused because algorithm differs (prev=${prevAlg ?? "missing"}, cur=${opts.algorithm})`,
+      );
+      process.exit(1);
+    }
     if (prevMeta.fingerprint !== fingerprint) {
       console.error(
         `[bench] ERROR: --resume refused because fingerprint differs (prev=${prevMeta.fingerprint}, cur=${fingerprint})`,
@@ -1059,6 +1089,7 @@ async function main() {
         continue;
       }
       if (rec.fingerprint !== fingerprint) continue;
+      if ((rec.config?.algorithm ?? null) !== opts.algorithm) continue;
       if (opts.retryFailed && RETRYABLE.has(rec.category)) continue;
       existingById.set(rec.id, rec);
     }
@@ -1080,7 +1111,7 @@ async function main() {
   }
 
   const meta: BenchmarkRunMeta = {
-    schemaVersion: "2.2.0",
+    schemaVersion: "2.3.0",
     hashSchemaVersion: HASH_SCHEMA_VERSION,
     runId,
     fingerprint,
@@ -1104,6 +1135,7 @@ async function main() {
     datasetSha256,
     fillDefenderHandMode: opts.fillDefenderHand,
     config: {
+      algorithm: opts.algorithm,
       preset: opts.preset,
       rules: opts.rules,
       maxDepth: opts.maxDepth,
@@ -1132,7 +1164,7 @@ async function main() {
   if (!opts.quiet) {
     console.log(
       `[bench] Running ${selected.length} problems from ${datasetName} ` +
-        `(preset=${opts.preset} depth=${opts.maxDepth} nodes=${opts.maxNodes} rules=${opts.rules} fill=${String(opts.fillDefenderHand)} vars=${opts.variations} jobs=${opts.jobs} timeout=${opts.timeoutMs}ms extractTimeout=${opts.extractTimeoutMs}ms strict=${opts.strict})`,
+        `(algorithm=${opts.algorithm} preset=${opts.preset} depth=${opts.maxDepth} nodes=${opts.maxNodes} rules=${opts.rules} fill=${String(opts.fillDefenderHand)} vars=${opts.variations} jobs=${opts.jobs} timeout=${opts.timeoutMs}ms extractTimeout=${opts.extractTimeoutMs}ms strict=${opts.strict})`,
     );
   }
 
@@ -1156,6 +1188,7 @@ async function main() {
       return cached;
     }
     const rec = await runSingleProblem(problem, {
+      algorithm: opts.algorithm,
       datasetName,
       preset: opts.preset,
       rules: opts.rules,

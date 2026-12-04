@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -1693,6 +1693,342 @@ test("buildReport separates depth-insufficient problems and exports all 14 numer
   assert.ok(md.includes("設定上の探索深さでは原理的に解答不可能"));
 
   const csv = recordsToCsv(recs);
-  assert.ok(csv.includes("failureStage,fillDefenderHand"));
-  assert.ok(csv.includes("p3,timeout,extraction"));
+  assert.ok(csv.includes("id,algorithm,category,failureStage,fillDefenderHand"));
+  assert.ok(csv.includes("p3,iddfs,timeout,extraction"));
+  assert.equal(rep.byAlgorithm.length, 1);
+  assert.equal(rep.byAlgorithm[0].total, 3);
+});
+
+// ---------------------------------------------------------------------------
+// 9. Phase 6-B-1: アルゴリズム選択・フィンガープリント・resume保護・アルゴリズム間厳密比較
+// ---------------------------------------------------------------------------
+
+test("Phase 6-B-1: perf/extract source generation embeds algorithm consistently and CLI rejects unsupported algorithms", () => {
+  const cfg = {
+    algorithm: "iddfs" as const,
+    rules: "tsume" as const,
+    maxDepth: 7,
+    maxNodes: 500,
+    fillDefenderHand: true,
+    variations: false,
+  };
+  const perfSrc = generatePerfBenchmarkSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfg, "../../src");
+  const extSrc = generateExtractWrapperSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfg, "../../src");
+  assert.ok(perfSrc.includes('algorithm: "iddfs";'));
+  assert.ok(extSrc.includes('algorithm: "iddfs";'));
+
+  // Unsupported algorithm must be rejected (non-zero exit, never silently fallback to iddfs!)
+  const runBad = spawnSync(
+    process.execPath,
+    [path.join(REPO_ROOT, "benchmarks", "scripts", "run.ts"), "--algorithm", "df-pn"],
+    { cwd: REPO_ROOT, encoding: "utf8" },
+  );
+  assert.notEqual(runBad.status, 0);
+  assert.ok((runBad.stderr + runBad.stdout).includes("Unsupported algorithm"));
+
+  const verifyBad = spawnSync(
+    process.execPath,
+    [path.join(REPO_ROOT, "benchmarks", "reference", "verify-solver.ts"), "--algorithm", "df-pn"],
+    { cwd: REPO_ROOT, encoding: "utf8" },
+  );
+  assert.notEqual(verifyBad.status, 0);
+  assert.ok((verifyBad.stderr + verifyBad.stdout).includes("Unsupported algorithm"));
+});
+
+test("Phase 6-B-1: fingerprint separates algorithms and --resume refuses mismatched algorithm", () => {
+  const fpIddfs = computeRunFingerprint({
+    algorithm: "iddfs",
+    gitCommit: "abc123456789",
+    srcHash: "s1",
+    measurementHash: "m1",
+    evaluatorHash: "e1",
+    tsVersion: "7.0.2",
+    datasetSha256: "d1",
+    rules: "all-defenses",
+    maxDepth: 7,
+    maxNodes: 500,
+    fillDefenderHand: "auto",
+    variations: false,
+    timeoutMs: 20000,
+  });
+  const fpOther = computeRunFingerprint({
+    algorithm: "bounded-dfs" as unknown as "iddfs",
+    gitCommit: "abc123456789",
+    srcHash: "s1",
+    measurementHash: "m1",
+    evaluatorHash: "e1",
+    tsVersion: "7.0.2",
+    datasetSha256: "d1",
+    rules: "all-defenses",
+    maxDepth: 7,
+    maxNodes: 500,
+    fillDefenderHand: "auto",
+    variations: false,
+    timeoutMs: 20000,
+  });
+  assert.notEqual(fpIddfs, fpOther);
+
+  // Resume against an existing run directory with a different recorded algorithm MUST fail
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-resume-alg-"));
+  try {
+    fs.writeFileSync(
+      path.join(tmp, "meta.json"),
+      JSON.stringify({
+        schemaVersion: "2.3.0",
+        fingerprint: "other-fp",
+        config: {
+          algorithm: "bounded-dfs",
+          rules: "all-defenses",
+          maxDepth: 7,
+          maxNodes: 500,
+          fillDefenderHand: false,
+          variations: false,
+        },
+      }),
+      "utf8",
+    );
+    fs.writeFileSync(path.join(tmp, "results.jsonl"), "", "utf8");
+    const res = spawnSync(
+      process.execPath,
+      [
+        path.join(REPO_ROOT, "benchmarks", "scripts", "run.ts"),
+        "--algorithm",
+        "iddfs",
+        "--dataset",
+        "smoke",
+        "--limit",
+        "1",
+        "--skip-overhead",
+        "--no-engine-validate",
+        "--out",
+        tmp,
+        "--resume",
+      ],
+      { cwd: REPO_ROOT, encoding: "utf8" },
+    );
+    assert.notEqual(res.status, 0);
+    assert.ok((res.stderr + res.stdout).includes("--resume refused because algorithm differs"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Phase 6-B-1: --allow-algorithm-difference permits only algorithm diff while strictly blocking other diffs", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsume-cmp-alg-"));
+  try {
+    const mkMeta = (overrides: Record<string, unknown> = {}): BenchmarkRunMeta => ({
+      schemaVersion: "2.3.0",
+      hashSchemaVersion: "2.2.0",
+      runId: "r1",
+      fingerprint: "fp1",
+      gitCommit: "abc123456789",
+      srcHash: "src1",
+      measurementHash: "meas1",
+      evaluatorHash: "eval1",
+      verifierHash: "ver1",
+      reportingHash: "rep1",
+      tsVersion: "7.0.2",
+      nodeVersion: "v26.13.1",
+      compilerFlags: ["--strict"],
+      engineInfo: { python: "3.13.1", cshogi: "1.3.3", pythonShogi: "1.1.1" },
+      os: "win32",
+      cpu: "i7",
+      totalMemoryGB: 16,
+      dataset: "smoke",
+      datasetVersion: "1.1.0",
+      datasetSha256: "ds1",
+      fillDefenderHandMode: "auto",
+      config: {
+        algorithm: "iddfs",
+        preset: "default",
+        rules: "all-defenses",
+        maxDepth: 7,
+        maxNodes: 500,
+        fillDefenderHand: false,
+        variations: false,
+      },
+      timeoutMs: 20000,
+      extractTimeoutMs: 30000,
+      jobs: 1,
+      repeats: 1,
+      skipExtract: false,
+      validateWithEngine: true,
+      startedAt: "2026-12-04T00:00:00Z",
+      ...overrides,
+    });
+
+    const mkRec = (alg: string, cfgOverrides: Record<string, unknown> = {}): BenchmarkRecord => ({
+      id: "p1",
+      sfen: "4k4/9/4G4/9/9/9/9/9/9 b G 1",
+      tags: ["single-line"],
+      dataset: "smoke",
+      config: {
+        algorithm: alg as "iddfs",
+        preset: "default",
+        rules: "all-defenses",
+        maxDepth: 7,
+        maxNodes: 500,
+        fillDefenderHand: true,
+        variations: false,
+        ...cfgOverrides,
+      },
+      expected: VERIFIED_MATE1,
+      expectedSource: "dataset",
+      actual: VALID_SOLVED_1,
+      category: "correct",
+      failureStage: null,
+      correctnessReason: "ok",
+      schemaErrors: [],
+      performance: OK_STAGE,
+      extraction: OK_STAGE,
+      diagnostics: {
+        files: 100,
+        lines: 5000,
+        identifiers: 1000,
+        symbols: 500,
+        types: 10000,
+        instantiations: 50000,
+        memoryUsedKB: 100000,
+        memoryAllocs: 1000,
+        configTimeSec: 0.01,
+        parseTimeSec: 0.05,
+        bindTimeSec: 0.02,
+        checkTimeSec: 1.0,
+        emitTimeSec: 0,
+        totalTimeSec: 1.1,
+      },
+      processTimeMs: 1100,
+      extractTimeMs: 1200,
+      memoryUsedKB: 100000,
+      peakRssKB: null,
+      exitCode: 0,
+      errorCodes: [],
+      timedOut: false,
+      outOfMemory: false,
+      externalVerification: EXT_VERIFIED,
+      fingerprint: "fp1",
+      measuredAt: "2026-12-04T00:00:00Z",
+    });
+
+    const writeRun = (name: string, meta: BenchmarkRunMeta, recs: BenchmarkRecord[]) => {
+      const dir = path.join(tmp, name);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "meta.json"), JSON.stringify(meta), "utf8");
+      fs.writeFileSync(
+        path.join(dir, "results.jsonl"),
+        recs.map((r) => JSON.stringify(r)).join("\n") + "\n",
+        "utf8",
+      );
+      return dir;
+    };
+
+    const dirIddfs = writeRun("iddfs", mkMeta(), [mkRec("iddfs")]);
+    const dirOtherAlg = writeRun(
+      "other-alg",
+      mkMeta({
+        srcHash: "src2",
+        config: {
+          algorithm: "bounded-dfs" as unknown as "iddfs",
+          preset: "default",
+          rules: "all-defenses",
+          maxDepth: 7,
+          maxNodes: 500,
+          fillDefenderHand: false,
+          variations: false,
+        },
+      }),
+      [mkRec("bounded-dfs")],
+    );
+
+    // 1. Default strict mode MUST reject different algorithms
+    const cmpStrict = compareBenchmarkRuns(dirIddfs, dirOtherAlg, { strict: true });
+    assert.equal(cmpStrict.comparable, false);
+    assert.ok(cmpStrict.blockingMismatches.some((m) => m.includes("algorithm differs")));
+
+    // 2. Explicit --allow-algorithm-difference MUST allow algorithm-only diff
+    const cmpAlgOk = compareBenchmarkRuns(dirIddfs, dirOtherAlg, {
+      strict: true,
+      allowAlgorithmDifference: true,
+    });
+    assert.equal(cmpAlgOk.comparable, true);
+    assert.equal(cmpAlgOk.mode, "algorithm-difference");
+    assert.equal(cmpAlgOk.commonCount, 1);
+    assert.ok(cmpAlgOk.warnings.some((w) => w.includes("[algo-diff]")));
+    const md = renderComparisonMarkdown(cmpAlgOk);
+    assert.ok(md.includes("--allow-algorithm-difference"));
+    assert.ok(md.includes("Before `iddfs` → After `bounded-dfs`"));
+
+    // 3. --allow-algorithm-difference MUST STILL REJECT non-algorithm diffs (e.g., maxNodes / rules / timeoutMs / measurementHash)
+    const dirOtherAlgAndNodes = writeRun(
+      "other-alg-nodes",
+      mkMeta({
+        config: {
+          algorithm: "bounded-dfs" as unknown as "iddfs",
+          preset: "default",
+          rules: "all-defenses",
+          maxDepth: 7,
+          maxNodes: 1000,
+          fillDefenderHand: false,
+          variations: false,
+        },
+      }),
+      [mkRec("bounded-dfs", { maxNodes: 1000 })],
+    );
+    const cmpAlgNodesReject = compareBenchmarkRuns(dirIddfs, dirOtherAlgAndNodes, {
+      strict: true,
+      allowAlgorithmDifference: true,
+    });
+    assert.equal(cmpAlgNodesReject.comparable, false);
+    assert.ok(cmpAlgNodesReject.blockingMismatches.some((m) => m.includes("maxNodes differs")));
+
+    const dirOtherAlgAndTimeout = writeRun(
+      "other-alg-timeout",
+      mkMeta({
+        timeoutMs: 30000,
+        config: {
+          algorithm: "bounded-dfs" as unknown as "iddfs",
+          preset: "default",
+          rules: "all-defenses",
+          maxDepth: 7,
+          maxNodes: 500,
+          fillDefenderHand: false,
+          variations: false,
+        },
+      }),
+      [mkRec("bounded-dfs")],
+    );
+    const cmpAlgTimeoutReject = compareBenchmarkRuns(dirIddfs, dirOtherAlgAndTimeout, {
+      strict: true,
+      allowAlgorithmDifference: true,
+    });
+    assert.equal(cmpAlgTimeoutReject.comparable, false);
+    assert.ok(cmpAlgTimeoutReject.blockingMismatches.some((m) => m.includes("timeoutMs differs")));
+
+    const dirOtherAlgAndMeasHash = writeRun(
+      "other-alg-meas",
+      mkMeta({
+        measurementHash: "meas-different",
+        config: {
+          algorithm: "bounded-dfs" as unknown as "iddfs",
+          preset: "default",
+          rules: "all-defenses",
+          maxDepth: 7,
+          maxNodes: 500,
+          fillDefenderHand: false,
+          variations: false,
+        },
+      }),
+      [mkRec("bounded-dfs")],
+    );
+    const cmpAlgMeasReject = compareBenchmarkRuns(dirIddfs, dirOtherAlgAndMeasHash, {
+      strict: true,
+      allowAlgorithmDifference: true,
+    });
+    assert.equal(cmpAlgMeasReject.comparable, false);
+    assert.ok(
+      cmpAlgMeasReject.blockingMismatches.some((m) => m.includes("Measurement hash differs")),
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

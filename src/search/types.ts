@@ -1,10 +1,23 @@
 import type { Hand } from "../position/hand";
-import type { Move } from "../position/position";
+import type { Move, Position } from "../position/position";
 import type { ValidationError } from "../position/validate";
 import type { SFENParseError } from "../notation/sfen";
 import type { USIMove } from "../notation/usi";
 import type { TsumeRulesMode } from "../tsume/mate";
 import type { NodeBudget } from "./budget";
+
+/**
+ * 選択可能な探索アルゴリズム識別子。
+ * Phase 6-B-1 時点で実装・公開されているのは既存の反復深化 AND/OR 探索（`"iddfs"`）のみ。
+ * 未実装アルゴリズム（`"bounded-dfs"` / `"memoized-iddfs"` / `"pn"` / `"df-pn"` 等）は
+ * 実装完了までここへ追加せず、指定された場合は型レベルで明示的に拒否する。
+ */
+export type SearchAlgorithm = "iddfs";
+
+/**
+ * `SearchOptions.algorithm` 省略時に使用されるデフォルト探索アルゴリズム。
+ */
+export type DefaultSearchAlgorithm = "iddfs";
 
 /**
  * 探索結果の最終ステータス（docs/plan.md Section 4.4 ＋ 内部エラー伝播用 `internal-error`）。
@@ -28,11 +41,23 @@ export type SearchRulesMode = TsumeRulesMode;
  * 探索オプション。
  */
 export type SearchOptions = {
+  algorithm?: SearchAlgorithm;
   maxDepth?: number;
   maxNodes?: number;
   variations?: boolean;
   rules?: SearchRulesMode;
   fillDefenderHand?: boolean;
+};
+
+/**
+ * 各探索アルゴリズムへ渡される共通入力契約（局面検証・残り駒補完・予算生成済み）。
+ */
+export type AlgorithmSearchInput = {
+  position: Position;
+  maxDepth: number;
+  budget: NodeBudget;
+  rules: SearchRulesMode;
+  includeVariations: boolean;
 };
 
 /**
@@ -192,6 +217,38 @@ export type SolveResult =
   | {
       status: "invalid-position";
       reason: SFENParseError;
+    }
+  | {
+      status: "internal-error";
+      reason: InternalErrorReason;
+    };
+
+/**
+ * 公開 `SolvePosition` / `Solve` に接続する完成探索アルゴリズムが満たすべき共通結果契約。
+ * 攻め方最短・玉方最長・全最短初手・変化手順（要求時）・探索上限・内部エラーを区別する。
+ */
+export type AlgorithmSearchResult = SolvePositionResult;
+
+/**
+ * 将来の PN-search / df-pn 等の「強制詰みの証明（最短手数・全最短初手未確定）」専用の結果契約。
+ * 強制詰みを証明しただけの段階では公開 `SolveResult` の `status: "solved"` として返さず、
+ * 実験用 API または後段の最短性確定フェーズと明確に区別する。
+ */
+export type ForcedMateProofResult =
+  | {
+      status: "proved-mate";
+      shortestVerified: false;
+      firstMovesVerified: false;
+      witnessLine?: readonly Move[];
+    }
+  | {
+      status: "disproved";
+    }
+  | {
+      status: "depth-limit";
+    }
+  | {
+      status: "node-limit";
     }
   | {
       status: "internal-error";

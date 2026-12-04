@@ -25,18 +25,23 @@ import {
   generateExtractWrapperSource,
   REPO_ROOT,
 } from "../scripts/tsc-runner.ts";
-import type {
-  DatasetProblem,
-  ExternalVerificationResult,
-  RuleExpectedOutcome,
-  RulesMode,
-  SearchConfig,
-  StageExecutionResult,
+import {
+  DEFAULT_ALGORITHM,
+  isSupportedAlgorithm,
+  SUPPORTED_ALGORITHMS,
+  type AlgorithmName,
+  type DatasetProblem,
+  type ExternalVerificationResult,
+  type RuleExpectedOutcome,
+  type RulesMode,
+  type SearchConfig,
+  type StageExecutionResult,
 } from "../scripts/types.ts";
 
 function parseArgs(argv: string[]) {
   let datasetPath = path.join(REPO_ROOT, "benchmarks", "datasets", "smoke.json");
   let outPath = path.join(REPO_ROOT, "benchmarks", "results", "verify-solver.json");
+  let algorithm: AlgorithmName = DEFAULT_ALGORITHM;
   let rules: RulesMode | "both" = "both";
   let maxDepth = 7;
   let maxNodes = 500;
@@ -48,14 +53,23 @@ function parseArgs(argv: string[]) {
     const a = argv[i];
     if (a === "--dataset") datasetPath = path.resolve(argv[++i]);
     else if (a === "--out") outPath = path.resolve(argv[++i]);
-    else if (a === "--rules") rules = argv[++i] as RulesMode | "both";
+    else if (a === "--algorithm") {
+      const val = argv[++i];
+      if (!val || !isSupportedAlgorithm(val)) {
+        console.error(
+          `[verify:solver] ERROR: Unsupported algorithm '${val ?? ""}'. Supported algorithms: ${SUPPORTED_ALGORITHMS.join(", ")}`,
+        );
+        process.exit(1);
+      }
+      algorithm = val;
+    } else if (a === "--rules") rules = argv[++i] as RulesMode | "both";
     else if (a === "--max-depth") maxDepth = Number(argv[++i]);
     else if (a === "--max-nodes") maxNodes = Number(argv[++i]);
     else if (a === "--timeout") timeoutMs = Number(argv[++i]);
     else if (a === "--limit") limit = Number(argv[++i]);
     else if (a === "--variations") variations = true;
   }
-  return { datasetPath, outPath, rules, maxDepth, maxNodes, timeoutMs, limit, variations };
+  return { datasetPath, outPath, algorithm, rules, maxDepth, maxNodes, timeoutMs, limit, variations };
 }
 
 async function main() {
@@ -81,7 +95,7 @@ async function main() {
 
   for (const rulesMode of ruleModes) {
     console.log(
-      `[verify:solver] Verifying ${problems.length} problems in rules="${rulesMode}" (maxDepth=${opts.maxDepth}, maxNodes=${opts.maxNodes}, variations=${opts.variations})...`,
+      `[verify:solver] Verifying ${problems.length} problems in algorithm="${opts.algorithm}" rules="${rulesMode}" (maxDepth=${opts.maxDepth}, maxNodes=${opts.maxNodes}, variations=${opts.variations})...`,
     );
 
     const extExpectedList = verifyTsumeExternal(
@@ -99,6 +113,7 @@ async function main() {
       const ext = extExpectedList[i];
       const fillDef = prob.fillDefenderHand ?? true;
       const config: SearchConfig = {
+        algorithm: opts.algorithm,
         rules: rulesMode,
         maxDepth: opts.maxDepth,
         maxNodes: opts.maxNodes,
@@ -320,6 +335,7 @@ async function main() {
 
   const report = {
     verifiedAt: new Date().toISOString(),
+    algorithm: opts.algorithm,
     engine: engineInfo,
     dataset: path.relative(REPO_ROOT, opts.datasetPath),
     totalChecks: records.length,

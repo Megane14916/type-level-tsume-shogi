@@ -1,5 +1,17 @@
 export type RulesMode = "tsume" | "all-defenses";
 
+/**
+ * 実装済み・ベンチマーク指定可能な探索アルゴリズム一覧。
+ * 未実装アルゴリズムの指定は暗黙フォールバックせず CLI で明示拒否する。
+ */
+export const SUPPORTED_ALGORITHMS = ["iddfs"] as const;
+export type AlgorithmName = (typeof SUPPORTED_ALGORITHMS)[number];
+export const DEFAULT_ALGORITHM: AlgorithmName = "iddfs";
+
+export function isSupportedAlgorithm(value: string): value is AlgorithmName {
+  return (SUPPORTED_ALGORITHMS as readonly string[]).includes(value);
+}
+
 export type BenchmarkCategory =
   | "correct"
   | "incorrect"
@@ -134,6 +146,7 @@ export type TscDiagnostics = {
 };
 
 export type SearchConfig = {
+  algorithm?: AlgorithmName;
   preset?: string;
   rules: RulesMode;
   maxDepth: number;
@@ -272,6 +285,8 @@ export type BenchmarkRecord = {
   } | null;
   fingerprint: string;
   measuredAt: string;
+  /** 将来のアルゴリズム固有指標（探索ノード数・キャッシュヒット数等）の拡張枠 */
+  algorithmMetrics?: Record<string, number | null>;
   repeats?: {
     count: number;
     succeededRuns: number;

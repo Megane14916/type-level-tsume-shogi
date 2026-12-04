@@ -93,13 +93,21 @@ import type { RenderAfterMoves, Solve } from "./src";
 
 // 3手詰（SFEN形式）
 type Problem = "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1";
-type Result = Solve<Problem>;
+type Result = Solve<
+  Problem,
+  {
+    algorithm: "iddfs"; // 省略時のデフォルトは "iddfs"
+    maxDepth: 7;
+    maxNodes: 500;
+    rules: "tsume";
+  }
+>;
 // => { status: "solved"; mateIn: 3; solution: ["S*2d", "1c1d", "2f1e"]; ... }
 
 type FinalBoard = RenderAfterMoves<Problem, Result["solution"]>;
 ```
 
-自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を参照してください。
+自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画は [docs/phase6-b-plan.md](docs/phase6-b-plan.md) を参照してください。
 
 ---
 
@@ -111,7 +119,7 @@ src/
   position/    盤面・駒・持ち駒・局面妥当性検証
   rules/       利き・王手判定・合法手生成・指し手適用
   tsume/       詰み判定・無駄合い判定
-  search/      AND/OR 探索・反復深化探索・Solve 公開 API
+  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/iddfs / Solve API）
   notation/    SFEN・USI・盤面レンダリング・日本語テキスト盤面（diagram.ts）
   puzzle/      対話型詰将棋 API（src/puzzle/index.ts）
   index.ts     自動ソルバー公開 API
@@ -120,7 +128,7 @@ examples/
   interactive/              対話型詰将棋のサンプル・練習問題・ガイド
 tests/                      型レベルテスト群
 benchmarks/                 外部エンジン検証・データセット・ベンチマーク基盤
-docs/                       実装計画・詰将棋ルール仕様・ベンチマークガイド
+docs/                       実装計画・詰将棋ルール仕様・Phase 6-B 計画・ベンチマークガイド
 ```
 
 ---
@@ -128,9 +136,11 @@ docs/                       実装計画・詰将棋ルール仕様・ベンチ�
 ## 主なコマンド
 
 ```bash
-npm test            # 型チェック＆全型レベルテストを実行
-npm run test:diag   # 型チェックの統計（Instantiations / 時間）付きで実行
-npm run test:bench  # ベンチマーク基盤・ハッシュ整合性のテスト
-npm run bench:validate  # データセットの整合性検証
-npm run bench:smoke     # スモークベンチマーク実行
+npm test                                               # 型チェック＆全型レベルテストを実行
+npm run test:diag                                      # 型チェックの統計（Instantiations / 時間）付きで実行
+npm run test:bench                                     # ベンチマーク基盤・ハッシュ整合性のテスト
+npm run bench:validate                                 # データセットの整合性検証
+npm run bench:smoke                                    # スモークベンチマーク実行
+npm run bench -- --algorithm iddfs --dataset smoke     # アルゴリズム指定ベンチマーク実行
+npm run bench:compare -- <before> <after> --allow-algorithm-difference  # アルゴリズム間の厳密比較
 ```

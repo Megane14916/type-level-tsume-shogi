@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * 2回のベンチマーク結果比較 CLI（`npm run bench:compare`、Phase 6-A Section 7）
+ * 2回のベンチマーク結果比較 CLI（`npm run bench:compare`、Phase 6-A / 6-B-1）
  *
  * 比較モード:
- *  - `--strict`（デフォルト）: 同一問題・同一測定条件での厳密な最適化比較。必須メタデータ・責務別ハッシュ欠落や条件不一致は拒否（非ゼロ終了）。
+ *  - `--strict`（デフォルト）: 同一問題・同一アルゴリズム・同一測定条件での厳密な最適化比較。必須メタデータ・責務別ハッシュ欠落や条件不一致は拒否（非ゼロ終了）。
  *    - 許容される差分: `srcHash`（ソルバー本体の最適化前後）、`reportingHash`（集計・比較・レポート生成のみの変更）
- *    - 必須一致: `measurementHash`、`evaluatorHash`、（外部エンジン利用時のみ）`verifierHash`・エンジンバージョン、探索設定、環境・Node/Python/TS バージョン、問題単位設定と正解検証状態
+ *    - 必須一致: `measurementHash`、`evaluatorHash`、（外部エンジン利用時のみ）`verifierHash`・エンジンバージョン、探索アルゴリズム、探索設定、環境・Node/Python/TS バージョン、問題単位設定と正解検証状態
+ *  - `--allow-algorithm-difference`: アルゴリズムのみが異なる厳密比較（Phase 6-B のアルゴリズム間比較専用）。データセット・ルール・深さ・ノード数・残り駒補完・変化手順・TS バージョン・タイムアウト・計測/正誤判定方式・実行環境の不一致は依然すべてブロック。
  *  - `--allow-config-difference`: 探索設定（maxDepth/maxNodes/rules/fillDefenderHand/variations/timeoutMs）を意図的に変えた設定比較。整合性・環境不一致は依然ブロック。
  *  - `--allow-env-difference`: 異なる TS/Node/Python バージョン・OS・CPU・並列数での参考比較。整合性・設定不一致は依然ブロック。
  *  - `--allow-legacy-format`: 旧形式（v1 / v2.0 等の必須ハッシュ未記録メタデータ）を含む参考比較（厳密比較とは区別）。
@@ -22,6 +23,7 @@ import type { BenchmarkRecord, BenchmarkRunMeta } from "./types.ts";
 
 export type CompareMode =
   | "strict"
+  | "algorithm-difference"
   | "config-difference"
   | "env-difference"
   | "legacy-reference";
@@ -135,7 +137,10 @@ function checkRecordMetaConsistency(
   side: "before" | "after",
   meta: BenchmarkRunMeta,
   records: BenchmarkRecord[],
-  addCheck: (category: "config" | "env" | "integrity" | "legacy", msg: string) => void,
+  addCheck: (
+    category: "algorithm" | "config" | "env" | "integrity" | "legacy",
+    msg: string,
+  ) => void,
 ): void {
   if (!meta.config) return;
   let reported = 0;
@@ -146,6 +151,11 @@ function checkRecordMetaConsistency(
       continue;
     }
     const diffs: string[] = [];
+    if ((r.config.algorithm ?? null) !== (meta.config.algorithm ?? null)) {
+      diffs.push(
+        `algorithm(${r.config.algorithm ?? "missing"} != ${meta.config.algorithm ?? "missing"})`,
+      );
+    }
     if (r.config.rules !== meta.config.rules) {
       diffs.push(`rules(${r.config.rules} != ${meta.config.rules})`);
     }
@@ -181,6 +191,7 @@ export function compareBenchmarkRuns(
   afterPath: string,
   options: {
     strict?: boolean;
+    allowAlgorithmDifference?: boolean;
     allowConfigDifference?: boolean;
     allowEnvDifference?: boolean;
     allowLegacyFormat?: boolean;
@@ -189,6 +200,7 @@ export function compareBenchmarkRuns(
   const before = loadBenchmarkRun(beforePath);
   const after = loadBenchmarkRun(afterPath);
 
+  const allowAlgorithm = Boolean(options.allowAlgorithmDifference);
   const allowConfig = Boolean(options.allowConfigDifference);
   const allowEnv = Boolean(options.allowEnvDifference);
   const allowLegacy = Boolean(options.allowLegacyFormat);
@@ -199,13 +211,15 @@ export function compareBenchmarkRuns(
       ? "env-difference"
       : allowConfig
         ? "config-difference"
-        : "strict";
+        : allowAlgorithm
+          ? "algorithm-difference"
+          : "strict";
 
   const blockingMismatches: string[] = [];
   const warnings: string[] = [];
 
   const addCheck = (
-    category: "config" | "env" | "integrity" | "legacy",
+    category: "algorithm" | "config" | "env" | "integrity" | "legacy",
     msg: string,
   ) => {
     if (category === "integrity") {
@@ -213,6 +227,10 @@ export function compareBenchmarkRuns(
       else warnings.push(msg);
     } else if (category === "legacy") {
       if (allowLegacy) warnings.push(`[legacy-ref] ${msg}`);
+      else if (strict) blockingMismatches.push(msg);
+      else warnings.push(msg);
+    } else if (category === "algorithm") {
+      if (allowAlgorithm) warnings.push(`[algo-diff] ${msg}`);
       else if (strict) blockingMismatches.push(msg);
       else warnings.push(msg);
     } else if (category === "config") {
@@ -356,10 +374,22 @@ export function compareBenchmarkRuns(
       );
     }
 
-    // 3. Search config checks
+    // 3. Search config & algorithm checks
     if (!bm.config || !am.config) {
       addCheck("integrity", "Missing search config in run metadata");
     } else {
+      const bAlg = bm.config.algorithm ?? null;
+      const aAlg = am.config.algorithm ?? null;
+      if (bAlg !== aAlg) {
+        if (bAlg === null || aAlg === null) {
+          addCheck(
+            "legacy",
+            `algorithm metadata missing on one side: before=${bAlg ?? "missing"}, after=${aAlg ?? "missing"}`,
+          );
+        } else {
+          addCheck("algorithm", `algorithm differs: before=${bAlg}, after=${aAlg}`);
+        }
+      }
       if (bm.config.rules !== am.config.rules) {
         addCheck("config", `rules differs: before=${bm.config.rules}, after=${am.config.rules}`);
       }
@@ -456,7 +486,34 @@ export function compareBenchmarkRuns(
       continue;
     }
 
-    // Per-problem search config checks
+    // Per-problem algorithm & search config checks
+    const bRecAlg = b.config.algorithm ?? null;
+    const aRecAlg = a.config.algorithm ?? null;
+    if (bRecAlg !== aRecAlg) {
+      if (bRecAlg === null || aRecAlg === null) {
+        addCheck(
+          "legacy",
+          `${id}: per-problem algorithm metadata missing on one side (${bRecAlg ?? "missing"} vs ${aRecAlg ?? "missing"})`,
+        );
+        if (!allowLegacy) {
+          excludedProblems.push({
+            id,
+            reason: `algorithm metadata mismatch: ${bRecAlg ?? "missing"} vs ${aRecAlg ?? "missing"}`,
+          });
+          continue;
+        }
+      } else {
+        addCheck("algorithm", `${id}: per-problem algorithm differs (${bRecAlg} vs ${aRecAlg})`);
+        if (!allowAlgorithm) {
+          excludedProblems.push({
+            id,
+            reason: `algorithm mismatch: ${bRecAlg} vs ${aRecAlg}`,
+          });
+          continue;
+        }
+      }
+    }
+
     const cfgDiffs: string[] = [];
     if (b.config.fillDefenderHand !== a.config.fillDefenderHand) {
       cfgDiffs.push(`fillDefenderHand(${b.config.fillDefenderHand} vs ${a.config.fillDefenderHand})`);
@@ -599,12 +656,20 @@ export function renderComparisonMarkdown(cmp: ComparisonResult): string {
   const lines: string[] = [];
   const modeLabel: Record<CompareMode, string> = {
     strict: "厳密な最適化比較（`--strict`）",
+    "algorithm-difference":
+      "アルゴリズム間の厳密比較（`--allow-algorithm-difference`、アルゴリズム以外の全条件を一致検証）",
     "config-difference": "探索設定の比較（`--allow-config-difference`、最適化効果と区別）",
     "env-difference": "異なる環境での参考比較（`--allow-env-difference`、厳密な速度比較不可）",
+    "legacy-reference": "旧形式を含む参考比較（`--allow-legacy-format`、厳密比較とは区別）",
   };
   lines.push(`# ベンチマーク比較レポート`);
   lines.push("");
   lines.push(`- **比較モード**: ${modeLabel[cmp.mode]}`);
+  if (cmp.beforeMeta?.config || cmp.afterMeta?.config) {
+    lines.push(
+      `- **アルゴリズム**: Before \`${cmp.beforeMeta?.config?.algorithm ?? "iddfs (implicit)"}\` → After \`${cmp.afterMeta?.config?.algorithm ?? "iddfs (implicit)"}\``,
+    );
+  }
   lines.push(`- **比較可能判定**: ${cmp.comparable ? "OK" : "REJECTED（厳密比較条件不一致）"}`);
   lines.push("");
 
@@ -675,6 +740,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let format: "md" | "json" = "md";
   let outFile = "";
   let strict = false;
+  let allowAlgorithmDifference = false;
   let allowConfigDifference = false;
   let allowEnvDifference = false;
   let allowLegacyFormat = false;
@@ -685,6 +751,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (a === "--format") format = args[++i] as "md" | "json";
     else if (a === "--out") outFile = path.resolve(args[++i]);
     else if (a === "--strict") strict = true;
+    else if (a === "--allow-algorithm-difference") allowAlgorithmDifference = true;
     else if (a === "--allow-config-difference") allowConfigDifference = true;
     else if (a === "--allow-env-difference") allowEnvDifference = true;
     else if (a === "--allow-legacy-format") allowLegacyFormat = true;
@@ -692,12 +759,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   if (positional.length < 2) {
     console.error(
-      "Usage: node benchmarks/scripts/compare.ts <before> <after> [--strict | --allow-config-difference | --allow-env-difference | --allow-legacy-format] [--format md|json] [--out file]",
+      "Usage: node benchmarks/scripts/compare.ts <before> <after> [--strict | --allow-algorithm-difference | --allow-config-difference | --allow-env-difference | --allow-legacy-format] [--format md|json] [--out file]",
     );
     process.exit(1);
   }
   const cmp = compareBenchmarkRuns(positional[0], positional[1], {
     strict: true,
+    allowAlgorithmDifference,
     allowConfigDifference,
     allowEnvDifference,
     allowLegacyFormat,
