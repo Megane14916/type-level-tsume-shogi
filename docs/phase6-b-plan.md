@@ -21,7 +21,7 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 | --- | --- | --- | --- |
 | **IDDFS**（実装済み） | `"iddfs"` | 現在の反復深化 AND/OR 探索（1, 3, 5, ... と奇数深さを段階的に探索） | 浅い詰み発見は速いが、深い手数では前段の探索結果を再計算する |
 | **Bounded DFS**（実装済み） | `"bounded-dfs"` | 反復深化を行わず指定 `maxDepth` まで一括探索し、最短詰みを直接求める方式 | 再探索の重複を削減し不詰・深い一部問題で優位だが、誤分岐への潜り込みで 1〜3 手詰の求解率低下と `TS2589` 増（詳細：[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） |
-| **Memoized IDDFS** | `"memoized-iddfs"` | 探索済み局面の評価結果（置換表・キャッシュ）を型マップで再利用する方式 | 合流局面の再計算を削減できるが、型レベルでの巨大なマップ更新・参照コストの検証が必要 |
+| **Memoized IDDFS**（実装済み） | `"memoized-iddfs"` | 探索済み局面の確定評価結果（置換表・キャッシュ）を型マップで再利用する反復深化 AND/OR 探索 | `node-limit` を半減させ 7 手詰解決や IDDFS/Bounded DFS 単独未解決の 5 手詰突破を実現する一方、型レベル置換表の交差型・キー計算コストにより `TS2589` と `checkTime` が増加（詳細：[docs/algorithms/memoized-iddfs.md](algorithms/memoized-iddfs.md)） |
 | **PN-search** | `"pn"` | 証明数（Proof Number）・反証数（Disproof Number）に基づく最良優先探索 | 探索ノード数は劇的に減る可能性があるが、型レベルでの探索木全体の書き換えコストが課題 |
 | **df-pn** | `"df-pn"` | 証明数・反証数のしきい値を用いる深さ優先探索（置換表併用） | 詰将棋の標準的強手法だが、強制詰みの証明と最短手数・全最短初手の確定を分離する設計が必要 |
 
@@ -34,8 +34,8 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 | フェーズ | 内容 | 状態 |
 | --- | --- | --- |
 | **6-B-1** | 複数探索アルゴリズム対応基盤の整備（`SearchAlgorithm`・ディスパッチャ・既存 IDDFS 独立モジュール化・ベンチマーク基盤拡張・`baseline-v3-iddfs` 作成） | **完了** |
-| **6-B-2** | Bounded DFS の実装・`baseline-v3-iddfs` との厳密比較評価（[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） | **完了（本フェーズ）** |
-| **6-B-3** | Memoized IDDFS の実装・評価 | 未着手 |
+| **6-B-2** | Bounded DFS の実装・`baseline-v3-iddfs` との厳密比較評価（[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） | **完了** |
+| **6-B-3** | Memoized IDDFS の実装・IDDFS および Bounded DFS との厳密比較評価（[docs/algorithms/memoized-iddfs.md](algorithms/memoized-iddfs.md)） | **完了（本フェーズ）** |
 | **6-B-4** | PN-search の実装・評価（必要に応じて実験用証明 API を分離） | 未着手 |
 | **6-B-5** | df-pn の実装・評価 | 未着手 |
 | **6-B-6** | 全アルゴリズム総合比較・ボトルネック分析・型レベル処理および探索最適化 | 未着手 |
@@ -44,7 +44,7 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 
 ## 4. 共通インターフェースと依存関係
 
-### 4.1 ディレクトリ構成（Phase 6-B-2 時点）
+### 4.1 ディレクトリ構成（Phase 6-B-3 時点）
 
 ```text
 src/search/
@@ -58,9 +58,17 @@ src/search/
 └── algorithms/
     ├── iddfs/
     │   └── index.ts        # RunIDDFS（独立アルゴリズムエントリポイント）
-    └── bounded-dfs/
-        ├── and-or.ts       # Bounded DFS 専用 AND/OR 探索本体
-        └── index.ts        # RunBoundedDFS（独立アルゴリズムエントリポイント）
+    ├── bounded-dfs/
+    │   ├── and-or.ts       # Bounded DFS 専用 AND/OR 探索本体
+    │   └── index.ts        # RunBoundedDFS（独立アルゴリズムエントリポイント）
+    └── memoized-iddfs/
+        ├── types.ts                # キャッシュエントリ・置換表・統計型定義
+        ├── position-key.ts         # 非分配・単射な局面キー（BoardKey / HandsKey / PositionKey / Global・Scoped キー）
+        ├── cache.ts                # 置換表参照・追加専用更新（LookupCache / StoreCache）
+        ├── and-or.ts               # キャッシュ連携 AND/OR 探索本体
+        ├── iterative-deepening.ts  # 反復深化ループ（深さ横断キャッシュ引き継ぎ）
+        ├── stats.ts                # 分離計測モード（RunMemoizedIDDFSWithStats）
+        └── index.ts                # RunMemoizedIDDFS（独立アルゴリズムエントリポイント）
 ```
 
 ※ 未実装アルゴリズム用の空ディレクトリやダミー実装は作成していません。各アルゴリズムは担当フェーズで `src/search/algorithms/<name>/` 配下に独立して追加します。

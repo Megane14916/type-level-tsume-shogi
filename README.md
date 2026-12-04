@@ -96,7 +96,7 @@ type Problem = "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1";
 type Result = Solve<
   Problem,
   {
-    algorithm: "iddfs"; // "iddfs"（デフォルト）または "bounded-dfs" を指定可能
+    algorithm: "iddfs"; // "iddfs"（デフォルト）, "bounded-dfs", "memoized-iddfs" を指定可能
     maxDepth: 7;
     maxNodes: 500;
     rules: "tsume";
@@ -104,7 +104,7 @@ type Result = Solve<
 >;
 // => { status: "solved"; mateIn: 3; solution: ["S*2d", "1c1d", "2f1e"]; ... }
 
-// 深さ制限付き AND/OR 探索（Bounded DFS）を指定する例
+// 深さ制限付き AND/OR 探索（Bounded DFS）や置換表付き反復深化（Memoized IDDFS）を指定する例
 type BoundedResult = Solve<
   Problem,
   {
@@ -114,11 +114,20 @@ type BoundedResult = Solve<
     rules: "tsume";
   }
 >;
+type MemoizedResult = Solve<
+  Problem,
+  {
+    algorithm: "memoized-iddfs";
+    maxDepth: 7;
+    maxNodes: 500;
+    rules: "tsume";
+  }
+>;
 
 type FinalBoard = RenderAfterMoves<Problem, Result["solution"]>;
 ```
 
-自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画および Bounded DFS 評価レポートは [docs/phase6-b-plan.md](docs/phase6-b-plan.md)・[docs/algorithms/bounded-dfs.md](docs/algorithms/bounded-dfs.md) を参照してください。
+自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画および評価レポートは [docs/phase6-b-plan.md](docs/phase6-b-plan.md)・[docs/algorithms/bounded-dfs.md](docs/algorithms/bounded-dfs.md)・[docs/algorithms/memoized-iddfs.md](docs/algorithms/memoized-iddfs.md) を参照してください。
 
 ---
 
@@ -130,7 +139,7 @@ src/
   position/    盤面・駒・持ち駒・局面妥当性検証
   rules/       利き・王手判定・合法手生成・指し手適用
   tsume/       詰み判定・無駄合い判定
-  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/{iddfs,bounded-dfs} / Solve API）
+  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/{iddfs,bounded-dfs,memoized-iddfs} / Solve API）
   notation/    SFEN・USI・盤面レンダリング・日本語テキスト盤面（diagram.ts）
   puzzle/      対話型詰将棋 API（src/puzzle/index.ts）
   index.ts     自動ソルバー公開 API
@@ -147,12 +156,13 @@ docs/                       実装計画・詰将棋ルール仕様・Phase 6-B 
 ## 主なコマンド
 
 ```bash
-npm test                                               # 型チェック＆全型レベルテストを実行
-npm run test:diag                                      # 型チェックの統計（Instantiations / 時間）付きで実行
-npm run test:bench                                     # ベンチマーク基盤・ハッシュ整合性のテスト
-npm run bench:validate                                 # データセットの整合性検証
-npm run bench:smoke                                    # スモークベンチマーク実行
-npm run bench -- --algorithm iddfs --dataset smoke         # IDDFS ベンチマーク実行
-npm run bench -- --algorithm bounded-dfs --dataset smoke   # Bounded DFS ベンチマーク実行
+npm test                                                      # 型チェック＆全型レベルテストを実行
+npm run test:diag                                             # 型チェックの統計（Instantiations / 時間）付きで実行
+npm run test:bench                                            # ベンチマーク基盤・ハッシュ整合性のテスト
+npm run bench:validate                                        # データセットの整合性検証
+npm run bench:smoke                                           # スモークベンチマーク実行
+npm run bench -- --algorithm iddfs --dataset smoke            # IDDFS ベンチマーク実行
+npm run bench -- --algorithm bounded-dfs --dataset smoke      # Bounded DFS ベンチマーク実行
+npm run bench -- --algorithm memoized-iddfs --dataset smoke   # Memoized IDDFS ベンチマーク実行
 npm run bench:compare -- <before> <after> --allow-algorithm-difference  # アルゴリズム間の厳密比較
 ```
