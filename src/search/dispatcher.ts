@@ -2,6 +2,7 @@ import type { Equal, IsUnion } from "../core/types";
 import type { Position } from "../position/position";
 import type { RunBoundedDFS } from "./algorithms/bounded-dfs";
 import type { RunIDDFS } from "./algorithms/iddfs";
+import type { RunMemoizedIDDFS } from "./algorithms/memoized-iddfs";
 import type { NodeBudget } from "./budget";
 import type { SearchAlgorithm, SearchRulesMode } from "./types";
 
@@ -21,7 +22,9 @@ export type DispatchSearchAlgorithmUnchecked<
   ? RunIDDFS<Pos, MaxDepth, Budget, Rules, IncludeVariations>
   : [Algorithm] extends ["bounded-dfs"]
     ? RunBoundedDFS<Pos, MaxDepth, Budget, Rules, IncludeVariations>
-    : { status: "internal-error"; reason: "unexpected-search-state" };
+    : [Algorithm] extends ["memoized-iddfs"]
+      ? RunMemoizedIDDFS<Pos, MaxDepth, Budget, Rules, IncludeVariations>
+      : { status: "internal-error"; reason: "unexpected-search-state" };
 
 /**
  * 探索アルゴリズムディスパッチャ（直接呼び出し向けの厳格ガード付き）。
