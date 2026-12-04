@@ -295,6 +295,7 @@ function groupByKey(
 export type ReportData = {
   meta: BenchmarkRunMeta | null;
   overall: BucketSummary;
+  byAlgorithm: BucketSummary[];
   byMateIn: BucketSummary[];
   byRules: BucketSummary[];
   byFillDefenderHand: BucketSummary[];
@@ -337,6 +338,7 @@ export function buildReport(run: LoadedBenchmarkRun): ReportData {
     const n = Number(k);
     return Number.isNaN(n) ? 950 : n;
   };
+  const byAlgorithm = groupByKey(run.records, (r) => r.config.algorithm ?? "iddfs (implicit)");
   const byMateIn = groupByKey(run.records, mateBucketOf, (a, b) => mateOrder(a) - mateOrder(b));
   const byRules = groupByKey(run.records, (r) => r.config.rules);
   const byFillDefenderHand = groupByKey(run.records, (r) =>
@@ -360,6 +362,7 @@ export function buildReport(run: LoadedBenchmarkRun): ReportData {
   return {
     meta: run.meta,
     overall,
+    byAlgorithm,
     byMateIn,
     byRules,
     byFillDefenderHand,
@@ -391,7 +394,7 @@ export function renderReportMarkdown(report: ReportData): string {
   if (m) {
     lines.push(`- **Dataset**: \`${m.dataset}\` (SHA-256: \`${m.datasetSha256.slice(0, 12)}\`)`);
     lines.push(
-      `- **Config**: preset=\`${m.config.preset ?? "custom"}\`, rules=\`${m.config.rules}\`, fillMode=\`${String(m.fillDefenderHandMode ?? m.config.fillDefenderHand)}\`, maxDepth=\`${m.config.maxDepth}\`, maxNodes=\`${m.config.maxNodes}\`, variations=\`${m.config.variations}\`, timeout=\`${m.timeoutMs}ms\`, extractTimeout=\`${m.extractTimeoutMs ?? m.timeoutMs}ms\`, jobs=\`${m.jobs}\`, repeats=\`${m.repeats ?? 1}\``,
+      `- **Config**: algorithm=\`${m.config.algorithm ?? "iddfs (implicit)"}\`, preset=\`${m.config.preset ?? "custom"}\`, rules=\`${m.config.rules}\`, fillMode=\`${String(m.fillDefenderHandMode ?? m.config.fillDefenderHand)}\`, maxDepth=\`${m.config.maxDepth}\`, maxNodes=\`${m.config.maxNodes}\`, variations=\`${m.config.variations}\`, timeout=\`${m.timeoutMs}ms\`, extractTimeout=\`${m.extractTimeoutMs ?? m.timeoutMs}ms\`, jobs=\`${m.jobs}\`, repeats=\`${m.repeats ?? 1}\``,
     );
     lines.push(
       `- **Environment**: TS \`${m.tsVersion}\`, Node \`${m.nodeVersion}\`, OS \`${m.os}\`, CPU \`${m.cpu}\`, RAM \`${m.totalMemoryGB} GB\`, commit \`${m.gitCommit}\` (src=\`${m.srcHash ?? "-"}\`, measurement=\`${m.measurementHash ?? "-"}\`, evaluator=\`${m.evaluatorHash ?? "-"}\`, verifier=\`${m.verifierHash ?? "-"}\`, reporting=\`${m.reportingHash ?? "-"}\`)`,
@@ -458,6 +461,7 @@ export function renderReportMarkdown(report: ReportData): string {
     lines.push("");
   };
 
+  renderTable("探索アルゴリズム別集計", "アルゴリズム", report.byAlgorithm);
   renderTable("手数別集計", "手数", report.byMateIn);
   renderTable("残り駒補完の有無別集計", "補完設定", report.byFillDefenderHand);
   renderTable("ルールモード別集計", "ルール", report.byRules);

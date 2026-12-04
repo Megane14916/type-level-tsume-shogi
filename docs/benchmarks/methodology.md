@@ -74,9 +74,15 @@
 `meta.json` には上記 5 ハッシュに加え、`gitCommit`・`gitSrcDirty`・`gitResultsOnlyDirty`・`tsVersion`・`nodeVersion`・`compilerFlags`・`engineInfo`（`python`/`cshogi`/`pythonShogi`）・`datasetSha256`・`fillDefenderHandMode`・`timeoutMs`・`extractTimeoutMs`・`jobs`・`repeats`・`skipExtract`・`validateWithEngine`・`selection`・OS/CPU/RAM・オーバーヘッド基準値を保存します。
 
 ### 5.2 比較モード（`benchmarks/scripts/compare.ts`）
-比較 CLI は以下の 4 モードを厳格に区別し、性能指標はすべて **Before/After 双方で非 `null` の共通問題ペア（ペアワイズ）のみ**で中央値を比較します:
+比較 CLI は以下の 5 モードを厳格に区別し、性能指標はすべて **Before/After 双方で非 `null` の共通問題ペア（ペアワイズ）のみ**で中央値を比較します:
 
-1. **厳密な最適化比較（`--strict`、デフォルト）**: ソルバー（`gitCommit` / `srcHash`）および `reportingHash` の差のみ許容。メタデータまたは必須ハッシュ（`srcHash`/`measurementHash`/`evaluatorHash`/外部検証利用時の `verifierHash`）の欠落、データセット SHA-256、SFEN、問題単位の探索設定、問題単位設定と全体メタデータの不整合、正解データの検証状態（`shortestVerified`・`firstMovesVerified`・`noMateProven` 等）、探索設定、TS/Node/（外部検証利用時）Python バージョン、コンパイラフラグ、並列数、OS/CPU のいずれかが不一致・欠落している場合は比較拒否（非ゼロ終了）。
-2. **探索設定の比較（`--allow-config-difference`）**: `maxDepth`/`maxNodes`/`rules`/`fillDefenderHand`/`variations`/`timeoutMs`/`repeats` の差分のみ許容（整合性・環境・ハッシュ不一致は依然ブロック）。
-3. **異なる環境での参考比較（`--allow-env-difference`）**: TS/Node/Python バージョン・コンパイラフラグ・OS/CPU・並列数の差分のみ許容（整合性・設定・ハッシュ不一致は依然ブロック）。
-4. **旧形式の参考比較（`--allow-legacy-format`）**: v1 / v2.0 等の必須ハッシュ未記録メタデータを含む参考比較。厳密比較（`mode: "strict"`）とは明確に区別（`mode: "legacy-reference"`）。
+1. **厳密な最適化比較（`--strict`、デフォルト）**: 同一アルゴリズム内でのソルバー（`gitCommit` / `srcHash`）および `reportingHash` の差のみ許容。メタデータまたは必須ハッシュ（`srcHash`/`measurementHash`/`evaluatorHash`/外部検証利用時の `verifierHash`）の欠落、アルゴリズム不一致、データセット SHA-256、SFEN、問題単位の探索設定、問題単位設定と全体メタデータの不整合、正解データの検証状態（`shortestVerified`・`firstMovesVerified`・`noMateProven` 等）、探索設定、TS/Node/（外部検証利用時）Python バージョン、コンパイラフラグ、並列数、OS/CPU のいずれかが不一致・欠落している場合は比較拒否（非ゼロ終了）。
+2. **アルゴリズム間の厳密比較（`--allow-algorithm-difference`）**: Phase 6-B での複数探索アルゴリズム比較用。**探索アルゴリズム（`config.algorithm`）の差分のみ**を許容し、データセット・ルールモード・`maxDepth`・`maxNodes`・`fillDefenderHand`・`variations`・タイムアウト・繰り返し回数・TS/Node/Python バージョン・コンパイラフラグ・OS/CPU・並列数・必須ハッシュなど、アルゴリズム以外の全条件の不一致は引き続きブロック。
+3. **探索設定の比較（`--allow-config-difference`）**: `maxDepth`/`maxNodes`/`rules`/`fillDefenderHand`/`variations`/`timeoutMs`/`repeats` の差分のみ許容（アルゴリズム・整合性・環境・ハッシュ不一致は依然ブロック）。
+4. **異なる環境での参考比較（`--allow-env-difference`）**: TS/Node/Python バージョン・コンパイラフラグ・OS/CPU・並列数の差分のみ許容（アルゴリズム・整合性・設定・ハッシュ不一致は依然ブロック）。
+5. **旧形式の参考比較（`--allow-legacy-format`）**: v1 / v2.0 等の必須ハッシュ・`algorithm` 未記録メタデータを含む参考比較。厳密比較（`mode: "strict"`）とは明確に区別（`mode: "legacy-reference"`）。
+
+### 5.3 アルゴリズム指定（Phase 6-B-1 以降、`schemaVersion: "2.3.0"`）
+- `npm run bench -- --algorithm <name>` および `npm run verify:solver -- --algorithm <name>` で探索アルゴリズムを指定できます（省略時はデフォルト `iddfs`、未実装アルゴリズム指定時は非ゼロ終了で拒否）。
+- 指定アルゴリズムは性能測定ソース（`perf.ts`）・型抽出ソース（`extract.ts`）・`meta.json`・各問題レコード・CSV・レポート・実行フィンガープリントへ一貫して記録され、異なるアルゴリズムの結果ディレクトリに対する `--resume` は拒否されます。
+- Phase 6-B-1 での `algorithm` 引数・ソース生成追加に伴い `run.ts` および `tsc-runner.ts` が更新されるため、`measurementHash` / `evaluatorHash` は Phase 6-A の `baseline-v2` と異なります（意図的な計測基盤拡張であり、`baseline-v2` の改変やハッシュ書き換えは行いません）。Phase 6-B のアルゴリズム比較には新設した `benchmarks/results/baseline-v3-iddfs/` を基準として使用します。
