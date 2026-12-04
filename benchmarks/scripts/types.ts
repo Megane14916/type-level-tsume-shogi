@@ -4,7 +4,11 @@ export type RulesMode = "tsume" | "all-defenses";
  * 実装済み・ベンチマーク指定可能な探索アルゴリズム一覧。
  * 未実装アルゴリズムの指定は暗黙フォールバックせず CLI で明示拒否する。
  */
-export const SUPPORTED_ALGORITHMS = ["iddfs", "bounded-dfs"] as const;
+export const SUPPORTED_ALGORITHMS = [
+  "iddfs",
+  "bounded-dfs",
+  "memoized-iddfs",
+] as const;
 export type AlgorithmName = (typeof SUPPORTED_ALGORITHMS)[number];
 export const DEFAULT_ALGORITHM: AlgorithmName = "iddfs";
 

@@ -19,7 +19,7 @@ import type {
 // 1. SearchAlgorithm / DefaultSearchAlgorithm の定義確認
 // ===========================================================================
 type _TestSupportedAlgorithms = Expect<
-  Equal<SearchAlgorithm, "iddfs" | "bounded-dfs">
+  Equal<SearchAlgorithm, "iddfs" | "bounded-dfs" | "memoized-iddfs">
 >;
 type _TestDefaultAlgorithm = Expect<Equal<DefaultSearchAlgorithm, "iddfs">>;
 
@@ -107,10 +107,16 @@ type _TestDepthLimitStatus = Expect<
 
 type _TestValidOptsIDDFS = Expect<IsTrue<IsValidSearchOptions<{ algorithm: "iddfs" }>>>;
 type _TestValidOptsBoundedDFS = Expect<IsTrue<IsValidSearchOptions<{ algorithm: "bounded-dfs" }>>>;
+type _TestValidOptsMemoizedIDDFS = Expect<
+  IsTrue<IsValidSearchOptions<{ algorithm: "memoized-iddfs" }>>
+>;
 type _TestValidOptsOmitted = Expect<IsTrue<IsValidSearchOptions<{}>>>;
 type _TestValidOptsUndefined = Expect<IsTrue<IsValidSearchOptions<{ algorithm: undefined }>>>;
 type _TestInvalidOptsUnionAlg = Expect<
   IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "bounded-dfs" }>>
+>;
+type _TestInvalidOptsUnionAlg3 = Expect<
+  IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "memoized-iddfs" }>>
 >;
 type _TestInvalidOptsNeverAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: never }>>>;
 type _TestInvalidOptsAnyAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: any }>>>;
@@ -121,8 +127,8 @@ type _TestInvalidOptsNeverObj = Expect<IsFalse<IsValidSearchOptions<never>>>;
 // @ts-expect-error 未実装の "df-pn" は SearchAlgorithm に含まれないため拒否される
 type _ErrUnimplDfPn = Solve<HeadGoldSFEN, { algorithm: "df-pn" }>;
 
-// @ts-expect-error 未実装の "memoized-iddfs" は SearchAlgorithm に含まれないため拒否される
-type _ErrUnimplMemoizedIddfs = SolvePosition<HeadGoldPos, { algorithm: "memoized-iddfs" }>;
+// @ts-expect-error 未実装の "pn" は SearchAlgorithm に含まれないため拒否される
+type _ErrUnimplPn = SolvePosition<HeadGoldPos, { algorithm: "pn" }>;
 
 // @ts-expect-error 広い string は SearchAlgorithm として拒否される
 type _ErrWideStringAlg = Solve<HeadGoldSFEN, { algorithm: string }>;
