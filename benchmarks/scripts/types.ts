@@ -9,6 +9,7 @@ export const SUPPORTED_ALGORITHMS = [
   "bounded-dfs",
   "memoized-iddfs",
   "pn",
+  "df-pn",
 ] as const;
 export type AlgorithmName = (typeof SUPPORTED_ALGORITHMS)[number];
 export const DEFAULT_ALGORITHM: AlgorithmName = "iddfs";

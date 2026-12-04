@@ -96,7 +96,7 @@ type Problem = "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1";
 type Result = Solve<
   Problem,
   {
-    algorithm: "iddfs"; // "iddfs"（デフォルト）, "bounded-dfs", "memoized-iddfs", "pn" を指定可能
+    algorithm: "iddfs"; // "iddfs"（デフォルト）, "bounded-dfs", "memoized-iddfs", "pn", "df-pn" を指定可能
     maxDepth: 7;
     maxNodes: 500;
     rules: "tsume";
@@ -104,7 +104,7 @@ type Result = Solve<
 >;
 // => { status: "solved"; mateIn: 3; solution: ["S*2d", "1c1d", "2f1e"]; ... }
 
-// Bounded DFS / Memoized IDDFS / PN-search を指定する例
+// Bounded DFS / Memoized IDDFS / PN-search / df-pn を指定する例
 type BoundedResult = Solve<
   Problem,
   {
@@ -132,11 +132,20 @@ type PNResult = Solve<
     rules: "tsume";
   }
 >;
+type DfPnResult = Solve<
+  Problem,
+  {
+    algorithm: "df-pn";
+    maxDepth: 7;
+    maxNodes: 500;
+    rules: "tsume";
+  }
+>;
 
 type FinalBoard = RenderAfterMoves<Problem, Result["solution"]>;
 ```
 
-自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画および評価レポートは [docs/phase6-b-plan.md](docs/phase6-b-plan.md)・[docs/algorithms/bounded-dfs.md](docs/algorithms/bounded-dfs.md)・[docs/algorithms/memoized-iddfs.md](docs/algorithms/memoized-iddfs.md)・[docs/algorithms/pn.md](docs/algorithms/pn.md) を参照してください。
+自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画および評価レポートは [docs/phase6-b-plan.md](docs/phase6-b-plan.md)・[docs/algorithms/bounded-dfs.md](docs/algorithms/bounded-dfs.md)・[docs/algorithms/memoized-iddfs.md](docs/algorithms/memoized-iddfs.md)・[docs/algorithms/pn.md](docs/algorithms/pn.md)・[docs/algorithms/df-pn.md](docs/algorithms/df-pn.md) を参照してください。
 
 ---
 
@@ -148,7 +157,7 @@ src/
   position/    盤面・駒・持ち駒・局面妥当性検証
   rules/       利き・王手判定・合法手生成・指し手適用
   tsume/       詰み判定・無駄合い判定
-  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/{iddfs,bounded-dfs,memoized-iddfs,pn} / Solve API）
+  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/{iddfs,bounded-dfs,memoized-iddfs,pn,df-pn} / Solve API）
   notation/    SFEN・USI・盤面レンダリング・日本語テキスト盤面（diagram.ts）
   puzzle/      対話型詰将棋 API（src/puzzle/index.ts）
   index.ts     自動ソルバー公開 API
