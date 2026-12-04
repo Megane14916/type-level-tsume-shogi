@@ -1729,6 +1729,12 @@ test("Phase 6-B-1: perf/extract source generation embeds algorithm consistently 
   assert.ok(perfSrcMemo.includes('algorithm: "memoized-iddfs";'));
   assert.ok(extSrcMemo.includes('algorithm: "memoized-iddfs";'));
 
+  const cfgPn: SearchConfig = { ...cfg, algorithm: "pn" };
+  const perfSrcPn = generatePerfBenchmarkSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfgPn, "../../src");
+  const extSrcPn = generateExtractWrapperSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfgPn, "../../src");
+  assert.ok(perfSrcPn.includes('algorithm: "pn";'));
+  assert.ok(extSrcPn.includes('algorithm: "pn";'));
+
   // Unsupported algorithm must be rejected (non-zero exit, never silently fallback to iddfs!)
   const runBad = spawnSync(
     process.execPath,
