@@ -96,7 +96,7 @@ type Problem = "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1";
 type Result = Solve<
   Problem,
   {
-    algorithm: "iddfs"; // 省略時のデフォルトは "iddfs"
+    algorithm: "iddfs"; // "iddfs"（デフォルト）または "bounded-dfs" を指定可能
     maxDepth: 7;
     maxNodes: 500;
     rules: "tsume";
@@ -104,10 +104,21 @@ type Result = Solve<
 >;
 // => { status: "solved"; mateIn: 3; solution: ["S*2d", "1c1d", "2f1e"]; ... }
 
+// 深さ制限付き AND/OR 探索（Bounded DFS）を指定する例
+type BoundedResult = Solve<
+  Problem,
+  {
+    algorithm: "bounded-dfs";
+    maxDepth: 7;
+    maxNodes: 500;
+    rules: "tsume";
+  }
+>;
+
 type FinalBoard = RenderAfterMoves<Problem, Result["solution"]>;
 ```
 
-自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画は [docs/phase6-b-plan.md](docs/phase6-b-plan.md) を参照してください。
+自動ソルバーのサンプルは `examples/mate-in-1.ts`、`examples/mate-in-3.ts`、`examples/mate-in-5.ts`、`examples/playground.ts` を、Phase 6-B の複数探索アルゴリズム計画および Bounded DFS 評価レポートは [docs/phase6-b-plan.md](docs/phase6-b-plan.md)・[docs/algorithms/bounded-dfs.md](docs/algorithms/bounded-dfs.md) を参照してください。
 
 ---
 
@@ -119,7 +130,7 @@ src/
   position/    盤面・駒・持ち駒・局面妥当性検証
   rules/       利き・王手判定・合法手生成・指し手適用
   tsume/       詰み判定・無駄合い判定
-  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/iddfs / Solve API）
+  search/      探索アルゴリズム切替基盤（dispatcher.ts / algorithms/{iddfs,bounded-dfs} / Solve API）
   notation/    SFEN・USI・盤面レンダリング・日本語テキスト盤面（diagram.ts）
   puzzle/      対話型詰将棋 API（src/puzzle/index.ts）
   index.ts     自動ソルバー公開 API
@@ -141,6 +152,7 @@ npm run test:diag                                      # 型チェックの統�
 npm run test:bench                                     # ベンチマーク基盤・ハッシュ整合性のテスト
 npm run bench:validate                                 # データセットの整合性検証
 npm run bench:smoke                                    # スモークベンチマーク実行
-npm run bench -- --algorithm iddfs --dataset smoke     # アルゴリズム指定ベンチマーク実行
+npm run bench -- --algorithm iddfs --dataset smoke         # IDDFS ベンチマーク実行
+npm run bench -- --algorithm bounded-dfs --dataset smoke   # Bounded DFS ベンチマーク実行
 npm run bench:compare -- <before> <after> --allow-algorithm-difference  # アルゴリズム間の厳密比較
 ```

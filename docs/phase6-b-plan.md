@@ -20,7 +20,7 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 | アルゴリズム | 識別子（予定） | 概要 | 型レベル TS での着目点 |
 | --- | --- | --- | --- |
 | **IDDFS**（実装済み） | `"iddfs"` | 現在の反復深化 AND/OR 探索（1, 3, 5, ... と奇数深さを段階的に探索） | 浅い詰み発見は速いが、深い手数では前段の探索結果を再計算する |
-| **Bounded DFS** | `"bounded-dfs"` | 反復深化を行わず指定 `maxDepth` まで一括探索し、最短詰みを直接求める方式 | 再探索の重複を削減できる一方、浅い詰みを見つけた後の枝刈り設計が鍵 |
+| **Bounded DFS**（実装済み） | `"bounded-dfs"` | 反復深化を行わず指定 `maxDepth` まで一括探索し、最短詰みを直接求める方式 | 再探索の重複を削減し不詰・深い一部問題で優位だが、誤分岐への潜り込みで 1〜3 手詰の求解率低下と `TS2589` 増（詳細：[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） |
 | **Memoized IDDFS** | `"memoized-iddfs"` | 探索済み局面の評価結果（置換表・キャッシュ）を型マップで再利用する方式 | 合流局面の再計算を削減できるが、型レベルでの巨大なマップ更新・参照コストの検証が必要 |
 | **PN-search** | `"pn"` | 証明数（Proof Number）・反証数（Disproof Number）に基づく最良優先探索 | 探索ノード数は劇的に減る可能性があるが、型レベルでの探索木全体の書き換えコストが課題 |
 | **df-pn** | `"df-pn"` | 証明数・反証数のしきい値を用いる深さ優先探索（置換表併用） | 詰将棋の標準的強手法だが、強制詰みの証明と最短手数・全最短初手の確定を分離する設計が必要 |
@@ -33,8 +33,8 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 
 | フェーズ | 内容 | 状態 |
 | --- | --- | --- |
-| **6-B-1** | 複数探索アルゴリズム対応基盤の整備（`SearchAlgorithm`・ディスパッチャ・既存 IDDFS 独立モジュール化・ベンチマーク基盤拡張・`baseline-v3-iddfs` 作成） | **完了（本フェーズ）** |
-| **6-B-2** | Bounded DFS の実装・`baseline-v3-iddfs` との厳密比較評価 | 未着手 |
+| **6-B-1** | 複数探索アルゴリズム対応基盤の整備（`SearchAlgorithm`・ディスパッチャ・既存 IDDFS 独立モジュール化・ベンチマーク基盤拡張・`baseline-v3-iddfs` 作成） | **完了** |
+| **6-B-2** | Bounded DFS の実装・`baseline-v3-iddfs` との厳密比較評価（[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） | **完了（本フェーズ）** |
 | **6-B-3** | Memoized IDDFS の実装・評価 | 未着手 |
 | **6-B-4** | PN-search の実装・評価（必要に応じて実験用証明 API を分離） | 未着手 |
 | **6-B-5** | df-pn の実装・評価 | 未着手 |
@@ -44,20 +44,23 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 
 ## 4. 共通インターフェースと依存関係
 
-### 4.1 ディレクトリ構成（Phase 6-B-1 時点）
+### 4.1 ディレクトリ構成（Phase 6-B-2 時点）
 
 ```text
 src/search/
 ├── types.ts                # SearchAlgorithm / DefaultSearchAlgorithm / SearchOptions / AlgorithmSearchInput / AlgorithmSearchResult / ForcedMateProofResult
-├── dispatcher.ts           # DispatchSearchAlgorithm（選択アルゴリズムのみを遅延評価・暗黙フォールバック禁止）
+├── dispatcher.ts           # DispatchSearchAlgorithmUnchecked / DispatchSearchAlgorithm（選択アルゴリズムのみを遅延評価・暗黙フォールバック禁止）
 ├── solve.ts                # IsValidSearchOptions / SolvePosition / Solve（局面解決・オプション検証・USI 変換）
 ├── budget.ts               # 共通ノード予算（CreateBudget / ConsumeNode / IsBudgetExhausted）
 ├── ordering.ts             # 共通の指し手順序付けヘルパー
 ├── and-or.ts               # 既存 IDDFS の AND/OR 探索本体
 ├── iterative-deepening.ts  # 既存 IDDFS の反復深化ループ
 └── algorithms/
-    └── iddfs/
-        └── index.ts        # RunIDDFS（独立アルゴリズムエントリポイント）
+    ├── iddfs/
+    │   └── index.ts        # RunIDDFS（独立アルゴリズムエントリポイント）
+    └── bounded-dfs/
+        ├── and-or.ts       # Bounded DFS 専用 AND/OR 探索本体
+        └── index.ts        # RunBoundedDFS（独立アルゴリズムエントリポイント）
 ```
 
 ※ 未実装アルゴリズム用の空ディレクトリやダミー実装は作成していません。各アルゴリズムは担当フェーズで `src/search/algorithms/<name>/` 配下に独立して追加します。
