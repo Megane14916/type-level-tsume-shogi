@@ -1735,10 +1735,16 @@ test("Phase 6-B-1: perf/extract source generation embeds algorithm consistently 
   assert.ok(perfSrcPn.includes('algorithm: "pn";'));
   assert.ok(extSrcPn.includes('algorithm: "pn";'));
 
+  const cfgDfPn: SearchConfig = { ...cfg, algorithm: "df-pn" };
+  const perfSrcDfPn = generatePerfBenchmarkSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfgDfPn, "../../src");
+  const extSrcDfPn = generateExtractWrapperSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfgDfPn, "../../src");
+  assert.ok(perfSrcDfPn.includes('algorithm: "df-pn";'));
+  assert.ok(extSrcDfPn.includes('algorithm: "df-pn";'));
+
   // Unsupported algorithm must be rejected (non-zero exit, never silently fallback to iddfs!)
   const runBad = spawnSync(
     process.execPath,
-    [path.join(REPO_ROOT, "benchmarks", "scripts", "run.ts"), "--algorithm", "df-pn"],
+    [path.join(REPO_ROOT, "benchmarks", "scripts", "run.ts"), "--algorithm", "alpha-beta"],
     { cwd: REPO_ROOT, encoding: "utf8" },
   );
   assert.notEqual(runBad.status, 0);
@@ -1746,7 +1752,7 @@ test("Phase 6-B-1: perf/extract source generation embeds algorithm consistently 
 
   const verifyBad = spawnSync(
     process.execPath,
-    [path.join(REPO_ROOT, "benchmarks", "reference", "verify-solver.ts"), "--algorithm", "df-pn"],
+    [path.join(REPO_ROOT, "benchmarks", "reference", "verify-solver.ts"), "--algorithm", "alpha-beta"],
     { cwd: REPO_ROOT, encoding: "utf8" },
   );
   assert.notEqual(verifyBad.status, 0);

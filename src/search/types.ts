@@ -12,10 +12,15 @@ import type { NodeBudget } from "./budget";
  * - `"bounded-dfs"`: 反復深化を行わず指定 `maxDepth` を上限とする 1 回の深さ制限付き AND/OR 探索
  * - `"memoized-iddfs"`: 型レベル置換表・キャッシュを利用した反復深化 AND/OR 探索
  * - `"pn"`: 証明数・反証数に基づく最良優先探索（PN-search）
- * 未実装アルゴリズム（`"df-pn"` 等）は
- * 実装完了までここへ追加せず、指定された場合は型レベルで明示的に拒否する。
+ * - `"df-pn"`: 閾値付き深さ優先証明数探索（df-pn）
+ * 未実装アルゴリズムは実装完了までここへ追加せず、指定された場合は型レベルで明示的に拒否する。
  */
-export type SearchAlgorithm = "iddfs" | "bounded-dfs" | "memoized-iddfs" | "pn";
+export type SearchAlgorithm =
+  | "iddfs"
+  | "bounded-dfs"
+  | "memoized-iddfs"
+  | "pn"
+  | "df-pn";
 
 /**
  * `SearchOptions.algorithm` 省略時に使用されるデフォルト探索アルゴリズム。
