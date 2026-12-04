@@ -3,6 +3,7 @@ import type { Move } from "../position/position";
 import type { ValidationError } from "../position/validate";
 import type { SFENParseError } from "../notation/sfen";
 import type { USIMove } from "../notation/usi";
+import type { TsumeRulesMode } from "../tsume/mate";
 import type { NodeBudget } from "./budget";
 
 /**
@@ -17,11 +18,11 @@ export type SearchStatus =
   | "internal-error";
 
 /**
- * 詰将棋探索ルールモード。
+ * 詰将棋探索ルールモード（`src/tsume/mate.ts` の共通定義 `TsumeRulesMode` を再利用）。
  * - "tsume": 無駄合を除外した詰将棋標準探索（デフォルト）
  * - "all-defenses": 無駄合を含めすべての合法応手を探索（比較検証用）
  */
-export type SearchRulesMode = "tsume" | "all-defenses";
+export type SearchRulesMode = TsumeRulesMode;
 
 /**
  * 探索オプション。

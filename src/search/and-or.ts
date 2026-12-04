@@ -1,7 +1,7 @@
 import type { Dec, Gt, Inc, IsPositive, Lt, Sub } from "../core/arithmetic";
 import type { Hand, TotalHandCount } from "../position/hand";
 import type { Opponent } from "../position/piece";
-import type { BoardMove, Move, Position } from "../position/position";
+import type { Move, Position } from "../position/position";
 import type { ApplyMoveUnchecked } from "../rules/apply";
 import type { IsInCheckUnchecked } from "../rules/check";
 import type {
@@ -9,8 +9,11 @@ import type {
   PositionHistory,
 } from "../rules/repetition";
 import type { GenerateAttackMovesTupleUnchecked } from "../tsume/attack-moves";
-import type { GenerateDefenseMovesTupleUnchecked } from "../tsume/defense-moves";
-import type { FilterUselessInterpositionsUnchecked } from "../tsume/useless-interposition";
+import type {
+  EffectiveDefenseMovesForRulesUnchecked,
+  EvaluateCheckmateInCheckFromRawUnchecked,
+  EvaluateCheckmateInCheckUnchecked,
+} from "../tsume/mate";
 import type {
   ConsumeNode,
   IsBudgetExhausted,
@@ -75,55 +78,23 @@ type MergeUnknownReason<
     ? "node-limit"
     : Next;
 
-type GenerateDefenseMovesForRules<
-  Pos extends Position,
-  Rules extends SearchRulesMode,
-> = GenerateDefenseMovesTupleUnchecked<Pos> extends infer Raw extends readonly Move[]
-  ? [Raw] extends [never]
-    ? never
-    : [Rules] extends ["tsume"]
-      ? FilterUselessInterpositionsUnchecked<Pos, Raw> extends infer Filtered extends readonly Move[]
-        ? [Filtered] extends [never]
-          ? never
-          : Filtered
-        : never
-      : Raw
-  : never;
-
 /**
  * 深さ 0（葉ノード）での玉方終端判定専用ヘルパー（3 値: `"mate" | "has-defense" | "error"`）。
- * - 合法応手生成または無駄合除外が `never` になった場合は空タプルと区別し `"error"` を返す。
- * - 合法応手が空タプル `[]` なら `"mate"`（詰み）。
- * - 盤上応手（`BoardMove` は先頭に生成され無駄合除外の対象外）が 1 つでも存在すれば、
- *   無駄合判定や応手整列を行わずに即座に `"has-defense"` を返す。
+ * 実際の判定基準（盤上応手の早期終了・無駄合除外・`never` エラー検出）は
+ * `src/tsume/mate.ts` の共通コア `EvaluateCheckmateInCheckFromRawUnchecked` に一本化している。
  */
 export type ClassifyLeafDefenseMoves<
   Pos extends Position,
   Rules extends SearchRulesMode,
   Raw extends readonly Move[],
-> = [Raw] extends [never]
-  ? "error"
-  : [Raw] extends [readonly []]
-    ? "mate"
-    : [Rules] extends ["tsume"]
-      ? Raw extends readonly [infer First extends Move, ...readonly Move[]]
-        ? [First] extends [BoardMove]
-          ? "has-defense"
-          : FilterUselessInterpositionsUnchecked<Pos, Raw> extends infer Filtered extends readonly Move[]
-            ? [Filtered] extends [never]
-              ? "error"
-              : [Filtered] extends [readonly []]
-                ? "mate"
-                : "has-defense"
-            : "error"
+> = EvaluateCheckmateInCheckFromRawUnchecked<Pos, Rules, Raw> extends infer Outcome
+  ? [Outcome] extends [never]
+    ? "error"
+    : Outcome extends { status: "checkmate" }
+      ? "mate"
+      : Outcome extends { status: "not-checkmate" }
+        ? "has-defense"
         : "error"
-      : "has-defense";
-
-type HasNoEffectiveDefenseAtLeaf<
-  Pos extends Position,
-  Rules extends SearchRulesMode,
-> = GenerateDefenseMovesTupleUnchecked<Pos> extends infer Raw extends readonly Move[]
-  ? ClassifyLeafDefenseMoves<Pos, Rules, Raw>
   : "error";
 
 /**
@@ -503,14 +474,14 @@ export type DefendNode<
       }
     : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
       ? [RemainingPly] extends [0]
-        ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends infer LeafState
-          ? [LeafState] extends [never]
+        ? EvaluateCheckmateInCheckUnchecked<Pos, Rules> extends infer LeafOutcome
+          ? [LeafOutcome] extends [never]
             ? {
                 kind: "internal-error";
                 reason: "move-generation-failed";
                 remainingBudget: NextBudget;
               }
-            : [LeafState] extends ["mate"]
+            : LeafOutcome extends { status: "checkmate" }
               ? {
                   kind: "mate";
                   length: 0;
@@ -518,7 +489,7 @@ export type DefendNode<
                   remainingBudget: NextBudget;
                   remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
                 }
-              : [LeafState] extends ["has-defense"]
+              : LeafOutcome extends { status: "not-checkmate" }
                 ? {
                     kind: "unknown";
                     reason: "depth-limit";
@@ -534,7 +505,7 @@ export type DefendNode<
               reason: "move-generation-failed";
               remainingBudget: NextBudget;
             }
-        : GenerateDefenseMovesForRules<Pos, Rules> extends infer RawReplies extends readonly Move[]
+        : EffectiveDefenseMovesForRulesUnchecked<Pos, Rules> extends infer RawReplies extends readonly Move[]
           ? [RawReplies] extends [never]
             ? {
                 kind: "internal-error";
@@ -738,14 +709,14 @@ type RootDefendNode<
         }
       : ConsumeNode<Budget> extends infer NextBudget extends NodeBudget
         ? [RemainingPly] extends [0]
-          ? HasNoEffectiveDefenseAtLeaf<Pos, Rules> extends infer LeafState
-            ? [LeafState] extends [never]
+          ? EvaluateCheckmateInCheckUnchecked<Pos, Rules> extends infer LeafOutcome
+            ? [LeafOutcome] extends [never]
               ? {
                   kind: "internal-error";
                   reason: "move-generation-failed";
                   remainingBudget: NextBudget;
                 }
-              : [LeafState] extends ["mate"]
+              : LeafOutcome extends { status: "checkmate" }
                 ? {
                     kind: "mate";
                     length: 0;
@@ -754,7 +725,7 @@ type RootDefendNode<
                     remainingBudget: NextBudget;
                     remainingAttackerHand: Pos["hands"][Opponent<Pos["turn"]>];
                   }
-                : [LeafState] extends ["has-defense"]
+                : LeafOutcome extends { status: "not-checkmate" }
                   ? {
                       kind: "unknown";
                       reason: "depth-limit";
@@ -770,7 +741,7 @@ type RootDefendNode<
                 reason: "move-generation-failed";
                 remainingBudget: NextBudget;
               }
-          : GenerateDefenseMovesForRules<Pos, Rules> extends infer RawReplies extends readonly Move[]
+          : EffectiveDefenseMovesForRulesUnchecked<Pos, Rules> extends infer RawReplies extends readonly Move[]
             ? [RawReplies] extends [never]
               ? {
                   kind: "internal-error";
