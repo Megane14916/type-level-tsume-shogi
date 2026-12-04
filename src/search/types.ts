@@ -8,11 +8,12 @@ import type { NodeBudget } from "./budget";
 
 /**
  * 選択可能な探索アルゴリズム識別子。
- * Phase 6-B-1 時点で実装・公開されているのは既存の反復深化 AND/OR 探索（`"iddfs"`）のみ。
- * 未実装アルゴリズム（`"bounded-dfs"` / `"memoized-iddfs"` / `"pn"` / `"df-pn"` 等）は
+ * - `"iddfs"`: 既存の反復深化 AND/OR 探索（デフォルト）
+ * - `"bounded-dfs"`: 反復深化を行わず指定 `maxDepth` を上限とする 1 回の深さ制限付き AND/OR 探索
+ * 未実装アルゴリズム（`"memoized-iddfs"` / `"pn"` / `"df-pn"` 等）は
  * 実装完了までここへ追加せず、指定された場合は型レベルで明示的に拒否する。
  */
-export type SearchAlgorithm = "iddfs";
+export type SearchAlgorithm = "iddfs" | "bounded-dfs";
 
 /**
  * `SearchOptions.algorithm` 省略時に使用されるデフォルト探索アルゴリズム。

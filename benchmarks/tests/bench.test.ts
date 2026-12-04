@@ -1717,6 +1717,12 @@ test("Phase 6-B-1: perf/extract source generation embeds algorithm consistently 
   assert.ok(perfSrc.includes('algorithm: "iddfs";'));
   assert.ok(extSrc.includes('algorithm: "iddfs";'));
 
+  const cfgBdfs: SearchConfig = { ...cfg, algorithm: "bounded-dfs" };
+  const perfSrcBdfs = generatePerfBenchmarkSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfgBdfs, "../../src");
+  const extSrcBdfs = generateExtractWrapperSource("4k4/9/4G4/9/9/9/9/9/9 b G 1", cfgBdfs, "../../src");
+  assert.ok(perfSrcBdfs.includes('algorithm: "bounded-dfs";'));
+  assert.ok(extSrcBdfs.includes('algorithm: "bounded-dfs";'));
+
   // Unsupported algorithm must be rejected (non-zero exit, never silently fallback to iddfs!)
   const runBad = spawnSync(
     process.execPath,

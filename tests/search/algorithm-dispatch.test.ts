@@ -18,7 +18,9 @@ import type {
 // ===========================================================================
 // 1. SearchAlgorithm / DefaultSearchAlgorithm の定義確認
 // ===========================================================================
-type _TestSupportedAlgorithms = Expect<Equal<SearchAlgorithm, "iddfs">>;
+type _TestSupportedAlgorithms = Expect<
+  Equal<SearchAlgorithm, "iddfs" | "bounded-dfs">
+>;
 type _TestDefaultAlgorithm = Expect<Equal<DefaultSearchAlgorithm, "iddfs">>;
 
 // ===========================================================================
@@ -104,8 +106,12 @@ type _TestDepthLimitStatus = Expect<
 // ===========================================================================
 
 type _TestValidOptsIDDFS = Expect<IsTrue<IsValidSearchOptions<{ algorithm: "iddfs" }>>>;
+type _TestValidOptsBoundedDFS = Expect<IsTrue<IsValidSearchOptions<{ algorithm: "bounded-dfs" }>>>;
 type _TestValidOptsOmitted = Expect<IsTrue<IsValidSearchOptions<{}>>>;
 type _TestValidOptsUndefined = Expect<IsTrue<IsValidSearchOptions<{ algorithm: undefined }>>>;
+type _TestInvalidOptsUnionAlg = Expect<
+  IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "bounded-dfs" }>>
+>;
 type _TestInvalidOptsNeverAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: never }>>>;
 type _TestInvalidOptsAnyAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: any }>>>;
 type _TestInvalidOptsAnyObj = Expect<IsFalse<IsValidSearchOptions<any>>>;
@@ -115,11 +121,22 @@ type _TestInvalidOptsNeverObj = Expect<IsFalse<IsValidSearchOptions<never>>>;
 // @ts-expect-error 未実装の "df-pn" は SearchAlgorithm に含まれないため拒否される
 type _ErrUnimplDfPn = Solve<HeadGoldSFEN, { algorithm: "df-pn" }>;
 
-// @ts-expect-error 未実装の "bounded-dfs" は SearchAlgorithm に含まれないため拒否される
-type _ErrUnimplBoundedDfs = SolvePosition<HeadGoldPos, { algorithm: "bounded-dfs" }>;
+// @ts-expect-error 未実装の "memoized-iddfs" は SearchAlgorithm に含まれないため拒否される
+type _ErrUnimplMemoizedIddfs = SolvePosition<HeadGoldPos, { algorithm: "memoized-iddfs" }>;
 
 // @ts-expect-error 広い string は SearchAlgorithm として拒否される
 type _ErrWideStringAlg = Solve<HeadGoldSFEN, { algorithm: string }>;
+
+// Union アルゴリズム指定も曖昧なため invalid-position / internal-error として拒否される
+type _TestSolveUnionAlgRejected = Expect<
+  Equal<Solve<HeadGoldSFEN, { algorithm: "iddfs" | "bounded-dfs" }>["status"], "invalid-position">
+>;
+type _TestDispatchUnionAlgRejected = Expect<
+  Equal<
+    DispatchSearchAlgorithm<"iddfs" | "bounded-dfs", HeadGoldPos, 1, CreateBudget<10>, "tsume", false>,
+    { status: "internal-error"; reason: "unexpected-search-state" }
+  >
+>;
 
 // 制約をすり抜ける never / any でも暗黙的に IDDFS へフォールバックせず invalid-position で拒否
 type _TestSolveNeverAlgRejected = Expect<
