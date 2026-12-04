@@ -96,7 +96,7 @@ src/notation/sfen.ts, usi.ts                     src/tsume/ (共通詰将棋ル�
 1. **アルゴリズム実装の追加**: `src/search/algorithms/<name>/index.ts` に独立したエントリ型（例：`RunBoundedDFS<Pos, MaxDepth, Budget, Rules, IncludeVariations>`）を実装する（入力は `ValidPos`・`MaxDepth`・`Budget`・`Rules`・`IncludeVariations`、出力は `AlgorithmSearchResult`）。
 2. **識別子とディスパッチの登録**:
    - `src/search/types.ts` の `SearchAlgorithm` Union に `"<name>"` を追加する。
-   - `src/search/dispatcher.ts` の `DispatchSearchAlgorithm` に `[Algorithm] extends ["<name>"]` 分岐を追加する（選択された分岐のみ評価される遅延評価を維持）。
+   - `src/search/dispatcher.ts` の `DispatchSearchAlgorithmUnchecked`（`DispatchSearchAlgorithm` の内部ディスパッチ先）に `[Algorithm] extends ["<name>"]` 分岐を追加する（選択された分岐のみ評価される遅延評価を維持）。
 3. **ベンチマーク基盤への登録**:
    - `benchmarks/scripts/types.ts` の `SUPPORTED_ALGORITHMS` に `"<name>"` を追加する。
 4. **正確性・回帰テストの追加**:

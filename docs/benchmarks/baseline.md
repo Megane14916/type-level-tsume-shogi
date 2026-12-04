@@ -127,4 +127,80 @@
 
 1. **標準詰将棋（`fillDefenderHand: true`, `rules: "tsume"`）での 3〜5 手詰の突破**: 強制詰み（3 手 94.6%）と標準詰将棋（3 手 36.0%）の大きなギャップを埋めるため、玉方合駒生成・無駄合い判定・飛び駒王手処理のコスト分析を最優先とする。
 2. **`TS2589` および 1 ノードあたりインスタンス化数の詳細プロファイリング**: 現状 `TS2589` が 3 手詰の一部（標準詰将棋では 28%）や 5 手詰で多発しているが、エラーコード単体からは再帰深さ・型展開量・遅延評価構造のいずれが直接要因か断定せず、Phase 6-B でモジュール別に切り分けて計測する。
-3. **厳密比較の運用**: Phase 6-B のすべての最適化評価は、`benchmarks/results/baseline-v2/` を基準として `npm run bench:compare -- baseline-v2/<run> <after> --strict` で同一問題・同一条件・ペアワイズ指標により定量検証する。
+3. **厳密比較の運用**: Phase 6-A 時点の参照基準は `benchmarks/results/baseline-v2/` として保全しつつ、Phase 6-B-1 以降の比較基準は下記 Section 6 の `benchmarks/results/baseline-v3-iddfs/` を使用する。
+
+---
+
+## 6. Phase 6-B-1 正式 IDDFS ベースライン（`baseline-v3-iddfs`）
+
+Phase 6-B-1 で複数探索アルゴリズム切り替え基盤（`SearchAlgorithm = "iddfs"`, `DispatchSearchAlgorithm`, ベンチマーク CLI の `--algorithm` および `compare.ts` の `--allow-algorithm-difference`）を導入したため、以後の Phase 6-B（Bounded DFS / Memoized IDDFS / PN-search / df-pn 等の追加・比較）の正式な基準点として **クリーンなコミット（`c65814e374fc`, `gitSrcDirty: false`）** から `benchmarks/results/baseline-v3-iddfs/` を `--jobs 1` で新規計測・保存しました。
+
+> [!IMPORTANT]
+> **`baseline-v2` の保全と新ベースラインの分離**:
+> `benchmarks/results/baseline-v2/` および `benchmarks/datasets/` は一切変更していません。Phase 6-B-1 では `--algorithm` 対応により `run.ts`・`tsc-runner.ts`・`schemaVersion`（`2.2.0 → 2.3.0`）が更新されたため `measurementHash` と `evaluatorHash` が変化しており、ハッシュ偽装による強制互換は行わず、`baseline-v3-iddfs` を Phase 6-B 以降の新しい正式ベースラインとして運用します。
+
+### 6.1 計測環境と再現条件（`baseline-v3-iddfs`）
+
+| 項目 | 値 |
+|---|---|
+| アルゴリズム / スキーマ | `algorithm: "iddfs"` / `schemaVersion: "2.3.0"` / `hashSchemaVersion: "2.2.0"` |
+| コミット / 責務別ハッシュ | `gitCommit: c65814e374fc`（`gitSrcDirty: false`） / `srcHash: ab39a718ab730f45` / `measurementHash: 7e21b29e6731df38` / `evaluatorHash: 76050e927f8b8bb8` / `verifierHash: 89597f72ed0ddea7` / `reportingHash: df17c6d95a3fda7e` |
+| TypeScript / Node.js | `7.0.2`（`tsgo`） / `v26.13.1` |
+| OS / CPU / RAM | `win32 10.0.26200 (x64)` / `12th Gen Intel(R) Core(TM) i7-1255U` / `15.69 GB` |
+| 外部検証エンジン | `cshogi 1.3.3` / `python-shogi 1.1.1`（Python `3.13.1`） |
+| 並列数 / タイムアウト | `--jobs 1`, `--timeout 20000`, `--extract-timeout 30000` |
+
+### 6.2 オーバーヘッド基準値および `main`（`a9d2052`）との差分切り分け
+
+- **通常ベンチマーク実行（`baseline-v3-iddfs/eval-default/meta.json`）**:
+  - 空ファイル: `processTimeMs: 100.47 ms`, `totalTimeSec: 0.043 s`, `Types: 340`, `Instantiations: 0`, `TS Memory used: 24,614 KB`
+  - `src/` を `import type` のみ: `processTimeMs: 1,578.37 ms`, `totalTimeSec: 1.439 s`, `checkTimeSec: 1.383 s`, `Types: 116,300`, `Instantiations: 424,716`, `TS Memory used: 190,063 KB`
+- **`--singleThreaded` による `main`（`a9d2052`）対 Phase 6-B-1（`c65814e`）の純粋オーバーヘッド計測**:
+  - `import-only`: `Files: 97 → 99`（+2 ファイル）、`Types: 80,123 → 80,293`（**+170 / +0.21%**）、`Instantiations: 389,081 → 389,594`（**+513 / +0.13%**）
+  - 境界問題（`eval-m5-014`, `eval-m5-029`）の `--singleThreaded` 比較: いずれも `main`（`a9d2052`）時点で既に `TS2589` に到達しており、Phase 6-B-1 によるインスタンス化数増加は `+908 (+0.009%)`・`+797 (+0.012%)` に留まります。
+  - なお通常マルチスレッド実行で `baseline-v2`（`6c89841`・97 ファイル）と `baseline-v3-iddfs`（`c65814e`・99 ファイル）を比較すると、`eval-default` で 3 問（`eval-m3-005`, `eval-m5-014`, `eval-m5-029`）が `correct → compiler-limit (TS2589)` へ移動した一方、PR #12 の `src/tsume/mate.ts` 共通化および `tsgo 7.0.2` のマルチチェッカー分割変化に伴い、`eval-default` で 1 問および `standard-eval-tsume` で 5 問が `compiler-limit → node-limit` へ改善しています。
+
+### 6.3 各スイート実測サマリー（`baseline-v3-iddfs`）
+
+| スイート | 保存先 | 正解 (`correct`) | 誤答 (`incorrect`) | Depth制限 | Node制限 | Comp制限 (`TS2589`) | PerfTO | ExtTO | 正解Check中央値 | 正解Inst中央値 | 備考 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `smoke-default` (`all-defenses`) | `benchmarks/results/baseline-v3-iddfs/smoke-default/` | **15/16 (93.8%)** | 0 | 0 | 1 | 0 | 0 | 0 | `1.50 s` | `700,981` | **STRICT PASS** |
+| `smoke-tsume` (`tsume`) | `benchmarks/results/baseline-v3-iddfs/smoke-tsume/` | **15/16 (93.8%)** | 0 | 0 | 1 | 0 | 0 | 0 | `1.56 s` | `690,968` | **STRICT PASS** |
+| `standard-eval-tsume` (`tsume`, `fill=true`) | `benchmarks/results/baseline-v3-iddfs/standard-eval-tsume/` | **25/93 (26.9%)**（検証済 25/51 = 49.0%） | 0 | 1 | 41 | 25 | 1 | 0 | `1.71 s` | `809,614` | `baseline-v2` と同一 25 問正解 |
+| `eval-default` (`all-defenses`, `fill=auto`) | `benchmarks/results/baseline-v3-iddfs/eval-default/` | **79/182 (43.4%)**（到達可能 79/145 = 54.5%） | 0 | 0 | 57 | 45 | 1 | 0 | `2.13 s` | `1,891,992` | `internal-error: 0`, `unverified: 0` |
+
+- **外部エンジン直接照合（`npm run verify:solver -- --algorithm iddfs --dataset benchmarks/datasets/smoke.json`）**: `matched=30, mismatched=0, limited/unverified=2 (error/uncomparable=0, total=32)`。
+
+### 6.4 手数別ブレークダウン（`baseline-v3-iddfs`）
+
+#### `eval-default`（全 182 問・`algorithm: "iddfs"`, `rules: "all-defenses"`, `maxDepth: 7, maxNodes: 500`）
+
+| 手数 | 問題数 | 正解 | 正解率 | 不正解 | Node制限 | Comp制限 (`TS2589`) | PerfTO | 正解Check中央値(s) | 正解Inst中央値 | 正解TSMem中央値(KB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1 手詰** | 28 | 28 | **100.0%** | 0 | 0 | 0 | 0 | 1.62 | 634,794 | 205,270 |
+| **3 手詰** | 37 | 34 | **91.9%** | 0 | 1 | 2 | 0 | 2.16 | 2,462,566 | 239,683 |
+| **5 手詰** | 36 | 11 | **30.6%** | 0 | 11 | 14 | 0 | 6.86 | 9,508,446 | 334,836 |
+| **7 手詰** | 28 | 0 | **0.0%** | 0 | 19 | 8 | 1 | - | - | - |
+| **9〜19 手詰**（`> maxDepth`） | 37 | 0 | **0.0%** | 0 | 20 | 17 | 0 | - | - | - |
+| **不詰 (`no-mate`)** | 16 | 6 | **37.5%** | 0 | 6 | 4 | 0 | 3.20 | 5,259,023 | 280,256 |
+
+#### `standard-eval-tsume`（全 93 問・`algorithm: "iddfs"`, `rules: "tsume"`, `fillDefenderHand: true`, `maxDepth: 7, maxNodes: 500`）
+
+| 手数（`tsume` 期待値） | 問題数 | 正解 | 正解率 | 不正解 | Depth制限 | Node制限 | Comp制限 (`TS2589`) | PerfTO | 正解Check中央値(s) | 正解Inst中央値 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1 手詰** | 15 | 15 | **100.0%** | 0 | 0 | 0 | 0 | 0 | 1.54 | 734,652 |
+| **3 手詰** | 25 | 9 | **36.0%** | 0 | 0 | 9 | 6 | 1 | 2.73 | 4,084,305 |
+| **5 手詰（`tsume` 検証済）** | 11 | 1 | **9.1%** | 0 | 0 | 7 | 3 | 0 | 3.74 | 4,659,304 |
+| **`tsume` 未検証（5〜13 手詰）** | 42 | 0 | **0.0%** | 0 | 1 | 25 | 16 | 0 | - | - |
+
+### 6.5 Phase 6-B-2 以降の比較コマンド運用
+
+- **同一アルゴリズム（`iddfs`）の最適化比較**:
+  ```bash
+  npm run bench:compare -- benchmarks/results/baseline-v3-iddfs/eval-default <after-dir> --strict
+  ```
+- **異なるアルゴリズム間の比較（例: `iddfs` vs `bounded-dfs`）**:
+  ```bash
+  npm run bench:compare -- benchmarks/results/baseline-v3-iddfs/eval-default <other-alg-dir> --allow-algorithm-difference
+  ```
+  `--allow-algorithm-difference` はアルゴリズム識別子（`config.algorithm`）の差分のみを許可し、データセット・ルール・深さ/ノード上限・持ち駒補完・計測/評価/検証ハッシュ・環境・`gitSrcDirty` の不一致は引き続き厳格に拒否します。
