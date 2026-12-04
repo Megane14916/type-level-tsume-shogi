@@ -23,7 +23,7 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 | **Bounded DFS**（実装済み） | `"bounded-dfs"` | 反復深化を行わず指定 `maxDepth` まで一括探索し、最短詰みを直接求める方式 | 再探索の重複を削減し不詰・深い一部問題で優位だが、誤分岐への潜り込みで 1〜3 手詰の求解率低下と `TS2589` 増（詳細：[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） |
 | **Memoized IDDFS**（実装済み） | `"memoized-iddfs"` | 探索済み局面の確定評価結果（置換表・キャッシュ）を型マップで再利用する反復深化 AND/OR 探索 | `node-limit` を半減させ 7 手詰解決や IDDFS/Bounded DFS 単独未解決の 5 手詰突破を実現する一方、型レベル置換表の交差型・キー計算コストにより `TS2589` と `checkTime` が増加（詳細：[docs/algorithms/memoized-iddfs.md](algorithms/memoized-iddfs.md)） |
 | **PN-search**（実装済み） | `"pn"` | 証明数（Proof Number）・反証数（Disproof Number）に基づく最良優先探索（深さ制限付き反復深化＋Zipper 探索木管理） | `standard-eval-tsume` で **28/93**（標準 5 手詰 1/11 → 4/11、既存 3 方式未解決 3 問突破）、`eval-default` 5 手詰 12/36・7 手詰 `eval-m7-025`（最小 Inst）・`TS2589` 大幅減を実現する一方、明示的探索木管理コストによりタイムアウト増・不詰証明はやや不利（詳細：[docs/algorithms/pn.md](algorithms/pn.md)） |
-| **df-pn** | `"df-pn"` | 証明数・反証数のしきい値を用いる深さ優先探索（置換表併用） | 詰将棋の標準的強手法だが、強制詰みの証明と最短手数・全最短初手の確定を分離する設計が必要 |
+| **df-pn**（実装済み） | `"df-pn"` | 証明数・反証数の閾値（`thPN`, `thDN`）を用いる深さ優先証明数探索（深さ制限付き反復深化＋経路限定ローカル要約） | `eval-default` **88/182**（既存 4 方式すべてを +9 問上回り、`TS2589` 5 件・`timeout` 0 件）、`standard-eval-tsume` **32/93**（+7 対 IDDFS / +4 対 PN）、`dev-default` **91/180**、`standard-dev-tsume` **35/100** を誤答 0・IDDFS/Memoized/PN への退行 0 件で達成（詳細：[docs/algorithms/df-pn.md](algorithms/df-pn.md)） |
 
 ※ 上記の選定および実装順序は暫定であり、各フェーズの実測結果（求解率・`Instantiations`・`TS2589` 発生数・コンパイル時間）に応じて柔軟に見直します。
 
@@ -36,15 +36,15 @@ Phase 6-B では、既存実装をいきなり破壊的に置き換えるので�
 | **6-B-1** | 複数探索アルゴリズム対応基盤の整備（`SearchAlgorithm`・ディスパッチャ・既存 IDDFS 独立モジュール化・ベンチマーク基盤拡張・`baseline-v3-iddfs` 作成） | **完了** |
 | **6-B-2** | Bounded DFS の実装・`baseline-v3-iddfs` との厳密比較評価（[docs/algorithms/bounded-dfs.md](algorithms/bounded-dfs.md)） | **完了** |
 | **6-B-3** | Memoized IDDFS の実装・IDDFS および Bounded DFS との厳密比較評価（[docs/algorithms/memoized-iddfs.md](algorithms/memoized-iddfs.md)） | **完了** |
-| **6-B-4** | PN-search の実装・既存 3 アルゴリズムとの厳密比較評価（[docs/algorithms/pn.md](algorithms/pn.md)） | **完了（本フェーズ）** |
-| **6-B-5** | df-pn の実装・評価 | 未着手 |
+| **6-B-4** | PN-search の実装・既存 3 アルゴリズムとの厳密比較評価（[docs/algorithms/pn.md](algorithms/pn.md)） | **完了** |
+| **6-B-5** | df-pn の実装・キャッシュ戦略比較・既存 4 アルゴリズムとの厳密比較評価（[docs/algorithms/df-pn.md](algorithms/df-pn.md)） | **完了（本フェーズ）** |
 | **6-B-6** | 全アルゴリズム総合比較・ボトルネック分析・型レベル処理および探索最適化 | 未着手 |
 
 ---
 
 ## 4. 共通インターフェースと依存関係
 
-### 4.1 ディレクトリ構成（Phase 6-B-4 時点）
+### 4.1 ディレクトリ構成（Phase 6-B-5 時点）
 
 ```text
 src/search/
@@ -69,16 +69,27 @@ src/search/
     │   ├── iterative-deepening.ts  # 反復深化ループ（深さ横断キャッシュ引き継ぎ）
     │   ├── stats.ts                # 分離計測モード（RunMemoizedIDDFSWithStats）
     │   └── index.ts                # RunMemoizedIDDFS（独立アルゴリズムエントリポイント）
-    └── pn/
-        ├── types.ts          # ProofNumber / PNNode / PNNodeHeader / PNZipperFrame / PNStats / 人工木仕様型
-        ├── proof-number.ts   # 有限値・無限大対応の証明数演算（0〜20 O(1) テーブル＋10進桁演算フォールバック）
-        ├── tree.ts           # 子ノード生成・OR/AND 集約・Zipper 祖先更新（AscendZipper）
-        ├── selection.ts      # Most Proving Node の決定的選択（DescendToMPN / SplitBestORChildByPN / SplitBestChildByDN）
-        ├── expansion.ts      # 遅延指し手適用による葉ノード展開（千日手・詰み・有効応手は共通ルールを利用）
-        ├── search.ts         # 末尾再帰探索ループ・全最短初手検証・内側最短性検証・人工 AND/OR 木検証器
-        ├── extract-result.ts # 証明木からの攻め方最短・玉方最長手順／変化手順復元・公開結果整形
-        ├── stats.ts          # 分離計測モード（RunPNWithStats、PN 固有 9 指標）
-        └── index.ts          # RunPN（深さ制限付き反復深化 PN-search エントリポイント）
+    ├── pn/
+    │   ├── types.ts          # ProofNumber / PNNode / PNNodeHeader / PNZipperFrame / PNStats / 人工木仕様型
+    │   ├── proof-number.ts   # 有限値・無限大対応の証明数演算（0〜20 O(1) テーブル＋10進桁演算フォールバック）
+    │   ├── tree.ts           # 子ノード生成・OR/AND 集約・Zipper 祖先更新（AscendZipper）
+    │   ├── selection.ts      # Most Proving Node の決定的選択（DescendToMPN / SplitBestORChildByPN / SplitBestChildByDN）
+    │   ├── expansion.ts      # 遅延指し手適用による葉ノード展開（千日手・詰み・有効応手は共通ルールを利用）
+    │   ├── search.ts         # 末尾再帰探索ループ・全最短初手検証・内側最短性検証・人工 AND/OR 木検証器
+    │   ├── extract-result.ts # 証明木からの攻め方最短・玉方最長手順／変化手順復元・公開結果整形
+    │   ├── stats.ts          # 分離計測モード（RunPNWithStats、PN 固有 9 指標）
+    │   └── index.ts          # RunPN（深さ制限付き反復深化 PN-search エントリポイント）
+    └── df-pn/
+        ├── types.ts                # ProofNumber / DfPnStatus / 証明証 / 子要約 / 置換表 / DfPnStats / 人工木仕様型
+        ├── proof-number.ts         # 証明数演算・厳格閾値減算（PNThresholdSub）
+        ├── thresholds.ts           # 閾値超過判定（IsThresholdExceeded）・OR/AND 子ノード閾値計算
+        ├── selection.ts            # 1 パス末尾再帰・正格評価による子一覧走査（InspectORChildren / InspectANDChildren）
+        ├── cache.ts                # O(1) 単射経路キー（ExtendPathKey）・置換表参照／更新・戦略 A/B/C 制御
+        ├── search.ts               # df-pn OR/AND 探索ループ・全最短初手検証・内側最短性検証・人工木検証器（RunArtificialDfPn）
+        ├── extract-result.ts       # 証明証からの攻め方最短・玉方最長手順／変化手順復元・公開結果整形
+        ├── iterative-deepening.ts  # 奇数深さ反復深化ループ（反復ごとのキャッシュ分離）
+        ├── stats.ts                # 分離計測モード（RunDfPnWithStats、df-pn 固有 13 指標）
+        └── index.ts                # RunDfPn / RunDfPnWithStrategy（DefaultDfPnCacheStrategy = "none"）
 ```
 
 ※ 未実装アルゴリズム用の空ディレクトリやダミー実装は作成していません。各アルゴリズムは担当フェーズで `src/search/algorithms/<name>/` 配下に独立して追加します。
