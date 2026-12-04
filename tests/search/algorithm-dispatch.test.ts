@@ -19,7 +19,7 @@ import type {
 // 1. SearchAlgorithm / DefaultSearchAlgorithm の定義確認
 // ===========================================================================
 type _TestSupportedAlgorithms = Expect<
-  Equal<SearchAlgorithm, "iddfs" | "bounded-dfs" | "memoized-iddfs">
+  Equal<SearchAlgorithm, "iddfs" | "bounded-dfs" | "memoized-iddfs" | "pn">
 >;
 type _TestDefaultAlgorithm = Expect<Equal<DefaultSearchAlgorithm, "iddfs">>;
 
@@ -110,6 +110,7 @@ type _TestValidOptsBoundedDFS = Expect<IsTrue<IsValidSearchOptions<{ algorithm: 
 type _TestValidOptsMemoizedIDDFS = Expect<
   IsTrue<IsValidSearchOptions<{ algorithm: "memoized-iddfs" }>>
 >;
+type _TestValidOptsPN = Expect<IsTrue<IsValidSearchOptions<{ algorithm: "pn" }>>>;
 type _TestValidOptsOmitted = Expect<IsTrue<IsValidSearchOptions<{}>>>;
 type _TestValidOptsUndefined = Expect<IsTrue<IsValidSearchOptions<{ algorithm: undefined }>>>;
 type _TestInvalidOptsUnionAlg = Expect<
@@ -117,6 +118,9 @@ type _TestInvalidOptsUnionAlg = Expect<
 >;
 type _TestInvalidOptsUnionAlg3 = Expect<
   IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "memoized-iddfs" }>>
+>;
+type _TestInvalidOptsUnionAlg4 = Expect<
+  IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "pn" }>>
 >;
 type _TestInvalidOptsNeverAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: never }>>>;
 type _TestInvalidOptsAnyAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: any }>>>;
@@ -127,8 +131,8 @@ type _TestInvalidOptsNeverObj = Expect<IsFalse<IsValidSearchOptions<never>>>;
 // @ts-expect-error 未実装の "df-pn" は SearchAlgorithm に含まれないため拒否される
 type _ErrUnimplDfPn = Solve<HeadGoldSFEN, { algorithm: "df-pn" }>;
 
-// @ts-expect-error 未実装の "pn" は SearchAlgorithm に含まれないため拒否される
-type _ErrUnimplPn = SolvePosition<HeadGoldPos, { algorithm: "pn" }>;
+// @ts-expect-error 未知の "unknown-algo" は SearchAlgorithm に含まれないため拒否される
+type _ErrUnknownAlgo = SolvePosition<HeadGoldPos, { algorithm: "unknown-algo" }>;
 
 // @ts-expect-error 広い string は SearchAlgorithm として拒否される
 type _ErrWideStringAlg = Solve<HeadGoldSFEN, { algorithm: string }>;
