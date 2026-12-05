@@ -24,7 +24,7 @@
    - オプションで `Solve` と連携した強制詰み・最短手数・最短初手・途中最適性の検証にも対応しています。
 
 3. **単一テキスト盤面による対話型詰将棋（`src/puzzle-live`）**
-   - 1 枚の日本語テキスト盤面（`Board`）だけを書き換えることで、編集履歴や指し手を入力せずに「初期局面からの正しい詰み筋（攻め方最短・玉方全有効応手）上に存在するか」を型レベルで判定します（`CheckBoard` / `AssertBoard`）。
+   - 1 枚の日本語テキスト盤面（`Board`）だけを書き換えることで、編集履歴や指し手を入力せずに「初期局面からの正しい詰み筋（攻め方最短・玉方全有効応手）上に存在するか」を型レベルで判定します（`CheckBoard` / `ExpectBoard<BoardAssertionOf<Result>>`）。
    - 途中の盤面を飛ばして直接詰み盤面に編集したり、別の変化手順へ切り替えたり、持ち駒・手番の記述を省略して編集できます。
    - 詳しくは [docs/puzzle-live.md](docs/puzzle-live.md) を参照してください。
 
@@ -39,11 +39,6 @@
 npm install
 npm test
 ```
-
-3. **単一テキスト盤面による対話型詰将棋（`src/puzzle-live`）**
-   - 1 枚の日本語テキスト盤面（`Board`）だけを書き換えることで、編集履歴や指し手を入力せずに「初期局面からの正しい詰み筋（攻め方最短・玉方全有効応手）上に存在するか」を型レベルで判定します（`CheckBoard` / `AssertBoard`）。
-   - 途中の盤面を飛ばして直接詰み盤面に編集したり、別の変化手順へ切り替えたり、持ち駒・手番の記述を省略して編集できます。
-   - 詳しくは [docs/puzzle-live.md](docs/puzzle-live.md) を参照してください。
 
 ---
 
@@ -106,7 +101,11 @@ type Check = AssertPuzzle<AssertionOf<Result>>; // 誤答なら日本語の型�
 1 枚の `Board` だけを編集する方式です。詳しくは [docs/puzzle-live.md](docs/puzzle-live.md) を参照してください。
 
 ```ts
-import type { AssertBoard, CheckBoard } from "./src/puzzle-live";
+import type {
+  BoardAssertionOf,
+  CheckBoard,
+  ExpectBoard,
+} from "./src/puzzle-live";
 
 type Problem = "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1";
 
@@ -125,7 +124,7 @@ type Board = `
 `;
 
 type Result = CheckBoard<Problem, Board, { maxDepth: 5; maxNodes: 500; rules: "tsume" }>;
-type Check = AssertBoard<Result>; // 詰み筋から外れると型エラーを表示
+type Check = ExpectBoard<BoardAssertionOf<Result>>; // 詰み筋から外れると日本語エラーメッセージを表示
 ```
 
 すぐ試せるファイル：

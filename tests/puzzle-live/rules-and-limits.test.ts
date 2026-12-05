@@ -460,10 +460,64 @@ type _TestMatchNever = Expect<Equal<MatchNever["status"], "internal-error">>;
 // @ts-expect-error internal-error でも AssertBoard はエラーになる
 type _AssertInternalErr = AssertBoard<MatchNever>;
 
-// BoardAssertionOf の never / any / Union ガード
+// BoardAssertionOf の never / any / Union / 広すぎる boolean ガード
 // @ts-expect-error never はエラーになる
 type _AssertNeverAssertion = ExpectBoard<BoardAssertionOf<never>>;
 // @ts-expect-error any はエラーになる
 type _AssertAnyAssertion = ExpectBoard<BoardAssertionOf<any>>;
 // @ts-expect-error Union はエラーになる
 type _AssertUnionAssertion = ExpectBoard<BoardAssertionOf<{ valid: true } | { valid: false; message: "x" }>>;
+// @ts-expect-error 広い boolean はエラーになる
+type _AssertWideBoolAssertion = ExpectBoard<BoardAssertionOf<{ valid: boolean; status: "valid" }>>;
+
+// ===========================================================================
+// 7. P2-3: 厳密検証 ExpectBoard<BoardAssertionOf<Result>> の全ステータス回帰テスト
+// ===========================================================================
+type _ExpectStrictValidInProgress = ExpectBoard<BoardAssertionOf<ResUselessAllDef>>;
+type _ExpectStrictCheckmate = ExpectBoard<BoardAssertionOf<ResDualKing>>;
+
+// @ts-expect-error invalid (not-on-solution-path) はエラーになる
+type _ExpectStrictInvalid = ExpectBoard<BoardAssertionOf<ResInterposeTsume>>;
+// @ts-expect-error invalid (hand-mismatch) はエラーになる
+type _ExpectStrictHandMismatch = ExpectBoard<BoardAssertionOf<ResHandMismatch>>;
+// @ts-expect-error invalid (turn-mismatch) はエラーになる
+type _ExpectStrictTurnMismatch = ExpectBoard<BoardAssertionOf<ResTurnMismatch>>;
+// @ts-expect-error invalid-position はエラーになる
+type _ExpectStrictInvalidPos = ExpectBoard<BoardAssertionOf<ResNifuBoard>>;
+// @ts-expect-error invalid-options はエラーになる
+type _ExpectStrictBadOpt = ExpectBoard<BoardAssertionOf<ResBadOptions>>;
+// @ts-expect-error no-mate はエラーになる
+type _ExpectStrictNoMate = ExpectBoard<BoardAssertionOf<ResUchifuzumeNoMate>>;
+// @ts-expect-error depth-limit はエラーになる
+type _ExpectStrictDepthLimit = ExpectBoard<BoardAssertionOf<ResDepthLimit>>;
+// @ts-expect-error node-limit はエラーになる
+type _ExpectStrictNodeLimit = ExpectBoard<BoardAssertionOf<ResNodeLimit>>;
+// @ts-expect-error internal-error はエラーになる
+type _ExpectStrictInternalErr = ExpectBoard<BoardAssertionOf<MatchNever>>;
+
+// ===========================================================================
+// 8. P2-2: GetField 補助型による不正解時・探索上限時の安全なプロパティ参照
+// ===========================================================================
+type GetField<R, K extends PropertyKey> = [R] extends [never]
+  ? "未確定"
+  : K extends keyof R
+    ? R[K]
+    : "未確定";
+
+type _TestGetFieldValidPly = Expect<Equal<GetField<ResDualKing, "ply">, 1>>;
+type _TestGetFieldValidRem = Expect<Equal<GetField<ResDualKing, "remainingMateIn">, 0>>;
+type _TestGetFieldValidTurn = Expect<Equal<GetField<ResDualKing, "turn">, "w">>;
+type _TestGetFieldValidLine = Expect<Equal<GetField<ResDualKing, "line">, ["G*5b"]>>;
+
+type _TestGetFieldInvalidPly = Expect<Equal<GetField<ResHandMismatch, "ply">, "未確定">>;
+type _TestGetFieldInvalidRem = Expect<Equal<GetField<ResHandMismatch, "remainingMateIn">, "未確定">>;
+type _TestGetFieldInvalidTurn = Expect<Equal<GetField<ResHandMismatch, "turn">, "未確定">>;
+type _TestGetFieldInvalidLine = Expect<Equal<GetField<ResHandMismatch, "line">, "未確定">>;
+type _TestGetFieldInvalidStatus = Expect<Equal<GetField<ResHandMismatch, "status">, "invalid">>;
+
+type _TestGetFieldDepthLimitPly = Expect<Equal<GetField<ResDepthLimit, "ply">, "未確定">>;
+type _TestGetFieldNodeLimitPly = Expect<Equal<GetField<ResNodeLimit, "ply">, "未確定">>;
+type _TestGetFieldNoMatePly = Expect<Equal<GetField<ResUchifuzumeNoMate, "ply">, "未確定">>;
+type _TestGetFieldInvalidPosPly = Expect<Equal<GetField<ResNifuBoard, "ply">, "未確定">>;
+type _TestGetFieldInternalErrPly = Expect<Equal<GetField<MatchNever, "ply">, "未確定">>;
+type _TestGetFieldNeverPly = Expect<Equal<GetField<never, "ply">, "未確定">>;

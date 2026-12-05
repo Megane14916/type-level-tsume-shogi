@@ -1,4 +1,14 @@
-import type { AssertBoard, CheckBoard } from "../../src/puzzle-live";
+import type {
+  BoardAssertionOf,
+  CheckBoard,
+  ExpectBoard,
+} from "../../src/puzzle-live";
+
+type GetField<R, K extends PropertyKey> = [R] extends [never]
+  ? "未確定"
+  : K extends keyof R
+    ? R[K]
+    : "未確定";
 
 /**
  * 単一テキスト盤面 5手詰（解答済みサンプル）
@@ -32,8 +42,8 @@ export type Result = CheckBoard<
   }
 >;
 
-export type Check = AssertBoard<Result>;
-export type Status = Result["status"];
-export type Ply = Result["ply"];
-export type RemainingMateIn = Result["remainingMateIn"];
-export type Line = Result["line"];
+export type Check = ExpectBoard<BoardAssertionOf<Result>>;
+export type Status = GetField<Result, "status">;
+export type Ply = GetField<Result, "ply">;
+export type RemainingMateIn = GetField<Result, "remainingMateIn">;
+export type Line = GetField<Result, "line">;

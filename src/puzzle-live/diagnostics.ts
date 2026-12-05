@@ -26,12 +26,16 @@ export type BoardAssertionOf<R> = [R] extends [never]
 
 /**
  * `CheckBoard` の判定結果が正解盤面（`valid: true` かつ `status: "valid" | "checkmate"`）
- * でない場合に、エディタ上で TypeScript コンパイルエラー（TS2344）を発生させる検証型。
+ * でない場合に、エディタ上で TypeScript コンパイルエラー（TS2344）を発生させる簡易検証型（互換用）。
+ *
+ * 注意: TypeScript の型制約 `R extends { valid: true; ... }` 単体では `never` や `any` が
+ * 制約を通過するため、厳密な検証には `ExpectBoard<BoardAssertionOf<Result>>` の使用を推奨します。
  *
  * 例:
  * ```ts
  * type Result = CheckBoard<Problem, Board>;
- * type Check = AssertBoard<Result>;
+ * type Check = ExpectBoard<BoardAssertionOf<Result>>; // 推奨
+ * type CheckCompat = AssertBoard<Result>; // 互換用
  * ```
  */
 export type AssertBoard<

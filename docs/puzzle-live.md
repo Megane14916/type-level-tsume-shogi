@@ -27,7 +27,7 @@
 | 検証対象 | 直前盤面との 1 手差分の合法性・連続王手 | 初期局面から導かれる**最適解答木上**に存在するか |
 | 途中の飛越し | 不可（1 手ずつ追記が必要） | **可能**（いきなり詰み盤面や別変化へ編集可） |
 | 強制詰み・最短性 | オプション（`verifyOptimality`） | **標準で常に保証**（攻め方最短・玉方全有効応手） |
-| エラー検証 | `AssertPuzzle<AssertionOf<Result>>` | `AssertBoard<Result>`（`BoardAssertionOf` も併用可） |
+| エラー検証 | `AssertPuzzle<AssertionOf<Result>>` | `ExpectBoard<BoardAssertionOf<Result>>`（推奨・`AssertBoard<Result>` も互換維持） |
 | 依存関係 | `src/puzzle/` 内で完結 | `src/puzzle-live/` 内で完結（既存機能へ逆依存なし） |
 
 既存の `src/puzzle/` および自動ソルバー（`src/index.ts`・`src/search/` の 5 アルゴリズム）には一切変更を加えていません。
@@ -58,7 +58,11 @@
 `Problem`（SFEN 文字列・日本語テキスト盤面・`Position` 型）を固定し、ユーザーは `Board` のみを編集します。
 
 ```ts
-import type { AssertBoard, CheckBoard } from "./src/puzzle-live";
+import type {
+  BoardAssertionOf,
+  CheckBoard,
+  ExpectBoard,
+} from "./src/puzzle-live";
 
 type Problem = "9/7pp/6p1k/6l2/7P1/7GP/9/9/9 b S 1";
 
@@ -66,15 +70,13 @@ type Board = `
      ９  ８  ７  ６  ５  ４  ３  ２  １
  一   ・  ・  ・  ・  ・  ・  ・  ・  ・
  二   ・  ・  ・  ・  ・  ・  ・ v歩 v歩
- 三   ・  ・  ・  ・  ・  ・ v歩  ・ v玉
- 四   ・  ・  ・  ・  ・  ・ v香  ・  ・
- 五   ・  ・  ・  ・  ・  ・  ・  歩  ・
- 六   ・  ・  ・  ・  ・  ・  ・  金  歩
+ 三   ・  ・  ・  ・  ・  ・ v歩  ・  ・
+ 四   ・  ・  ・  ・  ・  ・ v香  銀 v玉
+ 五   ・  ・  ・  ・  ・  ・  ・  歩  金
+ 六   ・  ・  ・  ・  ・  ・  ・  ・  歩
  七   ・  ・  ・  ・  ・  ・  ・  ・  ・
  八   ・  ・  ・  ・  ・  ・  ・  ・  ・
  九   ・  ・  ・  ・  ・  ・  ・  ・  ・
-
- 持駒：銀
 `;
 
 type Result = CheckBoard<
@@ -87,11 +89,22 @@ type Result = CheckBoard<
   }
 >;
 
-type Check = AssertBoard<Result>;
+type Check = ExpectBoard<BoardAssertionOf<Result>>;
+
+// 不正解時に余計な TS2339 エラーが出ない安全な補助情報参照例
+type GetField<R, K extends PropertyKey> = [R] extends [never]
+  ? "未確定"
+  : K extends keyof R
+    ? R[K]
+    : "未確定";
+type Status = GetField<Result, "status">;
+type Ply = GetField<Result, "ply">;
+type RemainingMateIn = GetField<Result, "remainingMateIn">;
 ```
 
 - 正解の詰み筋上の盤面なら `Check` はエラーになりません。
-- 不正解や探索上限・不正局面の場合は `Check` に `TS2344` の型エラーが表示され、診断メッセージや `Result` へのホバーで詳細理由を確認できます。
+- 不正解や探索上限・不正局面・`never`・`any` の場合は `Check` に `TS2344` の型エラーが表示され、エラーメッセージ文字列や `Result` へのホバーで詳細理由を確認できます。
+- 補助情報（`ply`・`remainingMateIn`・`turn`・`line` 等）をファイル内で参照する場合は、上記のように `GetField` を用いることで、不正解時や探索上限時にも余計なプロパティ参照エラー（`TS2339`）を発生させずに `"未確定"` として扱えます。
 
 すぐ試せるサンプル・練習用ファイル：
 
@@ -141,8 +154,8 @@ type Check = AssertBoard<Result>;
 
 ### 診断ヘルパー
 
-- **`AssertBoard<Result>`**: `Result` が `{ valid: true; status: "valid" | "checkmate" }` を満たさない場合に TypeScript の型エラーを発生させます。
-- **`BoardAssertionOf<Result>` / `ExpectBoard<T>`**: `never`・`any`・トップレベル Union を含む厳密な表明検証用ヘルパーです。
+- **`ExpectBoard<BoardAssertionOf<Result>>`（推奨）**: `BoardAssertionOf<Result>` は正常時（`valid` が厳密な `true`）のみ `true` を返し、不正解・探索上限・不正局面・内部エラーではエラーメッセージ文字列リテラル型を、`never`・`any`・曖昧なトップレベル Union では専用のエラー文字列型を返します。`ExpectBoard<T extends true>` と組み合わせることで、`never` や `any` のすり抜けを完全に防ぐ厳密な型検証が行えます。
+- **`AssertBoard<Result>`（互換用）**: `Result` が `{ valid: true; status: "valid" | "checkmate" }` を満たさない場合に TypeScript の型エラーを発生させる簡易エイリアスです。ただし型制約単体では `never` や `any` が制約を通過するため、厳密な検証には `ExpectBoard<BoardAssertionOf<Result>>` の使用を推奨します。
 
 ---
 
@@ -169,7 +182,7 @@ type Check = AssertBoard<Result>;
   - 省略時は解答木上の局面から双方の持ち駒を推定します（`Board` に対して `fillDefenderHand` を再補完することはありません）。
 - **複数候補一致（曖昧性）への対応**：
   - 持ち駒・手番の省略や合流（同一盤面へ異なる持ち駒・手数で到達）により複数の正解局面に一致した場合でも、盤面自体は正解（`valid: true`）として扱います。
-  - 一意に確定できない情報（`ply`、`turn`、`remainingMateIn`、`estimatedHands`）は、適当な 1 つに決め打ちせず **プロパティ内の Union 型** として保持し、`ambiguous: true` を設定します（外側の `Result` オブジェクト自体は Union にしないため、`AssertBoard<Result>` やプロパティアクセスは壊れません）。
+  - 一意に確定できない情報（`ply`、`turn`、`remainingMateIn`、`estimatedHands`）は、適当な 1 つに決め打ちせず **プロパティ内の Union 型** として保持し、`ambiguous: true` を設定します（外側の `Result` オブジェクト自体は Union にしないため、`ExpectBoard<BoardAssertionOf<Result>>` やプロパティアクセスは壊れません）。
 
 ---
 
@@ -202,7 +215,7 @@ type Check = AssertBoard<Result>;
 
 ## 10. 探索上限・内部エラーと不正盤面の区別
 
-- **探索上限（`depth-limit` / `node-limit`）**：兄弟手のいずれかが `node-limit` を返した場合、見落としによる誤った「正解」「不正解」の断定を避けるため、即座に `status: "node-limit"` を返します。`maxDepth` 内で詰み木を構築できなければ `status: "depth-limit"` を返します。これらは `AssertBoard` 上でもエラーとなり、不正解（`status: "invalid"`）と明確に区別されます。
+- **探索上限（`depth-limit` / `node-limit`）**：兄弟手のいずれかが `node-limit` を返した場合、見落としによる誤った「正解」「不正解」の断定を避けるため、即座に `status: "node-limit"` を返します。`maxDepth` 内で詰み木を構築できなければ `status: "depth-limit"` を返します。これらは `ExpectBoard<BoardAssertionOf<Result>>`（および `AssertBoard`）上でもエラーとなり、不正解（`status: "invalid"`）と明確に区別されます。
 - **初期局面一致時の求解省略（`skipInitialSolve: true`）**：デフォルト（`false`）では初期盤面一致時でも求解を実行して不詰検出や残手数算出を行いますが、`skipInitialSolve: true` を指定した場合は求解を省略し、`optimalityVerified: false`・`remainingMateIn: "unverified"`・`note` を明示して正常扱いとします。
 - **内部エラー（`internal-error`）**：指し手生成・適用・照合が `never` 等になった場合は、誤答や探索上限へ変換せず `status: "internal-error"` を伝播させます。
 
