@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "2.3.0",
+  "hashSchemaVersion": "2.2.0",
+  "runId": "run_1796399758749_13744",
+  "fingerprint": "a6d2d5bffd290f3603375dd9",
+  "gitCommit": "03f80d41b65d",
+  "gitSrcDirty": false,
+  "gitResultsOnlyDirty": true,
+  "srcHash": "c86bcc050b476a01",
+  "measurementHash": "7e21b29e6731df38",
+  "evaluatorHash": "76050e927f8b8bb8",
+  "verifierHash": "89597f72ed0ddea7",
+  "reportingHash": "df17c6d95a3fda7e",
+  "tsVersion": "7.0.2",
+  "nodeVersion": "v26.13.1",
+  "compilerFlags": [
+    "--ignoreConfig",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "ESNext",
+    "--moduleResolution",
+    "bundler",
+    "--verbatimModuleSyntax"
+  ],
+  "engineInfo": {
+    "python": "3.13.1",
+    "cshogi": "1.3.3",
+    "pythonShogi": "1.1.1"
+  },
+  "os": "win32 10.0.26200 (x64)",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "totalMemoryGB": 15.69,
+  "dataset": "evaluation",
+  "datasetVersion": "1.1.0",
+  "datasetSha256": "04a70a74645053fbaf0dd4b241e3c8ef24f82eaf2f625ad4786bf8b7049effa6",
+  "fillDefenderHandMode": "auto",
+  "config": {
+    "algorithm": "df-pn",
+    "preset": "default",
+    "rules": "all-defenses",
+    "maxDepth": 7,
+    "maxNodes": 500,
+    "fillDefenderHand": false,
+    "variations": false
+  },
+  "timeoutMs": 20000,
+  "extractTimeoutMs": 30000,
+  "jobs": 1,
+  "repeats": 1,
+  "skipExtract": false,
+  "validateWithEngine": true,
+  "selection": {
+    "ids": null,
+    "mateIn": null,
+    "tag": null,
+    "limit": null
+  },
+  "startedAt": "2026-12-04T15:56:00.249Z",
+  "overhead": {
+    "emptyFile": {
+      "diagnostics": {
+        "files": 64,
+        "lines": 56146,
+        "identifiers": 48091,
+        "symbols": 31631,
+        "types": 340,
+        "instantiations": 0,
+        "memoryUsedKB": 24605,
+        "memoryAllocs": 39464,
+        "configTimeSec": null,
+        "parseTimeSec": 0.029,
+        "bindTimeSec": 0.011,
+        "checkTimeSec": null,
+        "emitTimeSec": null,
+        "totalTimeSec": 0.041
+      },
+      "processTimeMs": 107.57
+    },
+    "importOnlyFile": {
+      "diagnostics": {
+        "files": 127,
+        "lines": 81914,
+        "identifiers": 78211,
+        "symbols": 118457,
+        "types": 131864,
+        "instantiations": 450718,
+        "memoryUsedKB": 211205,
+        "memoryAllocs": 1838759,
+        "configTimeSec": null,
+        "parseTimeSec": 0.042,
+        "bindTimeSec": 0.018,
+        "checkTimeSec": 1.179,
+        "emitTimeSec": null,
+        "totalTimeSec": 1.241
+      },
+      "processTimeMs": 1383.26
+    }
+  },
+  "finishedAt": "2026-12-04T16:25:21.266Z"
+}

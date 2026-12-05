@@ -19,7 +19,10 @@ import type {
 // 1. SearchAlgorithm / DefaultSearchAlgorithm の定義確認
 // ===========================================================================
 type _TestSupportedAlgorithms = Expect<
-  Equal<SearchAlgorithm, "iddfs" | "bounded-dfs" | "memoized-iddfs" | "pn">
+  Equal<
+    SearchAlgorithm,
+    "iddfs" | "bounded-dfs" | "memoized-iddfs" | "pn" | "df-pn"
+  >
 >;
 type _TestDefaultAlgorithm = Expect<Equal<DefaultSearchAlgorithm, "iddfs">>;
 
@@ -111,6 +114,9 @@ type _TestValidOptsMemoizedIDDFS = Expect<
   IsTrue<IsValidSearchOptions<{ algorithm: "memoized-iddfs" }>>
 >;
 type _TestValidOptsPN = Expect<IsTrue<IsValidSearchOptions<{ algorithm: "pn" }>>>;
+type _TestValidOptsDfPn = Expect<
+  IsTrue<IsValidSearchOptions<{ algorithm: "df-pn" }>>
+>;
 type _TestValidOptsOmitted = Expect<IsTrue<IsValidSearchOptions<{}>>>;
 type _TestValidOptsUndefined = Expect<IsTrue<IsValidSearchOptions<{ algorithm: undefined }>>>;
 type _TestInvalidOptsUnionAlg = Expect<
@@ -122,14 +128,17 @@ type _TestInvalidOptsUnionAlg3 = Expect<
 type _TestInvalidOptsUnionAlg4 = Expect<
   IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "pn" }>>
 >;
+type _TestInvalidOptsUnionAlg5 = Expect<
+  IsFalse<IsValidSearchOptions<{ algorithm: "iddfs" | "df-pn" }>>
+>;
 type _TestInvalidOptsNeverAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: never }>>>;
 type _TestInvalidOptsAnyAlg = Expect<IsFalse<IsValidSearchOptions<{ algorithm: any }>>>;
 type _TestInvalidOptsAnyObj = Expect<IsFalse<IsValidSearchOptions<any>>>;
 type _TestInvalidOptsNeverObj = Expect<IsFalse<IsValidSearchOptions<never>>>;
 
-// 未実装アルゴリズムは型制約で即座にコンパイルエラーになる
-// @ts-expect-error 未実装の "df-pn" は SearchAlgorithm に含まれないため拒否される
-type _ErrUnimplDfPn = Solve<HeadGoldSFEN, { algorithm: "df-pn" }>;
+// 未実装・未知アルゴリズムは型制約で即座にコンパイルエラーになる
+// @ts-expect-error 未実装の "alpha-beta" は SearchAlgorithm に含まれないため拒否される
+type _ErrUnimplAlphaBeta = Solve<HeadGoldSFEN, { algorithm: "alpha-beta" }>;
 
 // @ts-expect-error 未知の "unknown-algo" は SearchAlgorithm に含まれないため拒否される
 type _ErrUnknownAlgo = SolvePosition<HeadGoldPos, { algorithm: "unknown-algo" }>;
